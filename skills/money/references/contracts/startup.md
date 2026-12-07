@@ -3,6 +3,11 @@
 Every money-* skill runs these steps before its primary output. Each skill's own header line says which
 learning categories and atom slices it loads — that line is the only per-skill part.
 
+## 0. Where state lives
+All state is under `~/.smtm/`. If the environment variable `SMTM_HOME` is set, read every `~/.smtm/` in
+every money-* skill as `$SMTM_HOME/` instead (hosting backends give each tenant its own; evals isolate runs).
+Only read the current project's folders — never browse other projects' profiles or sessions.
+
 ## 1. Resolve the project slug
 `basename($(pwd))`, sanitized to `[a-z0-9-]`; `default` when running from `$HOME`; `--slug <x>` overrides.
 Headless runs take `slug` from the brief.

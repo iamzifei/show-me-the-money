@@ -138,7 +138,10 @@ function claude(prompt, { withSkills, maxTurns, model }) {
   const args = ["-p", prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
     "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "bypassPermissions"];
   return new Promise((resolve) => {
-    const child = spawn("claude", args, { cwd: dir, stdio: ["ignore", "pipe", "pipe"] });
+    // SMTM_HOME points the skills' state (~/.smtm) at an empty per-run folder,
+    // so the developer's real profiles and sessions never influence a case.
+    const env = { ...process.env, SMTM_HOME: path.join(dir, ".smtm-home") };
+    const child = spawn("claude", args, { cwd: dir, env, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     const timer = setTimeout(() => child.kill("SIGKILL"), 8 * 60 * 1000);
     child.stdout.on("data", (d) => (out += d));

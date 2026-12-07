@@ -50,8 +50,8 @@ only on what the user actually said.
 ## A. Before a task
 
 ### A1. Load what is already known (silently)
-`~/.smtm/projects/<slug>/profile.json` and the newest `~/.smtm/sessions/<slug>/*.md`. Use them; don't
-ask about them. If a snapshot exists and the user's message has no clear intent, offer one line:
+`~/.smtm/projects/<slug>/profile.json` and the newest `~/.smtm/sessions/<slug>/*.md` — this project only
+(`$SMTM_HOME` overrides `~/.smtm`; never browse other projects). Use them; don't ask about them. If a snapshot exists and the user's message has no clear intent, offer one line:
 "Last time ({relative date}): {title}. Continue from there (`/money-restore`) or start something new?"
 
 ### A2. Get the candidates — never from memory
@@ -72,8 +72,8 @@ Never name a skill that is not installed.
 
 ### A4. Fast path
 Clear intent → route at once with one line ("Got it — {skill} handles this." / "明白，这个交给 {skill}。").
-No onboarding, no menu, at most **one** clarifying question, and only when two candidates are genuinely
-tied (see the table below). The target skill asks for anything else it needs, when it needs it.
+No onboarding, no menu. Ask a question **only** when two candidates are genuinely tied (see the table
+below) — never to gather context for a skill that clearly fits: invoke it and let it ask what it needs.
 
 No clear intent and no prior state → `references/onboarding.md` (profile, business type, situation menu).
 
@@ -89,7 +89,7 @@ No clear intent and no prior state → `references/onboarding.md` (profile, busi
 | "is this plan any good / stress test" | panel | diagnose | panel judges a plan; diagnose explains a stuck business |
 | "is the code/site ready to ship" | quality | panel | quality checks the product, not the plan |
 | "revenue / MRR report" | finance | diagnose | numbers first; diagnose only if a number moved unexpectedly |
-| "remember this pattern" | learn | save | learn = one reusable pattern; save = this session's decisions |
+| "remember this (for future work)" | learn | save, or the agent's own memory files | learn = one reusable pattern in `learnings.jsonl`, which every money-* skill loads; the agent's built-in memory is invisible to them |
 | "save / checkpoint / 存档" | save | learn | — |
 
 If none fits, say so plainly and list what the suite does — don't stretch a skill to cover it
