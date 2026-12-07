@@ -87,7 +87,8 @@ No clear intent and no prior state → `references/onboarding.md` (profile, busi
 | The user says… | Goes to | Not to | Because |
 |---|---|---|---|
 | "write content / blog / posts" for a product people can't find | content | seo | seo maps keywords and fixes the site; content writes the pieces |
-| "get on Google / rank / AI search" | seo | content | ranking is a site + keyword problem first |
+| "get on Google / rank / AI search" (existing site) | seo | content | ranking is a site + keyword problem first |
+| "build / launch an SEO tool site", "上站" (new site) | product (site) | seo, content | building the site comes first; seo audits it after launch |
 | "post on X / LinkedIn / Reddit", "calendar" | social | content | social distributes; content writes long-form |
 | "it isn't working / stuck / why no growth" | diagnose | strategy | find the cause before writing a new plan |
 | "what should I charge / plan / GTM" for an idea | strategy | discover | discover is for having no idea yet |
