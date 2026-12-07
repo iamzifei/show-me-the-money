@@ -9,10 +9,10 @@ times per step in the run log — the number is evidence, not a promise to the u
 
 ## 0 · Read before building (fixed order — never skip)
 1. This project's learnings, commitments and the list of the user's **existing sites** (ask once if unknown).
-2. **The keyword and the intent note.** Write one sentence: *"Someone searching `{keyword}` wants to
-   {task} and leaves happy when {outcome}."* No intent sentence → stop and get the keyword from the user or
-   from keyword research. Choosing keywords is the hard part (web.cafe users say so too); this mode doesn't
-   guess one.
+2. **The keyword and the intent note.** Choose it with the SEO skill's `select` mode
+   (`../../money-seo/references/keyword-select.md`: SERP check before volume, one primary keyword, rejects
+   listed). Then write one sentence: *"Someone searching `{keyword}` wants to {task} and leaves happy when
+   {outcome}."* No intent sentence → stop; this mode never guesses a keyword.
 3. **Sameness check.** If the user has other sites, the new one must do a different task or serve a different
    audience. Same task + same audience = don't build; say so.
 
@@ -25,6 +25,11 @@ times per step in the run log — the number is evidence, not a promise to the u
   site does + links to key pages).
 - Content: the tool first, then *how to use it* in 3–5 steps, then a short FAQ answering the questions the
   intent note implies. **No invented stats, reviews or user counts** (`../../money/references/contracts/sell-real.md`).
+- **Facts about other products or platforms come from their own docs, linked.** Fetch every external link
+  before deploy and keep only those that return 200 — a source link written from memory is a guess (the
+  cadran.watch launch caught one). Product facts about the user's own product come only from their material.
+- Building inside an existing site: run the gate on the folder that is actually deployed; it honours
+  `.vercelignore`.
 - Multi-language only when the user asks; every language version lists all versions plus `x-default`.
 
 ## 2 · Gate (machine-checked)
