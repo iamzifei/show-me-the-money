@@ -77,7 +77,7 @@ Each line in `~/.smtm/projects/{slug}/learnings.jsonl` is one JSON object with t
 
 ### Confidence levels
 
-- **validated** — At least 2 independent observations or 1 quantitative result with N>30. Acts on this freely.
+- **validated** — At least 2 independent observations, or 1 quantitative result with N>30 **in each group being compared** ("annual vs monthly in 40 signups" is two groups of ~20 → emerging). Acts on this freely.
 - **emerging** — One strong observation, not yet replicated. Other skills consider it but don't lock in.
 - **hypothesis** — Pattern noticed once, untested. Surfaced for awareness only.
 
@@ -98,7 +98,9 @@ Walk through a 5-step extraction:
 1. **What pattern?** — One sentence. If the user gives a paragraph, paraphrase to one declarative sentence.
 2. **What's the evidence?** — Specific. "5 customers said X" not "customers say X". If evidence is vague, reduce confidence to `hypothesis`.
 3. **What category?** — Pick from the closed list.
-4. **Confidence?** — Default to `emerging` unless evidence is N≥30 or 2+ independent observations.
+4. **Confidence?** — Default to `emerging` unless evidence is N≥30 per compared group or 2+ independent observations.
+
+**Reply briefly** after adding: one line with what was saved (`L-id · category · confidence`), one line with what evidence would raise the confidence. Don't print the raw JSON row or file paths unless asked.
 5. **Does this supersede an older learning?** — Search for similar patterns, ask the user.
 
 Then write the JSON line to disk and confirm. Print the row that was added.

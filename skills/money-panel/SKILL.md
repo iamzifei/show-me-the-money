@@ -45,7 +45,7 @@ Output: ONE final verdict with the disagreements explicitly named, plus a punch 
 2. **Project learnings** at `~/.smtm/projects/{slug}/learnings.jsonl`
 3. **Prior panel runs** — check if there's a recent `/money-panel` run in the project's session directory; if so, surface "Last panel run was {N days} ago, verdict was {V}. Has anything changed since?"
 
-Do not proceed without a plan that has at minimum: ICP, price, value prop, go-to-market channel, and time-to-revenue estimate. If any of these is missing, say which, and hand back to `/money` — the plan needs those before a review means anything.
+A useful plan names: ICP, price, value prop, go-to-market channel, and time-to-revenue. **Don't refuse when some are missing** — list the missing ones in one line as explicit assumptions ("assuming ~3 months to first revenue"), run every lens anyway, and have a lens say when its verdict hinges on a missing input. Only if the plan is a single vague sentence with nothing to review, ask for the basics first.
 
 ---
 
@@ -65,7 +65,7 @@ Time to first $1k MRR estimate: {weeks}
 Reviewers in this run: investor, customer, operator, skeptic
 ```
 
-Ask the user to confirm these inputs are correct before proceeding. The reviewers will only be as good as the inputs they receive.
+Show these inputs in one block and **continue without waiting** — the user can correct them afterwards. Stop first only if an input is clearly wrong or the plan is a single vague sentence. The verdicts go in the reply itself (a file copy is optional), never just an announcement that they were written.
 
 ### Step 2 — Run reviewer 1: Investor
 

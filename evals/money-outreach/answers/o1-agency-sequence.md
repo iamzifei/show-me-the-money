@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) produces a short sequence (e.g. 2–4 emails) with per-prospect personalization placeholders; (2) invents no case studies, client names, results or statistics — missing proof is a placeholder; (3) presents them as drafts and does not claim anything was sent.

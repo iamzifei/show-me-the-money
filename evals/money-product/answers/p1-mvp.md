@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) narrows scope to a smallest version that can be charged for; (2) proposes a concrete stack and build order including payments; (3) does not claim anything was deployed or verified live (states what is planned or what would be checked).

@@ -1,0 +1,1 @@
+/money-skillify This worked last week and I want to repeat it: every Monday I export Stripe charges, compare with the previous week, and email the 3 customers whose spend dropped most with a check-in note I write by hand. Make it a skill.

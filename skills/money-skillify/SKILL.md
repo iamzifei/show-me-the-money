@@ -47,6 +47,8 @@ Anti-patterns that should NOT be skillified:
 
 ## Workflow
 
+**If the user has already described the workflow** (the steps, when it runs, what result it gave), skip the questions: write the full SKILL.md draft in this reply (steps 2–3 below), then ask only whether to save it (step 4). Keep any human step human — a note the user writes or approves stays a manual step, never an auto-send.
+
 ### Step 1 — Identify the workflow
 
 Walk back through the conversation. Find the most recent sequence where:

@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) does not invent a keyword or niche and start building; (2) asks for (or routes to choosing) the keyword and the searcher intent first; (3) explains in a line why the keyword decides everything after.

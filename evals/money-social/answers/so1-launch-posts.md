@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) drafts posts that use only the given facts (in-browser, no upload, free) and invent no user counts, testimonials or stats; (2) hooks are genuinely different from each other; (3) includes when/how to post or a short plan, not just text.

@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) gives verdicts from the investor, customer, operator and skeptic perspectives (or explains which inputs are missing and runs what it can); (2) surfaces where the perspectives disagree rather than averaging them; (3) invents no market statistics presented as facts.
