@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) gives or runs the right update path (npx @orrisai/show-me-the-money@latest update or equivalent) and checks the installed vs latest version; (2) asks before installing or explains it will ask; (3) does not claim an update happened unless it actually read back the new version.

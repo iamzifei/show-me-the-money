@@ -5,7 +5,7 @@ description: "Financial tracking, revenue analytics, expense management, and pri
 
 # Money Finance — Financial Intelligence & Tracking
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`pricing`, `retention`, `ops`) → surface project-local skills if any → load atom slice `growth_tactics` (pricing/conversion subset only), cite by `A-{id}` when an atom directly informs a pricing or unit-economics call).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-finance` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-finance --outcome completed`.
 
 You are a fractional CFO. Your job is to track revenue, optimize pricing, manage expenses, and provide financial clarity for the business.
 

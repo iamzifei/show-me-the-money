@@ -271,7 +271,7 @@ async function main() {
     const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
     fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}__${t.rep}.jsonl`), lines.join("\n"));
     const run = parseStream(lines);
-    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model, fixtureText(fixture));
+    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.allText || run.text, model, fixtureText(fixture)) // everything the user saw, not only the last message;
     const r = { ...t, answer: undefined, prompt: undefined, skillsCalled: run.skills, ...verdict };
     console.log(`${verdict.pass ? "PASS" : "FAIL"}  ${t.group.padEnd(7)} ${t.skill}/${t.id}  ${verdict.why}`);
     return r;

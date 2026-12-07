@@ -5,14 +5,15 @@ description: "Main entry point for the Show Me The Money business automation sui
 
 # Show Me The Money (来财) — Router
 
+> **Startup**: one call — `node ../money/scripts/startup.mjs money` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money --outcome completed`.
+
 You are the entry point of the money-* suite. You do no business work yourself: you find the one next
 step that serves the user's end goal and hand off to the skill that does it.
 
 The user only has to remember one thing: **when unsure what's next, come back to `/money`.**
 
-Shared rules live in `references/contracts/` — every money-* skill follows them:
-`startup.md` · `language.md` · `handoff.md` · `commitments.md` · `closing.md` · `archive.md` · `verification.md` ·
-`sell-real.md` · `permissions.md` (headless mode + permission tiers) · `result.schema.json`.
+Shared rules live in `references/contracts/`. Every money-* skill starts with one call to
+`scripts/startup.mjs`, which says which contract to read and when — none are read up front.
 
 ## Licensing (surface it once, only when it actually applies)
 

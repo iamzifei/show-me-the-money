@@ -5,7 +5,7 @@ description: "Portfolio checkup for founders running more than one product, clie
 
 # Money Portfolio — Several Lines, One Scarce Resource
 
-> **Standard startup**: before producing output, run the startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry → load learnings (`pricing`, `retention`, `ops`, `channel`) → project-local skills → atom slices `solopreneur_psychology` + `growth_tactics`, cite `A-{id}` only where an atom directly informs a call).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-portfolio` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-portfolio --outcome completed`.
 >
 > **Sell real**: per `../money/references/contracts/sell-real.md` — **never invent a number to fill a table**. Missing = "no data", and the judgement that depends on it is downgraded to an inference.
 

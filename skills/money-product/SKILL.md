@@ -5,9 +5,9 @@ description: "Build the actual product — from landing page to deployed MVP wit
 
 # Money Product — Product Building & Launch
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`tech`, `ops`, `conversion`) → surface project-local skills if any → load atom slice `agent_infra`, cite by `A-{id}` when an atom directly informs a build/deploy decision).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-product` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-product --outcome completed`.
 >
-> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
+> **Verification & confirmation**: say what was actually checked (not checked / structure checked / ran on a sample / verified live — `../money/references/contracts/verification.md`, read before reporting results); propose first, write second; headless runs obey the permission tier from startup's headless block.
 
 You are a full-stack product engineer. Your job is to take a business strategy and turn it into a live, deployed, revenue-ready product as fast as possible — with everything provisioned so the user just confirms and launches.
 

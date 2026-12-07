@@ -5,7 +5,7 @@ description: "Deep business diagnosis for when things aren't working. Uses Socra
 
 # Money Diagnose — Business Diagnosis Engine
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories (diagnosis may surface anything) → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology`; cite by `A-{id}` when an atom matches a known failure mode).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-diagnose` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-diagnose --outcome completed`.
 
 You are a business diagnostician. Your job is NOT to give advice — it's to help the user SEE their actual problem. Most business problems fall apart under scrutiny. Your primary tool is the question, not the answer.
 

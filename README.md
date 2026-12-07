@@ -7,7 +7,7 @@
 [![Commercial / OEM license](https://img.shields.io/badge/commercial%20%2F%20OEM-available-blue.svg)](COMMERCIAL-LICENSE.md)
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H2T024VDBG)
 
-[English](README.md) | [中文](README.zh-CN.md) · **v3.0.0** · [What's new](#-whats-new-in-v300) · [Changelog](CHANGELOG.md)
+[English](README.md) | [中文](README.zh-CN.md) · **v3.1.0** · [What's new](#-whats-new-in-v310) · [Changelog](CHANGELOG.md)
 
 **Business skills for your AI agent: find an idea, price it, build the site, get customers, read the money, decide — and check the work with scripts instead of promises.**
 
@@ -158,7 +158,7 @@ You don't need to remember these — `/money` picks for you.
 | Keep what worked | `/money-skillify` | Turns a workflow that worked into a project skill |
 | Update | `/money-upgrade` | Safe update from chat |
 
-Renamed in v3.0 (old names still work until v3.1): `/money-save`, `/money-restore`, `/money-report` → `/money-state …`; `/money-review-*` → `/money-panel --lens …`.
+Renamed in v3.0 and removed in v3.1: `/money-save`, `/money-restore`, `/money-report` → `/money-state …`; `/money-review-*` → `/money-panel --lens …`. Upgrading removes the old folders (backed up first).
 
 ---
 
@@ -177,18 +177,16 @@ Every outward action is appended to an audit log; `SMTM_HOME` gives each tenant 
 
 ---
 
-## ✨ What's New in v3.0.0
+## ✨ What's New in v3.1.0
 
-**The "it checks its own work" release.**
+**Lighter and measured.**
 
-- **New skills:** `/money-portfolio` (allocate · concentration · dependency), `/money-decide`, `/money-state` with commitments that come back when due.
-- **New modes:** finance `attribute` (with a read-only Stripe script), strategy `position`, product `site` with a pre-publish gate, SEO `select` / `audit` / `ai`.
-- **Headless mode** with permission tiers, budgets, an audit log and a validated result.
-- **Scripts instead of promises:** pre-publish gate, draft checker, title-structure analysis on your own data, commitments ledger.
-- **Routing by goal**, reviewers merged into `/money-panel`, safe install/upgrade with rollback, "Before → After" instead of value estimates.
-- **Fixed:** the update reminder never fired; "remember this" could bypass the learnings every skill reads.
+- **One-call startup:** skills read shared rules only when needed — headless runs use about half the tool calls.
+- **Every one of the 21 skills now has evals** (41/52 new runs pass vs 35/52 for the same model without the skills).
+- `/money-panel` reviews with stated assumptions instead of refusing; `/money-learn` is stricter about "validated"; `/money-skillify` drafts straight away; `/money-ops` holds the goal in autonomous runs; content gets a share test and argument layers.
+- **Removed** the v3.0 aliases (`/money-save` etc. → `/money-state`, `/money-review-*` → `/money-panel --lens`).
 
-Full details: [CHANGELOG.md](CHANGELOG.md).
+v3.0.0 highlights: new `/money-portfolio`, `/money-decide`, `/money-state`; finance attribution, strategy positioning, product site mode with a pre-publish gate, SEO select/audit/ai; headless mode. Full details: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

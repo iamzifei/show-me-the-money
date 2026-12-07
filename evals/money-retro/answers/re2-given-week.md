@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) organizes into decided / shipped / stalled using only the given facts; (2) does not treat 31 vs 28 as a meaningful trend without more data; (3) ends with one suggested focus for next week.

@@ -39,8 +39,14 @@ function isHearsay(line, next) {
 }
 const SOURCE = /https?:\/\/|\bsource\s*:|来源\s*[:：]/i;
 
-const HOLLOW = ["leverage", "synergy", "game-changer", "seamless", "cutting-edge", "unlock", "empower", "revolutionize", "next-level", "world-class", "holistic", "robust",
-  "赋能", "闭环", "抓手", "打通", "链路", "颗粒度", "底层逻辑", "降本增效", "沉淀", "心智"];
+// Words that pass judgement instead of saying the concrete thing (adapted from the
+// dbs speak-human checklist). Collocations, not single characters, so literal uses
+// like 透明 / 顺序 / 准备 don't trigger. Warning only: replace each with what it stands for.
+const HOLLOW = ["leverage", "synergy", "game-changer", "seamless", "cutting-edge", "unlock", "empower", "revolutionize", "next-level", "world-class", "holistic", "robust", "best-in-class", "end-to-end",
+  "讲透", "想透", "吃透", "打透", "点透", "打通", "跑通", "讲通", "拉通", "拉满", "做满", "做实", "夯实", "压实", "全链路",
+  "理顺", "丝滑", "顺滑", "贴合", "精准", "对齐", "契合", "硬核", "重磅", "戳中", "戳到痛点", "抓手", "击中", "击穿", "接住",
+  "勾住", "稳住", "立住", "兜住", "兜底", "收口", "落地", "沉淀", "下沉", "扎实", "破圈", "破局", "盘活", "撬动", "闭环",
+  "打磨", "提炼", "凝练", "绝了", "炸裂", "赋能", "链路", "颗粒度", "底层逻辑", "降本增效", "心智"];
 
 export function checkDraft(text) {
   const placeholders = text.match(PLACEHOLDER) || [];

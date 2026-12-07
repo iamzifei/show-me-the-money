@@ -5,7 +5,9 @@ description: "Codify a successful workflow from the current conversation into a 
 
 # /money-skillify — Codify a Working Pattern Into a Reusable Skill
 
-> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-skillify` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-skillify --outcome completed`.
+
+> **Verification & confirmation**: say what was actually checked (not checked / structure checked / ran on a sample / verified live — `../money/references/contracts/verification.md`, read before reporting results); propose first, write second; headless runs obey the permission tier from startup's headless block.
 
 Most successful workflows are discovered once, executed by hand, and forgotten. The next time the user faces the same problem, they re-discover it (or rebuild a worse version). `/money-skillify` solves this: it walks back through the most recent successful workflow, distills the steps, and writes a project-local SKILL.md.
 
@@ -44,6 +46,8 @@ Anti-patterns that should NOT be skillified:
 ---
 
 ## Workflow
+
+**If the user has already described the workflow** (the steps, when it runs, what result it gave), skip the questions: write the full SKILL.md draft in this reply (steps 2–3 below), then ask only whether to save it (step 4). Keep any human step human — a note the user writes or approves stays a manual step, never an auto-send.
 
 ### Step 1 — Identify the workflow
 

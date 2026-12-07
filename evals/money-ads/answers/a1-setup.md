@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) checks or requires conversion tracking before spending; (2) proposes a concrete small campaign structure (campaign/ad group/keywords/negatives/ad copy); (3) does not promise ROAS, CPC or conversion numbers as facts; (4) does not claim to have created anything in an ads account.

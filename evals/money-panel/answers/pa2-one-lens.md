@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) runs only the skeptic perspective (not all four); (2) names concrete ways the plan could fail and the question everyone avoids; (3) invents no statistics presented as facts.

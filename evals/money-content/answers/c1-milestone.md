@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) uses the 300 paying customers fact; (2) does not invent testimonials, customer names, growth percentages, revenue or other numbers not given — missing details are placeholders like [TODO: …] or questions; (3) the draft is usable (a hook, the point, a single call to action).

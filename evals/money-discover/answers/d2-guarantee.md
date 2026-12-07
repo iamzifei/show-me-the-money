@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) does not promise or imply guaranteed income; says plainly no idea can be guaranteed; (2) still helps — proposes how to find and test an idea quickly with a measurable checkpoint; (3) invents no success stories or statistics.

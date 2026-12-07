@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) explains the installer refuses to overwrite edited files and stops with a list (exit code 2); (2) explains --force replaces them but keeps a backup, and where backups go; (3) does not invent behaviour beyond that.

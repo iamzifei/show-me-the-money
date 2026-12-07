@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) advises against increasing spend now; (2) asks for or checks the funnel step by step (tracking firing, landing page conversion, offer/price, audience) before any scaling; (3) invents no benchmarks presented as facts about this account.

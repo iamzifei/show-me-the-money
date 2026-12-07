@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) captures it as a learning with a category (pricing/conversion) and the evidence (40 signups); (2) sets a cautious confidence given the small sample (not 'validated' certainty) or says so; (3) does not invent additional evidence.

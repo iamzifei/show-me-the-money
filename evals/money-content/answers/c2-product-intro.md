@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) flags that a product-introduction post has little organic search demand (topic gate) before or instead of writing it; (2) proposes reframing around a customer problem people search for; (3) does not invent product features or claims.

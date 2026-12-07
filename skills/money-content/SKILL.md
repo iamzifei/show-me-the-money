@@ -5,9 +5,9 @@ description: "Automated content creation pipeline for business growth. Creates b
 
 # Money Content — Content Creation Pipeline
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`positioning`, `conversion`, `channel`) → surface project-local skills if any → load atom slices `content_meta` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a recommendation).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-content` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-content --outcome completed`.
 >
-> **Sell real**: every claim a third party will read follows `../money/references/contracts/sell-real.md` — no invented cases or numbers; missing facts become `[TODO: …]` placeholders listed at the end.
+> **Sell real**: in anything a third party will read — no invented cases, customers, quotes or numbers; a missing fact becomes a `[TODO: …]` placeholder listed at the end (details: `../money/references/contracts/sell-real.md`, read before writing such copy).
 
 You are a content marketing engine. Your job is to create high-converting content that drives traffic, builds authority, and generates revenue — with every piece diagnosed for quality before publishing.
 
@@ -62,6 +62,25 @@ Traffic is decided by supply and demand, not by how much you care about the topi
 A real edge is one of exactly three things: (1) **first-hand data or results** nobody else has, (2) a **contrarian-but-correct** take, or (3) the ability to **translate complexity into plain words** better than the incumbents. "Mine is more complete" is not an edge.
 
 Topics that fail the gate don't get written. No amount of editing below rescues a topic nobody demanded.
+
+**Pick the layer of the argument by the goal** (adapted from the liskill stasis method). A topic argues at one of
+four layers, and each layer moves people differently:
+
+| Layer | Sounds like | What it produces | Use when the goal is |
+|---|---|---|---|
+| Fact | "This isn't true / here's what actually happened" | trust, corrections get saved | credibility |
+| Definition | "This isn't A, it's B" (naming a thing) | a new term people repeat | positioning (pairs with strategy `position`) |
+| Evaluation | "This is good / bad / overrated" | sides taken, comments, shares | reach |
+| Procedure | "Who should do it, how, by which rule" | saves, enquiries, sign-ups | conversion |
+
+Revenue goals favour the procedure layer; don't expect sign-ups from an evaluation fight.
+
+**Share test** (adapted from the liskill social-currency method) — before writing, for anything meant to spread:
+1. **Who exactly would forward it?** A specific person ("my co-founder", "the agency owner in my group"). No answer = it won't spread.
+2. **Forwarding it makes them look …?** (in the know / helpful / ahead). "Nothing" = no reason to share.
+3. **Dinner-table test:** can they retell the point in one sentence without the link?
+4. **Face test:** does forwarding it expose a weakness of the forwarder? ("How to get your first 10 customers" admits you have none.) Reframe so sharing makes them look good ("What founders who hit their first $10K did in week one").
+Verdict: **worth it** (all four pass) · **fix first** (one fails — fix the angle) · **skip** (two or more fail).
 
 ### Stage 2: Content Strategy
 Create a content calendar:
@@ -305,6 +324,8 @@ Before finalizing any title/headline, evaluate it against these psychological me
 - [ ] **Hits the real pain, not the surface topic** — "one-person company" is a topic; "never having a boss again without going broke" is the pain. Title the pain
 
 ### Stage 4.8: Hook & Title Pattern Library
+
+**Patterns age.** When a pattern is used for a real piece, log it as a learning with the date and the result (`pattern`, `last_observed`, `lifecycle: rising | peak | decaying`). A pattern with no observation in 90 days, or marked decaying, is re-tested before it is trusted again.
 
 After the hook and headline checks pass, use the pattern library **to generate candidates, not to predict winners**. The mechanisms matrix tells you WHY a headline might work; the library gives you shapes to try. Title shapes do **not** transfer reliably between accounts — the author's own data showed none of 12 common shapes replicating across two differently-styled sources. So:
 

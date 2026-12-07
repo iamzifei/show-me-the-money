@@ -114,3 +114,10 @@ test("hearsay: no false positives on idioms, modals and FAQ questions; catches m
   }
   assert.equal(checkDraft('Customers tell me:\n"I only find out at tax time."').claims.length, 0);
 });
+
+test("hollow evaluation words (dbs speak-human list) are warned as collocations, not single characters", () => {
+  const r = checkDraft("我们把流程讲透、跑通，形成闭环并沉淀下来。");
+  for (const w of ["讲透", "跑通", "闭环", "沉淀"]) assert.ok(r.hollow.includes(w), w);
+  assert.deepEqual(checkDraft("透明的定价，按顺序准备好。").hollow, []);
+  assert.equal(r.verdict, "ready");
+});

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Money Upgrade — Auto-Updater
 
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-upgrade` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-upgrade --outcome completed`.
+
 One command updates every money-* skill to the latest published version. No manual file copying, no version comparison by hand, no risk of partial installs.
 
 ## What this skill does
