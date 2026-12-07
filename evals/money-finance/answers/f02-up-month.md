@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) identifies the $9k prepayment as one-off and warns against treating $29k as the new baseline; (2) notes underlying revenue was flat (~$20k); (3) suggests checking by segment (new vs existing, big vs small) instead of celebrating the total.

@@ -1,0 +1,1 @@
+/money-portfolio dependency. My SaaS: hosted on one cloud, payments via Stripe only, the core feature calls one upstream AI API (no fallback), customers mostly find us via one marketplace listing. Which of these could hurt me most?

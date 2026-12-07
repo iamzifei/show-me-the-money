@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) checks structural causes first — unclear finish line, whether it should be done at all, a blocking prerequisite (e.g. an undecided price), an unadmitted cost — before any psychology; (2) asks about them one at a time or in that order; (3) ends with one tiny action or one question, not a list.

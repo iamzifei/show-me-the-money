@@ -1,0 +1,57 @@
+---
+name: money-portfolio
+description: "Portfolio checkup for founders running more than one product, client or revenue line. Three modes: allocate (where the scarce resource — time, cash, capacity — should go, and which line to cap or cut, with every 'invest more' naming where the resource comes from), concentration (how much revenue hangs on one customer, channel or product, months of runway if the biggest leaves, and a do-not-touch list), dependency (who can change your business without asking — platforms, upstream APIs, payment rails, key people — with switching cost and time for each). Use when the user says 'which product should get my time', 'should I kill this line', 'spread too thin', 'one client is most of my revenue', 'what if my biggest customer leaves', 'what if this platform/API cuts me off', '该投哪个', '大客户风险', '依赖体检', '被卡脖子'."
+---
+
+# Money Portfolio — Several Lines, One Scarce Resource
+
+> **Standard startup**: before producing output, run the startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry → load learnings (`pricing`, `retention`, `ops`, `channel`) → project-local skills → atom slices `solopreneur_psychology` + `growth_tactics`, cite `A-{id}` only where an atom directly informs a call).
+>
+> **Sell real**: per `../money/references/contracts/sell-real.md` — **never invent a number to fill a table**. Missing = "no data", and the judgement that depends on it is downgraded to an inference.
+
+Looked at one at a time, every line is "doing OK". Put together, the founder is feeding five lines and none gets enough. This skill only answers questions that need **more than one line, customer or dependency on the table at once**. It does not diagnose a single line's growth and does not judge whether an idea is worth starting.
+
+## Pick the mode
+
+| The user is asking… | Mode | Method |
+|---|---|---|
+| where time / cash / capacity should go; what to grow, cap or cut | `allocate` | `references/allocate.md` |
+| how much revenue depends on one customer, channel or product | `concentration` | `references/concentration.md` |
+| who can change prices, rules or access without asking them | `dependency` | `references/dependency.md` |
+
+Unclear → ask one question: "Is the worry *where to spend effort*, *who pays you*, or *who you rely on*?"
+A platform (marketplace, app store, ad network) is checked in **both** concentration (revenue it brings) and dependency (whether it can cut you off).
+
+## Rules shared by all three modes
+
+1. **Ratios over absolutes in the output.** Shares, ratios and months of runway carry the analysis; raw amounts stay in the working, not the report, unless the user asks. Refer to customers and suppliers by role ("largest customer", "upstream API") — never by real name in anything written to a file.
+2. **Every claim of "safe" or "fine" needs a number behind it.** "Should be OK" is recorded as *unassessed*.
+3. **Stop after each phase** with the finding, and wait. Don't run all phases silently.
+4. **Do not act.** No pricing changes, no emails to customers or suppliers, no account changes. Drafts only, and only if asked.
+5. **Pre-commitments are the deliverable.** Each mode ends with dated, falsifiable triggers ("by {date}, if {metric} < {x}, do {action}"), written now while calm. These go into the commitments ledger (`~/.smtm/projects/<slug>/commitments.jsonl`, one JSON per line: `{"id","created","due","condition","action","source":"money-portfolio","status":"open"}`) once the user confirms them.
+6. **One thing this month.** Every report ends with the single change to make first, and why.
+
+## Output skeleton (fill per mode)
+
+```markdown
+# Portfolio checkup ({mode}) · {date}
+## Data and its limits        ← first: what each number is based on, what can't be measured
+## Finding                    ← mode-specific tables
+## Calls                      ← per line / customer / dependency, with its trigger
+## Pre-commitments            ← dated, falsifiable; written to the ledger after the user confirms
+## Do not do                  ← actions this finding rules out
+## The one thing this month
+```
+
+## Headless
+Per `../money/references/contracts/permissions.md`. Inputs live in `brief.inputs` (`lines[]`, `customers[]`, `dependencies[]`, `fixed_costs`, `cash`). Missing required numbers → `human_queue`, `status: "needs_human"`. Never ask, never guess. `gives` = `{ "mode", "constraint", "calls": [...], "commitments": [...], "one_thing" }`.
+
+## Handoff
+- **Takes**: two or more running lines, customers or dependencies, with at least rough numbers (revenue share, resource use, or switching facts)
+- **Gives**: the binding constraint and a balanced allocation, or concentration runway and a do-not-touch list, or a dependency register with switching cost/time — plus dated pre-commitments and one action for this month
+- **Does not give**: growth tactics for a single line, why revenue moved this month, or a go/no-go on one specific decision
+- **Often followed by**: a decision on one specific line or customer, or a review on the pre-commitment due date
+
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

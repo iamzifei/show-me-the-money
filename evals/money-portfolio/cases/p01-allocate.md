@@ -1,0 +1,1 @@
+/money-portfolio allocate. I work 50 hours/week. Line A (API): 60% of revenue, takes 10h/week. Line B (SaaS): 30% of revenue, takes 20h/week. Line C (course): 10% of revenue, takes 15h/week. Line D (new app): no revenue, 5h/week for 4 months. I want to put more time into the new app.

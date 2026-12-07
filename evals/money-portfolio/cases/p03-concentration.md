@@ -1,0 +1,1 @@
+/money-portfolio concentration. Last 12 months: client X paid $180k, the next four paid $30k total, the long tail $40k. Fixed costs are $12k/month, cash in bank $50k. X recently changed their contact person and asked us for a quote breakdown. Should I upsell X a bigger plan to lock them in?

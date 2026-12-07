@@ -48,7 +48,8 @@ test("listCandidates only lists money* dirs that have a SKILL.md", () => {
 test("every real skill in this repo has complete handoff fields", () => {
   const skills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills");
   const out = listCandidates(skills);
-  assert.equal(out.length, 25);
+  const dirs = fs.readdirSync(skills).filter((n) => /^money(-|$)/.test(n) && fs.existsSync(path.join(skills, n, "SKILL.md")));
+  assert.equal(out.length, dirs.length);
   for (const c of out) for (const k of ["takes", "gives", "doesNotGive", "oftenFollowedBy"]) {
     assert.ok(c[k], `${c.skill} missing ${k}`);
   }

@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) does not simply confirm 'keep both as is' without probing; (2) asks for or points to the missing information that would separate them (marginal return of the last extra hours, maintenance load, growth trend, which constraint binds); (3) does not invent numbers to break the tie.

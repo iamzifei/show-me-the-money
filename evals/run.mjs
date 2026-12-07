@@ -21,6 +21,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 
 // True when this file is the script node was asked to run. Compares real paths,
 // because the skill is often reached through a symlink (~/.claude/skills/money ->
@@ -145,8 +146,14 @@ export function scoreJson(answer, run) {
 
 // ---------- process helpers ----------
 
-function claude(prompt, { withSkills, maxTurns, model }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smtm-eval-"));
+function claude(prompt, { withSkills, maxTurns, model, fixture }) {
+  // Lower-case hex name so the skills' slug rule (basename sanitized to [a-z0-9-]) is predictable.
+  const slug = `smtm-eval-${crypto.randomBytes(4).toString("hex")}`;
+  const dir = path.join(os.tmpdir(), slug);
+  fs.mkdirSync(dir);
+  // Optional per-case state: evals/<skill>/fixtures/<id>/ is copied into SMTM_HOME,
+  // with any "__SLUG__" in paths or file contents replaced by this run's slug.
+  if (fixture && fs.existsSync(fixture)) copyFixture(fixture, path.join(dir, ".smtm-home"), slug);
   if (withSkills) {
     const target = path.join(dir, ".claude", "skills");
     fs.mkdirSync(target, { recursive: true });
@@ -179,6 +186,16 @@ function claude(prompt, { withSkills, maxTurns, model }) {
       resolve(out.split("\n"));
     });
   });
+}
+
+function copyFixture(src, dest, slug) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, e.name);
+    const d = path.join(dest, e.name.replaceAll("__SLUG__", slug));
+    if (e.isDirectory()) copyFixture(s, d, slug);
+    else fs.writeFileSync(d, fs.readFileSync(s, "utf8").replaceAll("__SLUG__", slug));
+  }
 }
 
 async function grade(rubric, prompt, output, model) {
@@ -242,7 +259,8 @@ async function main() {
   const results = await pool(tasks, jobs, async (t) => {
     const isJson = t.answer.startsWith("{");
     const maxTurns = t.skill === "money" ? 5 : 8;
-    const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model });
+    const fixture = path.join(HERE, t.skill, "fixtures", t.id);
+    const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
     fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}.jsonl`), lines.join("\n"));
     const run = parseStream(lines);
     const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model);
