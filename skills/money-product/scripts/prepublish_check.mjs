@@ -83,6 +83,33 @@ export function normUrl(u) {
   return p || "/";
 }
 
+// Patterns from .vercelignore / .netlifyignore-style files: "dir", "dir/", "a/*-x.webp", "*.map".
+// Ignored files are never deployed, so they must not be checked (or linked to).
+export function readIgnore(dir) {
+  const patterns = [];
+  const p = path.join(dir, ".vercelignore");
+  if (!fs.existsSync(p)) return { patterns, warning: null };
+  const lines = fs.readFileSync(p, "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+  // Negation ("!keep.html") changes the meaning of everything above it; rather than
+  // guess, check every file and say so.
+  if (lines.some((l) => l.startsWith("!"))) return { patterns: [], warning: ".vercelignore uses negation (!) — not interpreted; every file was checked" };
+  for (const line of lines) {
+    const dirOnly = line.endsWith("/");
+    const pat = line.replace(/^\//, "").replace(/\/$/, "");
+    const re = pat
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*\//g, "\u0001") // "**/" = zero or more directories
+      .replace(/\*\*/g, "\u0000")
+      .replace(/\*/g, "[^/]*")
+      .replace(/\?/g, "[^/]")
+      .replace(/\u0001/g, "(?:.*/)?")
+      .replace(/\u0000/g, ".*");
+    const tail = dirOnly ? "/" : "(?:/|$)"; // "drafts/" matches the folder's contents, not a file named drafts
+    patterns.push(new RegExp(pat.includes("/") ? `^${re}${tail}` : `(?:^|/)${re}${tail}`));
+  }
+  return { patterns, warning: null };
+}
+
 function listFiles(dir, base = dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -133,12 +160,56 @@ function robotsBlocksAll(robots) {
       if (inRules) agents = [];
       agents.push(val);
       inRules = false;
+    } else if (key === "sitemap") {
+      continue;
     } else {
       inRules = true;
-      if (key === "disallow" && val === "/" && agents.includes("*")) blocked = true;
+      if (key === "disallow" && (val === "/" || val === "/*") && agents.includes("*")) blocked = true;
     }
   }
   return blocked;
+}
+
+// Crawlers that feed AI *search answers* (blocking them hides the site from those answers).
+// Training-only crawlers (GPTBot, ClaudeBot, Google-Extended) are the owner's choice and not reported.
+// Names per OpenAI's and Anthropic's crawler docs (checked 2026-12-07).
+export const AI_SEARCH_BOTS = ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"];
+
+// Parse robots.txt into groups: [{ agents: [...lowercase], disallowAll: bool }].
+function robotsGroups(robots) {
+  const groups = [];
+  let cur = null, inRules = false;
+  for (const raw of robots.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const key = m[1].toLowerCase(), val = m[2].trim();
+    if (key === "user-agent") {
+      if (!cur || inRules) { cur = { agents: [], disallowAll: false, allowAll: false }; groups.push(cur); inRules = false; }
+      cur.agents.push(val.toLowerCase());
+    } else if (key === "sitemap") {
+      continue; // group-less directive: does not end or belong to a user-agent group
+    } else if (cur) {
+      inRules = true;
+      if (key === "disallow" && (val === "/" || val === "/*")) cur.disallowAll = true;
+      if (key === "allow" && (val === "/" || val === "/*")) cur.allowAll = true;
+    }
+  }
+  return groups;
+}
+
+/** Warnings for AI search crawlers that robots.txt fully blocks (their own group, else the * group). */
+export function aiCrawlerIssues(robots, file = "robots.txt") {
+  const groups = robotsGroups(robots);
+  const out = [];
+  for (const bot of AI_SEARCH_BOTS) {
+    const own = groups.filter((g) => g.agents.includes(bot.toLowerCase()));
+    const applies = own.length ? own : groups.filter((g) => g.agents.includes("*"));
+    if (applies.some((g) => g.disallowAll && !g.allowAll)) {
+      out.push({ severity: "warn", code: "ai-search-blocked", file, msg: `${bot} is blocked — the site won't appear in that assistant's search answers`, fix: `allow ${bot} unless hiding from AI answers is intended (training crawlers can stay blocked)` });
+    }
+  }
+  return out;
 }
 
 // ---------- the offline check ----------
@@ -147,10 +218,12 @@ export function checkSite(dir, { base, compare = [] }) {
   const issues = [];
   const add = (severity, code, file, msg, fix) => issues.push({ severity, code, file, msg, fix });
   const baseUrl = new URL(base);
-  const files = listFiles(dir);
+  const ignore = readIgnore(dir);
+  const files = listFiles(dir).filter((f) => !ignore.patterns.some((re) => re.test(f)));
   const htmlFiles = files.filter((f) => f.endsWith(".html"));
   const parsedAll = Object.fromEntries(htmlFiles.map((f) => [f, parsePage(fs.readFileSync(path.join(dir, f), "utf8"))]));
   const urlOf = (f) => new URL(urlPathOf(f), baseUrl).href;
+  if (ignore.warning) add("warn", "ignore-negation", ".vercelignore", ignore.warning, "check the deployed output instead (e.g. vercel build output) if this matters");
 
   // Indexable pages: real HTML, not error/verification/redirect stubs, not noindex.
   const pages = htmlFiles.filter((f) => {
@@ -266,6 +339,7 @@ export function checkSite(dir, { base, compare = [] }) {
   else {
     if (robotsBlocksAll(robotsTxt)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / for User-agent: * blocks the whole site", "remove it (a leftover from staging?)");
     if (!declared.length) add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", `add "Sitemap: ${baseUrl.origin}/sitemap.xml"`);
+    if (!robotsBlocksAll(robotsTxt)) issues.push(...aiCrawlerIssues(robotsTxt)); // a full block is already an error
   }
   if (!files.includes("llms.txt")) add("warn", "llms-missing", "llms.txt", "no llms.txt", "add llms.txt: one line on what the site does + links to key pages (read by some AI answer engines)");
 
@@ -289,15 +363,27 @@ export function checkSite(dir, { base, compare = [] }) {
 
 export const LIVE_PAGE_CAP = 50;
 
+// "www.example.com" and "example.com." are the same site as "example.com".
+const bareHost = (h) => h.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+const sameSite = (a, b) => bareHost(a) === bareHost(b);
+// Never fetch internal addresses a page happens to link to (loopback, link-local, private ranges).
+function isPrivateHost(h) {
+  const x = h.toLowerCase().replace(/^\[|\]$/g, "");
+  return x === "localhost" || x.endsWith(".local") || x.endsWith(".internal") || x === "::1" ||
+    /^127\./.test(x) || /^10\./.test(x) || /^192\.168\./.test(x) || /^169\.254\./.test(x) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(x) || /^0\./.test(x) || /^f[cd][0-9a-f]{2}:/.test(x) || /^fe80:/.test(x);
+}
+
 export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 } = {}) {
   const issues = [];
   const add = (severity, code, file, msg, fix) => issues.push({ severity, code, file, msg, fix });
   const header = (r, name) => (r.headers && typeof r.headers.get === "function" ? r.headers.get(name) : null) || "";
-  const get = async (u) => {
+  const get = async (u, method = "GET") => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const r = await fetchImpl(u, { redirect: "follow", signal: ctrl.signal });
+      const r = await fetchImpl(u, { method, redirect: "follow", signal: ctrl.signal });
+      if (method === "HEAD") return { status: r.status, url: r.url || u, type: header(r, "content-type"), xrobots: "", body: "" };
       return { status: r.status, url: r.url || u, type: header(r, "content-type"), xrobots: header(r, "x-robots-tag"), body: await r.text() };
     } catch (e) {
       return { status: 0, error: ctrl.signal.aborted ? `timed out after ${timeoutMs}ms` : e.message, body: "" };
@@ -318,6 +404,7 @@ export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 }
   if (robots.status !== 200 || looksHtml(robots)) add("error", "robots.txt-unreachable", "robots.txt", `robots.txt returned ${robots.status || robots.error}${looksHtml(robots) ? " (HTML — SPA fallback?)" : ""}`, "deploy a plain-text robots.txt");
   else {
     if (robotsBlocksAll(robots.body)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / for User-agent: *", "remove it before launch");
+    else issues.push(...aiCrawlerIssues(robots.body));
     const decl = /^\s*sitemap\s*:\s*(\S+)/im.exec(robots.body);
     if (decl) sitemapUrl = decl[1];
     else add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", "add one");
@@ -339,6 +426,7 @@ export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 }
   const locs = await fetchLocs(sitemapUrl);
   if (!locs.length && !issues.some((i) => i.code === "sitemap.xml-not-xml")) add("error", "sitemap-empty", sitemapUrl, "sitemap lists no pages", "list every indexable page");
   if (locs.length > LIVE_PAGE_CAP) add("warn", "pages-capped", sitemapUrl, `checked ${LIVE_PAGE_CAP} of ${locs.length} pages`, "run again on the rest or sample other sections");
+  const outbound = new Map(); // external URL -> first page linking to it
   for (const l of locs.slice(0, LIVE_PAGE_CAP)) {
     const r = await get(l);
     if (r.status !== 200) add("error", "page-status", l, `returned ${r.status || r.error}`, "fix or remove from sitemap");
@@ -346,7 +434,24 @@ export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 }
       const p = parsePage(r.body);
       if (p.canonicals[0] && normUrl(p.canonicals[0]) !== normUrl(l)) add("warn", "canonical-mismatch", l, `canonical is ${p.canonicals[0]}`, "canonical should equal the URL listed in the sitemap");
       if (p.noindex || /noindex/i.test(r.xrobots)) add("error", "noindex", l, `noindex (${p.noindex ? "meta" : "X-Robots-Tag header"})`, "remove noindex before launch (previews often send it)");
+      for (const href of p.hrefs) {
+        let u;
+        try {
+          u = new URL(href, l);
+        } catch {
+          continue;
+        }
+        u.hash = "";
+        if (/^https?:$/.test(u.protocol) && !sameSite(u.hostname, base.hostname) && !isPrivateHost(u.hostname) && !outbound.has(u.href)) outbound.set(u.href, l);
+      }
     }
+  }
+  // Outbound links: a dead source link undermines the page that cites it. Warn only — some sites refuse bots.
+  if (outbound.size > LIVE_PAGE_CAP) add("warn", "external-links-capped", "(site)", `checked ${LIVE_PAGE_CAP} of ${outbound.size} external links`, "check the rest by hand if they back claims");
+  for (const [u, from] of [...outbound].slice(0, LIVE_PAGE_CAP)) {
+    let r = await get(u, "HEAD"); // HEAD first: don't download linked PDFs/videos
+    if (r.status === 405 || r.status === 501 || r.status === 0) r = await get(u);
+    if (r.status >= 400 || r.status === 0) add("warn", "external-link-broken", from, `${u} returned ${r.status || r.error}`, "fix or remove the link (and any claim that relied on it)");
   }
   const errors = issues.filter((i) => i.severity === "error").length;
   return { ok: errors === 0, checkedPages: Math.min(locs.length, LIVE_PAGE_CAP), totalPages: locs.length, errors, warnings: issues.length - errors, issues };

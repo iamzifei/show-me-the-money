@@ -184,3 +184,92 @@ test("live: timeouts, SPA fallback (HTML for robots/sitemap), index sitemaps, X-
   assert.ok(c.includes("page-status"), "timeout counted");
   assert.ok(c.includes("pages-capped"));
 });
+
+test(".vercelignore'd files are not checked (they are never deployed)", () => {
+  const files = { ...GOOD, "src/index.html": "<html><body>template</body></html>", "media/x-night.webp": "x", ".vercelignore": "src\nmedia/*-night.webp\n" };
+  const r = checkSite(site(files), { base: BASE });
+  assert.deepEqual(codes(r), []);
+  assert.equal(r.pages, 2);
+});
+
+// ---- AI crawler rules (OpenSEO borrowing, crawler names per OpenAI/Anthropic docs, 2026-12-07) ----
+test("blocking an AI *search* crawler is a warning; blocking a training crawler is not reported", async () => {
+  const { aiCrawlerIssues } = await import("../skills/money-product/scripts/prepublish_check.mjs");
+  const codesOf = (robots) => aiCrawlerIssues(robots).map((i) => `${i.code}:${i.msg.split(" ")[0]}`);
+  assert.deepEqual(codesOf("User-agent: GPTBot\nDisallow: /\nUser-agent: ClaudeBot\nDisallow: /\nUser-agent: *\nAllow: /\n"), []);
+  assert.deepEqual(codesOf("User-agent: OAI-SearchBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n"), ["ai-search-blocked:OAI-SearchBot"]);
+  // a * block applies to search crawlers without their own group
+  const all = codesOf("User-agent: *\nDisallow: /\n");
+  assert.ok(all.includes("ai-search-blocked:Claude-SearchBot") && all.includes("ai-search-blocked:PerplexityBot"));
+  // a specific Allow group overrides the * block for that crawler
+  assert.ok(!codesOf("User-agent: *\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n").includes("ai-search-blocked:OAI-SearchBot"));
+});
+
+test("offline gate surfaces AI search crawler blocks as warnings", () => {
+  const files = { ...GOOD, "robots.txt": `User-agent: PerplexityBot\nDisallow: /\n\nUser-agent: *\nAllow: /\nSitemap: ${BASE}/sitemap.xml\n` };
+  const r = checkSite(site(files), { base: BASE });
+  assert.equal(r.ok, true);
+  assert.ok(r.issues.some((i) => i.code === "ai-search-blocked" && i.severity === "warn"));
+});
+
+test("live: broken outbound links are warned (the real-launch lesson)", async () => {
+  const { checkLive } = await import("../skills/money-product/scripts/prepublish_check.mjs");
+  const pages = {
+    "https://x.app/": [200, "text/html", "<html></html>"],
+    "https://x.app/robots.txt": [200, "text/plain", "User-agent: *\nAllow: /\nSitemap: https://x.app/sitemap.xml"],
+    "https://x.app/llms.txt": [200, "text/plain", "# x"],
+    "https://x.app/sitemap.xml": [200, "application/xml", "<urlset><url><loc>https://x.app/a</loc></url></urlset>"],
+    "https://x.app/a": [200, "text/html", '<a href="https://good.example/">ok</a><a href="https://dead.example/x">dead</a><a href="/local">l</a>'],
+    "https://good.example/": [200, "text/html", "ok"],
+    "https://dead.example/x": [404, "text/html", ""],
+  };
+  const fake = async (u) => { const [s, ct, b] = pages[u] || [200, "text/html", "<html></html>"]; return { status: s, url: u, headers: new Map([["content-type", ct]]), text: async () => b }; };
+  const r = await checkLive("https://x.app/", fake);
+  const ext = r.issues.filter((i) => i.code === "external-link-broken");
+  assert.equal(ext.length, 1);
+  assert.equal(ext[0].severity, "warn");
+  assert.ok(ext[0].msg.includes("dead.example"));
+});
+
+// ---- regressions from the v3-seo independent review ----
+test("robots: Disallow: /* counts as a full block; Sitemap lines don't split groups; no AI noise when * blocks all", async () => {
+  const { aiCrawlerIssues } = await import("../skills/money-product/scripts/prepublish_check.mjs");
+  assert.equal(aiCrawlerIssues("User-agent: OAI-SearchBot\nDisallow: /*\n").length, 1);
+  assert.equal(aiCrawlerIssues("User-agent: OAI-SearchBot\nSitemap: https://x/s.xml\nUser-agent: PerplexityBot\nDisallow: /\n").length, 2);
+  const files = { ...GOOD, "robots.txt": `User-agent: *\nDisallow: /\nSitemap: ${BASE}/sitemap.xml\n` };
+  const r = checkSite(site(files), { base: BASE });
+  assert.ok(r.issues.some((i) => i.code === "robots-blocks-all"));
+  assert.ok(!r.issues.some((i) => i.code === "ai-search-blocked"));
+});
+
+test("ignore files: negation disables ignoring (with a warning); ** matches zero segments; dir/ only matches dirs", async () => {
+  const { readIgnore } = await import("../skills/money-product/scripts/prepublish_check.mjs");
+  const mk = (txt) => { const d = site({ ".vercelignore": txt }); return readIgnore(d); };
+  const neg = mk("*\n!index.html\n");
+  assert.equal(neg.patterns.length, 0);
+  assert.ok(neg.warning);
+  const globs = mk("docs/**/x.html\ndrafts/\n").patterns;
+  assert.ok(globs.some((re) => re.test("docs/x.html")));
+  assert.ok(globs.some((re) => re.test("drafts/a.html")));
+  assert.ok(!globs.some((re) => re.test("drafts")));
+});
+
+test("live outbound: fragments deduped, www/trailing-dot is own host, private hosts skipped, cap warned", async () => {
+  const { checkLive } = await import("../skills/money-product/scripts/prepublish_check.mjs");
+  const links = ['https://ext.com/a#x', 'https://ext.com/a#y', 'https://ext.com/a', 'https://www.x.app/p', 'http://169.254.169.254/', 'http://localhost/x']
+    .concat(Array.from({ length: 55 }, (_, i) => `https://e${i}.com/`)).map((h) => `<a href="${h}">l</a>`).join("");
+  const pages = {
+    "https://x.app/": [200, "text/html", "<html></html>"],
+    "https://x.app/robots.txt": [200, "text/plain", "User-agent: *\nAllow: /\nSitemap: https://x.app/sitemap.xml"],
+    "https://x.app/llms.txt": [200, "text/plain", "# x"],
+    "https://x.app/sitemap.xml": [200, "application/xml", "<urlset><url><loc>https://x.app/a</loc></url></urlset>"],
+    "https://x.app/a": [200, "text/html", links],
+  };
+  const calls = [];
+  const fake = async (u, o) => { calls.push([u, o && o.method]); const [s, ct, b] = pages[u] || [200, "text/html", ""]; return { status: s, url: u, headers: new Map([["content-type", ct]]), text: async () => b }; };
+  const r = await checkLive("https://x.app/", fake);
+  assert.equal(calls.filter(([u]) => u.startsWith("https://ext.com/a")).length, 1);
+  assert.ok(!calls.some(([u]) => u.includes("www.x.app") || u.includes("169.254") || u.includes("localhost")));
+  assert.ok(calls.filter(([u]) => /^https:\/\/e\d+\.com/.test(u)).every(([, m]) => m === "HEAD"));
+  assert.ok(r.issues.some((i) => i.code === "external-links-capped"));
+});

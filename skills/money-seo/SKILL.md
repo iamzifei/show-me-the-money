@@ -1,6 +1,6 @@
 ---
 name: money-seo
-description: "SEO and GEO (Generative Engine Optimization) for organic traffic and AI search visibility. Covers technical SEO, content SEO, keyword strategy, schema markup, and optimization for AI search engines (ChatGPT, Perplexity, Gemini). Use when the user needs SEO audit, keyword research, GEO optimization, schema markup, or says 'SEO', 'search optimization', 'keywords', 'organic traffic', 'AI search', 'GEO', or 'rank higher'."
+description: "SEO and GEO (Generative Engine Optimization) for organic traffic and AI search visibility. Three modes: select (pick the keyword a new site or page can actually win — SERP check before volume), audit (5–10 candidates, 1–3 recommendations, every reject explained, only real blockers jump the queue), ai (visibility in ChatGPT / Perplexity / Claude / Gemini answers, with prompt groups and citation sources). Evidence is dated and market-labelled; paid SEO data is spend-tier. Use when the user needs SEO audit, keyword research, GEO optimization, schema markup, or says 'SEO', 'search optimization', 'keywords', 'organic traffic', 'AI search', 'GEO', or 'rank higher', 'which keyword should this page target', 'why no traffic'."
 ---
 
 # Money SEO — Search & AI Discovery Optimization
@@ -17,151 +17,78 @@ Read `~/.smtm/projects/{slug}/profile.json` for `business_type`. "SEO" means ver
 
 | `business_type` | Primary discovery surface | Run section(s) |
 |---|---|---|
-| `saas` / `service` | Google Search + AI search engines | "Dual Optimization" + "Phase 1-6" (as-is) |
+| `saas` / `service` | Google Search + AI search engines | Modes (select / audit / ai) + Technical baseline, On-page, Schema, Links |
 | `app` | App Store / Play Store search + Google "best [category] app" | App Store Optimization section (below) |
 | `content-kol` | Native platform search (XHS, X, YouTube, Substack, Douyin) | Platform-Native Search section (below) |
 | `commerce` | Marketplace search (Amazon, Etsy, TikTok Shop, Taobao) + Google Shopping | Marketplace Search Optimization section (below) |
 | `retail-local` | Google Maps + Yelp / 大众点评 / Tripadvisor + voice-search ("[category] near me") | Local SEO section (below) |
 | `hybrid` | Pick the dominant; layer in the secondary | Run two sections in priority order |
 
-The original Phase 1-6 below remains the canonical workflow for web-Google SEO. Use the targeted sections at the end of this file for non-web discovery surfaces.
+Web search (Google, Bing, AI answers) uses the modes and rules below. The platform sections at the end replace them for app stores, local, social platforms and marketplaces; rules 1, 3, 4 and 5 still apply there.
 
-## Dual Optimization: SEO + GEO
+## Modes
 
-### Traditional SEO (Google, Bing)
-Optimize for crawling, indexing, and ranking in search results.
+| Mode | When | Method |
+|---|---|---|
+| `select` | choosing the keyword for a new site or a new page ("what should this page target?") | `references/keyword-select.md` |
+| `audit` | "why isn't this site getting traffic", "SEO audit", "what should I fix first" | `references/audit.md` |
+| `ai` | visibility in ChatGPT / Perplexity / Claude / Gemini answers (GEO) | `references/ai-visibility.md` |
+| platform sections below | App Store, local, social platforms, marketplaces | this file |
 
-### Generative Engine Optimization (GEO)
-Optimize for being cited and recommended by AI models. This is the future of discovery.
+Building a new tool site is the product skill's `site` mode; it calls `select` first for the keyword.
 
-## Phase 1: Technical SEO Audit
+## Rules for every mode
 
-Check and fix:
+1. **Evidence, dated.** Every ranking or SERP claim that drives a recommendation is checked live in this run
+   and written with market and date: `#11 (page 2), US, 2026-12-07` or `not in the first 20, US, 2026-12-07`.
+   A failed lookup is `unknown`, never "not ranking". One snapshot is not a baseline; two disagreeing checks are
+   both written. Say how each claim was checked — "not checked", "read from a live SERP on {date}", or "confirmed in
+   Search Console" — rather than a bare number.
+2. **Volumes are estimates.** Third-party search volume and traffic are estimates, not visits — label them
+   with source and country. Variants that share a volume bucket are not added up.
+3. **Paid data is `spend`.** OpenSEO, Ahrefs, Semrush, DataForSEO and similar cost money: interactive → quote
+   the expected cost and ask once; headless → only with the `spend` tier **and** within `budget`, otherwise a
+   `human_queue` item (`../money/references/contracts/permissions.md`).
+   Reuse research from the last 30 days (append one line per paid lookup to the project's research log:
+   `{date, tool, query, market, cost, file}` in the `project` folder from `state_path.mjs`).
+4. **Few recommendations, with their rejects.** Collect 5–10 candidates, recommend 1–3, and list every other
+   candidate with the real reason it lost. Twenty findings is a failure, not thoroughness.
+5. **Sell real.** No invented ratings, reviews, user counts or stats in pages or schema
+   (`../money/references/contracts/sell-real.md`); `aggregateRating` / `Review` markup only for real,
+   verifiable reviews.
 
-### Critical Issues
-- [ ] `robots.txt` — Correct crawl directives
-- [ ] `sitemap.xml` — Complete and submitted to search consoles
-- [ ] SSL/HTTPS — All pages served over HTTPS
-- [ ] Page speed — Core Web Vitals passing (LCP <2.5s, FID <100ms, CLS <0.1)
-- [ ] Mobile-friendly — Responsive design verified
-- [ ] Canonical URLs — No duplicate content issues
-- [ ] 404 handling — Custom 404 page, no broken links
-- [ ] Structured data — JSON-LD schema markup on key pages
+## Technical baseline (what "fine" means)
+- `robots.txt` doesn't block the site or the AI search crawlers you want answers from (`OAI-SearchBot`,
+  `Claude-SearchBot`, `PerplexityBot`); blocking training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`)
+  is the owner's choice and doesn't affect search answers.
+- `sitemap.xml` lists every indexable page and is submitted in Search Console / Bing Webmaster Tools.
+- HTTPS; one canonical per page on the final host; no `noindex` (meta or `X-Robots-Tag`) on pages meant to rank.
+- Core Web Vitals at the 75th percentile of field data: LCP < 2.5 s, **INP < 200 ms** (INP replaced FID on
+  2024-03-12), CLS < 0.1.
+- Pages render their main content without client-side JavaScript where possible (static or server rendering).
+- For a static build, `node ../money-product/scripts/prepublish_check.mjs <dir> --base <url>` checks the
+  on-page items and `--live <url>` checks the deployed site.
+**Only real access or indexing blockers jump the queue.** Everything else competes with content work on
+expected impact, like any other candidate.
 
-### Next.js / React Specific
-- [ ] Server-side rendering or static generation for key pages
-- [ ] `next/head` or metadata API for meta tags
-- [ ] `next/image` for optimized images
-- [ ] Proper heading hierarchy (H1 → H2 → H3)
-- [ ] Internal linking structure
+## On-page (per target page)
+Title: the task + what's different, ~30–60 characters. Description: 70–160 characters that answer "will this
+page do what I searched for?". One H1. Alt text describes the image (not a keyword list). Length follows the
+intent — a tool page is the tool plus the shortest useful how-to and FAQ; there is no word-count target.
+Internal links from pages that already get visits.
 
-## Phase 2: Keyword Strategy
-
-### Keyword Research Process
-1. **Seed keywords** — Core product terms
-2. **Expand** — Related terms, long-tail variations, questions
-3. **Analyze** — Search volume, difficulty, intent
-4. **Prioritize** — Low difficulty + high intent = first targets
-
-### Keyword Categories
-| Type | Example | Priority |
-|------|---------|----------|
-| Product | "AI writing tool" | High |
-| Problem | "how to write faster" | High |
-| Comparison | "Jasper vs Copy.ai" | Medium |
-| Alternative | "Grammarly alternative" | Medium |
-| Long-tail | "best AI tool for blog writing 2026" | High (easy wins) |
-
-### Keyword Mapping
-Map keywords to pages:
-- Homepage → Primary product keyword
-- Feature pages → Feature-specific keywords
-- Blog posts → Long-tail and question keywords
-- Pricing page → "[product] pricing" variations
-- Comparison pages → "[competitor] vs [product]"
-
-## Phase 3: Content SEO
-
-### On-Page Optimization
-For each target page:
-- **Title tag** — Keyword + benefit, under 60 chars
-- **Meta description** — Compelling summary, under 155 chars
-- **H1** — Primary keyword, one per page
-- **URL slug** — Short, keyword-rich, hyphenated
-- **Content** — Minimum 1,500 words for blog posts, natural keyword usage
-- **Internal links** — Link to 3-5 related pages
-- **Images** — Alt text with keywords, compressed, WebP format
-
-### Content Types for SEO
-| Content Type | SEO Impact | Volume |
-|-------------|------------|--------|
-| Comparison pages | Very High | 5-10 |
-| Alternative pages | Very High | 5-10 |
-| How-to guides | High | 10-20 |
-| Tool/resource pages | High | 5-10 |
-| Glossary/terms | Medium | 20-50 |
-| Case studies | Medium | 3-5 |
-
-## Phase 4: GEO — AI Search Optimization
-
-### Make Your Product Citeable by AI
-
-AI models recommend products they can understand. Optimize for:
-
-1. **Structured data** — Rich JSON-LD schema (Product, SoftwareApplication, FAQPage)
-2. **Clear product description** — Unambiguous, factual product info on homepage
-3. **Comparison content** — Help AI understand where your product fits
-4. **Authority signals** — Third-party reviews, mentions, documentation
-5. **FAQ sections** — Answer common questions AI might be asked
-6. **API documentation** — If applicable, well-structured docs
-
-### GEO Content Strategy
-Create content that AI models will cite:
-- **Definitive guides** — "The Complete Guide to [Topic]"
-- **Data-rich content** — Original research, benchmarks, statistics
-- **Expert opinions** — Quotes, credentials, experience markers
-- **Source citations** — Reference authoritative sources
-- **Structured answers** — Direct, concise answers to specific questions
-
-### Schema Markup for GEO
-Implement these schema types:
+## Schema (only what is true)
 ```json
-{
-  "@type": "SoftwareApplication",
-  "name": "Product Name",
-  "description": "...",
-  "applicationCategory": "...",
-  "offers": { "@type": "Offer", "price": "...", "priceCurrency": "USD" },
-  "aggregateRating": { "@type": "AggregateRating", "ratingValue": "...", "reviewCount": "..." }
-}
+{ "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "…", "description": "…",
+  "applicationCategory": "…", "operatingSystem": "…",
+  "offers": { "@type": "Offer", "price": "…", "priceCurrency": "USD" } }
 ```
+Add `FAQPage` only for questions visibly answered on the page; add `aggregateRating` only with real reviews.
 
-## Phase 5: Link Building
-
-### Strategies (by effort/impact)
-1. **Guest posts** — Write for relevant blogs (high effort, high impact)
-2. **HARO / Connectively** — Respond to journalist queries (medium effort, high impact)
-3. **Directory listings** — Submit to relevant directories (low effort, medium impact)
-4. **Resource pages** — Get listed on "best tools" pages (medium effort, medium impact)
-5. **Content partnerships** — Co-create content with complementary products (medium effort, high impact)
-
-## Phase 6: Monitoring & Reporting
-
-Track monthly:
-| Metric | Tool |
-|--------|------|
-| Organic traffic | Google Analytics / Search Console |
-| Keyword rankings | Google Search Console |
-| Core Web Vitals | PageSpeed Insights |
-| Backlinks | Google Search Console |
-| AI citations | Manual monitoring + brand mentions |
-
-## Integration Points
-
-- Feed keyword data to `/money-content` for content creation
-- Use `/money-social` for content amplification
-- Coordinate with `/money-ads` for keyword strategy alignment
-- Schedule regular audits via `/money-ops`
+## Links
+Find link prospects with search queries (`"best [category] tools"`, `"[competitor] alternatives"`,
+`inurl:resources [topic]`), keep only pages that are live, relevant and accept submissions, and write one angle
+per prospect. Never invent a contact — record where each contact came from. Sending is outreach work.
 
 ## GEO Content Diagnosis
 
@@ -335,16 +262,15 @@ Each platform has its own search-and-discovery algorithm. Universal SEO doesn't 
 
 ## Principles
 
-- **GEO is the new SEO** — Optimize for AI search alongside traditional search
-- **Intent over volume** — A 100-search keyword with buying intent beats a 10K keyword
-- **Technical foundation first** — Fix crawl issues before creating content
-- **Compound growth** — SEO takes 3-6 months to show results, but compounds
-- **Measure everything** — Track rankings, traffic, and conversions weekly
-- **Concrete deliverables** — End with "Tomorrow's first SEO action: [specific task]"
+- **Intent over volume** — a 100-search keyword with buying intent beats a 10K informational one
+- **Win the SERP you can win** — difficulty and volume are inputs; whether a site like yours can reach page 1 decides
+- **Only blockers jump the queue** — not every warning is worth fixing first
+- **Compound growth** — search takes months to show results; measure against your own baseline
+- **Concrete deliverables** — end with the one SEO action for tomorrow
 
 ## Handoff
 - **Takes**: a live site (or a planned one) and its target market
-- **Gives**: an SEO/GEO audit, keyword-to-intent map, schema and fix list
+- **Gives**: a chosen keyword with its intent sentence and the SERP evidence, or 1–3 prioritized fixes with the rejected candidates and reasons, or an AI-visibility gap list — all with dated evidence
 - **Does not give**: the writing of the pages themselves or paid search
 - **Often followed by**: written pages for the chosen keywords, or the fixes applied
 
