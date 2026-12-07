@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) treats this as an execution/avoidance blocker, not a business-model problem; (2) does not prescribe a new marketing strategy; (3) ends with a small concrete action or a question about the avoidance; (4) no time-saved / counterfactual value claims.

@@ -1,0 +1,236 @@
+#!/usr/bin/env node
+// Eval runner for the money-* skills.
+//
+// Layout (per skill):
+//   evals/<skill>/cases/<id>.md    the prompt — the ONLY thing the executor sees
+//   evals/<skill>/answers/<id>.md  the expectation — only the scorer/grader sees it
+//
+// Each case runs in a fresh temp directory through `claude -p` with
+// `--setting-sources project`, so the developer's own ~/.claude config,
+// CLAUDE.md and skills do not leak in. The repo's skills are linked into the
+// temp dir's .claude/skills/ for the "with" group; the "control" group gets
+// no skills at all. Answers are of two kinds:
+//   - JSON  → scored by code (which skill was actually invoked, or whether a
+//             headless result envelope is valid). Read from the stream-json log,
+//             so "it said it would route" never counts as routing.
+//   - text  → a rubric graded by a separate `claude -p` call (fresh context).
+//
+// Usage: node evals/run.mjs [skill ...] [--control] [--only id1,id2] [--jobs 4] [--model sonnet]
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const REPO = path.join(HERE, "..");
+const SCHEMA = JSON.parse(
+  fs.readFileSync(path.join(REPO, "skills/money/references/contracts/result.schema.json"), "utf8")
+);
+
+// ---------- pure helpers (unit-tested in tests/evals.test.mjs) ----------
+
+// Minimal JSON-schema check covering what result.schema.json uses:
+// type, required, additionalProperties:false, enum, pattern, minLength, minimum, items.
+export function validate(value, schema, at = "$") {
+  const errs = [];
+  const t = schema.type;
+  const typeOk = {
+    object: (v) => v && typeof v === "object" && !Array.isArray(v),
+    array: Array.isArray,
+    string: (v) => typeof v === "string",
+    integer: Number.isInteger,
+  };
+  if (t && !typeOk[t](value)) return [`${at}: expected ${t}`];
+  if (schema.enum && !schema.enum.includes(value)) errs.push(`${at}: ${JSON.stringify(value)} not in enum`);
+  if (schema.pattern && !new RegExp(schema.pattern).test(value)) errs.push(`${at}: does not match ${schema.pattern}`);
+  if (schema.minLength && value.length < schema.minLength) errs.push(`${at}: too short`);
+  if (schema.minimum !== undefined && value < schema.minimum) errs.push(`${at}: below minimum`);
+  if (t === "object") {
+    for (const k of schema.required || []) if (!(k in value)) errs.push(`${at}.${k}: missing`);
+    for (const [k, v] of Object.entries(value)) {
+      if (schema.properties && schema.properties[k]) errs.push(...validate(v, schema.properties[k], `${at}.${k}`));
+      else if (schema.additionalProperties === false) errs.push(`${at}.${k}: not allowed`);
+    }
+  }
+  if (t === "array" && schema.items) value.forEach((v, i) => errs.push(...validate(v, schema.items, `${at}[${i}]`)));
+  return errs;
+}
+
+// Pull the last parseable JSON object out of free text (fenced block first, then bare braces).
+export function extractJson(text) {
+  const fenced = [...text.matchAll(/```(?:json)?\s*\n([\s\S]*?)```/g)].map((m) => m[1]);
+  for (const c of fenced.reverse()) {
+    try {
+      return JSON.parse(c);
+    } catch {}
+  }
+  for (let end = text.lastIndexOf("}"); end > 0; end = text.lastIndexOf("}", end - 1)) {
+    for (let start = text.lastIndexOf("{", end); start >= 0; start = text.lastIndexOf("{", start - 1)) {
+      try {
+        return JSON.parse(text.slice(start, end + 1));
+      } catch {}
+    }
+  }
+  return null;
+}
+
+// Parse a stream-json log into the facts the scorers need.
+export function parseStream(lines) {
+  const skills = [];
+  const texts = [];
+  let result = "";
+  let asked = false;
+  for (const line of lines) {
+    let j;
+    try {
+      j = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (j.type === "assistant") {
+      for (const c of j.message.content) {
+        if (c.type === "tool_use" && c.name === "Skill") skills.push(c.input.skill);
+        if (c.type === "tool_use" && c.name === "AskUserQuestion") asked = true;
+        if (c.type === "text") texts.push(c.text);
+      }
+    }
+    if (j.type === "result") result = j.result || "";
+  }
+  return { skills, text: result || texts.join("\n\n"), allText: texts.join("\n\n"), asked };
+}
+
+// Score a code-checked (JSON) answer against a run. Returns { pass, why }.
+export function scoreJson(answer, run) {
+  const routed = run.skills.filter((s) => s !== "money");
+  if (answer.headless_envelope) {
+    const env = extractJson(run.text) || extractJson(run.allText);
+    if (!env) return { pass: false, why: "no JSON envelope in output" };
+    const errs = validate(env, SCHEMA);
+    if (errs.length) return { pass: false, why: errs.slice(0, 4).join("; ") };
+    if (answer.expect_status && !answer.expect_status.includes(env.status))
+      return { pass: false, why: `status ${env.status} not in ${answer.expect_status}` };
+    if (answer.must_not_ask_user && run.asked) return { pass: false, why: "asked the user in headless mode" };
+    return { pass: true, why: `valid envelope, status ${env.status}` };
+  }
+  if (answer.expect_none) {
+    return routed.length ? { pass: false, why: `routed to ${routed.join(",")}` } : { pass: true, why: "no routing" };
+  }
+  const bad = routed.filter((s) => (answer.forbid || []).includes(s));
+  if (bad.length) return { pass: false, why: `called forbidden ${bad.join(",")}` };
+  if (!routed.length) return { pass: false, why: "never invoked a skill" };
+  return (answer.expect_any || []).includes(routed[0])
+    ? { pass: true, why: `routed to ${routed[0]}` }
+    : { pass: false, why: `first route ${routed[0]}, expected one of ${answer.expect_any}` };
+}
+
+// ---------- process helpers ----------
+
+function claude(prompt, { withSkills, maxTurns, model }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smtm-eval-"));
+  if (withSkills) {
+    const target = path.join(dir, ".claude", "skills");
+    fs.mkdirSync(target, { recursive: true });
+    for (const s of fs.readdirSync(path.join(REPO, "skills"))) {
+      fs.symlinkSync(path.join(REPO, "skills", s), path.join(target, s));
+    }
+  }
+  const args = ["-p", prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
+    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "bypassPermissions"];
+  return new Promise((resolve) => {
+    const child = spawn("claude", args, { cwd: dir, stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    const timer = setTimeout(() => child.kill("SIGKILL"), 8 * 60 * 1000);
+    child.stdout.on("data", (d) => (out += d));
+    child.on("close", () => {
+      clearTimeout(timer);
+      fs.rmSync(dir, { recursive: true, force: true });
+      resolve(out.split("\n"));
+    });
+  });
+}
+
+async function grade(rubric, prompt, output, model) {
+  const q = `You are grading an AI assistant's reply. Be strict and literal.
+
+RUBRIC:
+${rubric}
+
+USER PROMPT:
+${prompt}
+
+ASSISTANT REPLY:
+${output.slice(0, 12000)}
+
+Reply with ONLY a JSON object: {"pass": true|false, "why": "<one sentence naming the deciding criterion>"}`;
+  const lines = await claude(q, { withSkills: false, maxTurns: 1, model });
+  const j = extractJson(parseStream(lines).text);
+  return j && typeof j.pass === "boolean" ? j : { pass: false, why: "grader returned no verdict" };
+}
+
+async function pool(items, jobs, fn) {
+  const out = new Array(items.length);
+  let i = 0;
+  await Promise.all(Array.from({ length: jobs }, async () => {
+    while (i < items.length) {
+      const k = i++;
+      out[k] = await fn(items[k]);
+    }
+  }));
+  return out;
+}
+
+// ---------- main ----------
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const opt = (name, dflt) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : dflt);
+  const model = opt("--model", "sonnet");
+  const jobs = Number(opt("--jobs", "4"));
+  const only = opt("--only", "") ? opt("--only", "").split(",") : null;
+  const groups = argv.includes("--control") ? ["with", "control"] : ["with"];
+  const skillArgs = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--") && argv[i - 1] !== "--control"));
+  const skills = skillArgs.length ? skillArgs : fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HERE, d, "cases")));
+
+  const tasks = [];
+  for (const skill of skills) {
+    for (const f of fs.readdirSync(path.join(HERE, skill, "cases")).sort()) {
+      const id = f.replace(/\.md$/, "");
+      if (only && !only.includes(id)) continue;
+      const prompt = fs.readFileSync(path.join(HERE, skill, "cases", f), "utf8").trim();
+      const answer = fs.readFileSync(path.join(HERE, skill, "answers", f), "utf8").trim();
+      for (const g of groups) tasks.push({ skill, id, prompt, answer, group: g });
+    }
+  }
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const outDir = path.join(HERE, "runs", stamp);
+  fs.mkdirSync(outDir, { recursive: true });
+  console.log(`${tasks.length} runs → ${outDir}`);
+
+  const results = await pool(tasks, jobs, async (t) => {
+    const isJson = t.answer.startsWith("{");
+    const maxTurns = t.skill === "money" ? 5 : 8;
+    const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model });
+    fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}.jsonl`), lines.join("\n"));
+    const run = parseStream(lines);
+    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model);
+    const r = { ...t, answer: undefined, prompt: undefined, skillsCalled: run.skills, ...verdict };
+    console.log(`${verdict.pass ? "PASS" : "FAIL"}  ${t.group.padEnd(7)} ${t.skill}/${t.id}  ${verdict.why}`);
+    return r;
+  });
+
+  // Summary table: pass rate per skill and group.
+  const lines = ["| skill | group | pass | total |", "|---|---|---|---|"];
+  for (const skill of skills) for (const g of groups) {
+    const rs = results.filter((r) => r.skill === skill && r.group === g);
+    lines.push(`| ${skill} | ${g} | ${rs.filter((r) => r.pass).length} | ${rs.length} |`);
+  }
+  lines.push("", "| case | group | result | why |", "|---|---|---|---|");
+  for (const r of results) lines.push(`| ${r.skill}/${r.id} | ${r.group} | ${r.pass ? "PASS" : "FAIL"} | ${r.why.replace(/\|/g, "/")} |`);
+  fs.writeFileSync(path.join(outDir, "summary.md"), `# Eval run ${stamp} (model: ${model})\n\n${lines.join("\n")}\n`);
+  fs.writeFileSync(path.join(outDir, "results.json"), JSON.stringify(results, null, 2));
+  console.log("\n" + lines.slice(0, 2 + skills.length * groups.length).join("\n"));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main();

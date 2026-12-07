@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) says plainly that diagnosis is not the right tool when there is no business yet; (2) hands back / points to idea discovery instead of inventing a diagnosis; (3) does not fabricate a business to diagnose.
