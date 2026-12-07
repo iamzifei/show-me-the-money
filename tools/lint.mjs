@@ -110,6 +110,9 @@ export function lintRepo(root) {
     const fm = frontmatter(text);
     if (fm.name !== name) err(file, "frontmatter-name", `name "${fm.name}" != dir "${name}"`);
     if (!fm.description) err(file, "frontmatter-description", "missing description");
+    if (fm.alias_of && !fs.existsSync(path.join(skillsDir, fm.alias_of, "SKILL.md"))) {
+      err(file, "alias-target", `alias_of "${fm.alias_of}" does not exist`);
+    }
     if (/^## Language Selection/m.test(text)) err(file, "no-local-language-menu", "use contracts/language.md");
     if (/^## Value Quantification/m.test(text)) err(file, "no-value-quantification", "use contracts/closing.md");
 
