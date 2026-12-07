@@ -160,13 +160,8 @@ One paragraph. Be specific. Not "things might be hard". Something like: "Month 9
 
 ## After the review
 
-If 🔴: hard recommend `/money-diagnose` to surface why the user has been avoiding the existential risk. Often the avoidance pattern itself is the bigger problem.
-
-If 🟠: suggest `/money-save` to lock in the named risks + their playbooks. Then `/money-strategy` to update the plan with mitigations.
-
-If 🟢: this should be rare. Suggest one more pass through `/money-review-investor` or `/money-review-operator` if those weren't done yet.
-
-If 🟡: suggest `/money-discover` to find the right question and the right wedge.
+Offer `/money-save` to lock in the named risks and their playbooks. Hand back to `/money` with what the verdict implies:
+🔴 → why the existential risk has been avoided needs naming before anything else; 🟠 → the plan needs updating with the mitigations; 🟡 WRONG QUESTION → the right question and wedge are still open; 🟢 → note any review lens not yet run.
 
 ---
 

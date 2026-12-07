@@ -314,17 +314,17 @@ Evaluate each business function:
 
 ---
 
-## Cross-Skill Routing
+## When diagnosis is the wrong tool
 
-During diagnosis, watch for signals that suggest a different skill is more appropriate:
+During diagnosis, watch for signals that the user needs something other than a diagnosis. Stop, say so in one line, and hand back to `/money` with the signal:
 
-| Signal | Route To | Why |
-|--------|----------|-----|
-| "I know what to do but I just don't do it" | See Execution Coaching section below | This isn't a business problem, it's an execution problem |
-| Unclear on what to build | `/money-discover` | Needs idea validation, not diagnosis |
-| Has a plan but hasn't built | `/money-product` | Needs building, not diagnosing |
-| Product works but no growth | `/money-seo` + `/money-content` | Needs marketing, not diagnosis |
-| Revenue but no profit | `/money-finance` | Needs financial optimization |
+| Signal | What they actually need |
+|--------|----------|
+| "I know what to do but I just don't do it" | Execution coaching — see the section below (stay here) |
+| Unclear on what to build | An idea to validate, not a diagnosis |
+| Has a plan but hasn't built | A build |
+| Product works but no growth | Distribution work (search, content) |
+| Revenue but no profit | Unit-economics and pricing work |
 
 ## Execution Coaching (When the Problem is the Person, Not the Business)
 
@@ -353,7 +353,7 @@ Sometimes the user's business model is fine, but they're not executing. This is 
 
 ## After the Diagnosis
 
-Once the user has accepted a root cause and committed to a specific next action, recommend `/money-save` before they leave the conversation. The diagnostic work is exactly the kind of insight that gets re-discovered painfully in future sessions if not captured.
+Once the user has accepted a root cause and committed to a specific next action, offer `/money-save` before they leave the conversation. The diagnostic work is exactly the kind of insight that gets re-discovered painfully in future sessions if not captured.
 
 What to capture in the snapshot:
 - The root cause that was identified (in **Confirmed conclusions**)

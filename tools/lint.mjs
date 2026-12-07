@@ -76,6 +76,16 @@ export function lintRepo(root) {
     }
   }
 
+  // 2b. The router ships its own copy of VERSION (the installed skills folder
+  //     has no package root); it must match the repo's root VERSION.
+  const rootVersion = path.join(root, "VERSION");
+  if (fs.existsSync(rootVersion)) {
+    const v = path.join(skillsDir, "money", "VERSION");
+    const want = fs.readFileSync(rootVersion, "utf8").trim();
+    const got = fs.existsSync(v) ? fs.readFileSync(v, "utf8").trim() : null;
+    if (got !== want) err(v, "version-sync", `skills/money/VERSION=${got} root=${want}`);
+  }
+
   // 3. Per-skill rules on each skills/<name>/SKILL.md.
   for (const name of fs.readdirSync(skillsDir)) {
     const file = path.join(skillsDir, name, "SKILL.md");

@@ -92,3 +92,13 @@ test("invalid JSON under skills/ is an error", () => {
   fs.writeFileSync(path.join(root, "skills", "money", "bad.json"), "{nope");
   assert.deepEqual(ruleIds(lintRepo(root)), ["json-parse"]);
 });
+
+test("skills/money/VERSION must match the root VERSION", () => {
+  const root = makeRepo({ money: GOOD("money") });
+  fs.writeFileSync(path.join(root, "VERSION"), "3.0.0\n");
+  assert.deepEqual(ruleIds(lintRepo(root)), ["version-sync"]); // missing
+  fs.writeFileSync(path.join(root, "skills", "money", "VERSION"), "2.8.0\n");
+  assert.deepEqual(ruleIds(lintRepo(root)), ["version-sync"]); // different
+  fs.writeFileSync(path.join(root, "skills", "money", "VERSION"), "3.0.0\n");
+  assert.deepEqual(lintRepo(root).errors, []);
+});

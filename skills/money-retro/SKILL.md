@@ -200,11 +200,7 @@ The "stalled" surface here is especially valuable — solo founders often have o
 
 ## After the retro
 
-Always recommend one of:
-- `/money-learn add` if the retro surfaced an obvious pattern that wasn't yet logged
-- `/money-save` after acting on the recommended focus
-- `/money-panel` if multiple stalled hypotheses suggest the plan itself needs re-review
-- `/money-diagnose` if stalled items are stalled because of an execution blocker, not lack of time
+Hand back to `/money` with the one focus for next week and, if relevant, which of these the retro found: an unlogged recurring pattern (worth a learning), several stalled hypotheses (the plan may need re-review), or items stalled by an execution blocker rather than time (worth a diagnosis). Offer `/money-save` once the user commits to the focus.
 
 ---
 

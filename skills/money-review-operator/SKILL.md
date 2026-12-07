@@ -181,13 +181,8 @@ The ONE thing that, if it goes wrong, kills this for the operator. Not "the mark
 
 ## After the review
 
-If 🟢 SHIPPABLE NOW: suggest `/money-save` and `/money-product` next.
-
-If 🟡 SHIPPABLE WITH DESCOPE: suggest revising the plan via `/money-strategy` with the descoped feature list, then re-running this review.
-
-If 🟠 NEEDS HIRE: surface the role and budget. Suggest `/money-strategy` to decide between (a) raising to hire, (b) cofounder search, (c) different plan that doesn't require the role.
-
-If 🔴 WRONG STACK: suggest `/money-discover` to find a wedge the founder can actually execute, or `/money-diagnose` to surface what the founder is avoiding.
+Offer `/money-save`. Hand back to `/money` with what the verdict implies:
+🟢 SHIPPABLE NOW → ready to build; 🟡 WITH DESCOPE → the plan needs revising with the descoped list, then this review re-run; 🟠 NEEDS HIRE → the role and budget, and a decision between raising, a cofounder, or a plan that doesn't need the role; 🔴 WRONG STACK → a wedge the founder can execute, or what the founder is avoiding.
 
 ---
 

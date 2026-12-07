@@ -136,13 +136,8 @@ For 🟡, 🟠, 🔴 verdicts: the smallest, fastest, cheapest experiment that g
 
 ## After the review
 
-If 🟢 PAY NOW: suggest `/money-save` and continue to `/money-product` or `/money-strategy` (lock pricing first if not done).
-
-If 🟡 PAY WITH FRICTION: suggest `/money-strategy` to revise pricing or packaging based on the named friction points.
-
-If 🟠 WRONG POSITIONING: suggest `/money-strategy` for repositioning, or `/money-content` to test new positioning copy.
-
-If 🔴 WRONG ICP: suggest `/money-discover` again with the new ICP. Do not proceed to build.
+Offer `/money-save`. Hand back to `/money` with what the verdict implies:
+🟢 PAY NOW → ready to build (lock pricing first if not done); 🟡 PAY WITH FRICTION → pricing or packaging needs revising around the named friction; 🟠 WRONG POSITIONING → positioning needs rework, cheapest tested through copy first; 🔴 WRONG ICP → a new ICP is needed — do not proceed to build.
 
 ---
 

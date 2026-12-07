@@ -146,11 +146,8 @@ If the verdict is 🔴: "Pass without a follow-up."
 
 ## After the review
 
-If the verdict is 🟢 or 🟡, suggest `/money-save` so the verdict is checkpointed. Future `/money-strategy` runs will respect this verdict.
-
-If the verdict is 🟠 BOOTSTRAP-ONLY, recommend `/money-strategy` with explicit "bootstrap-only mode" framing — different pricing, different GTM, different milestones than venture path.
-
-If the verdict is 🔴, recommend `/money-diagnose` — there's a structural problem to name and address before any execution skill makes sense.
+Offer `/money-save` for any verdict. Hand back to `/money` with what the verdict implies:
+🟢/🟡 → the plan can proceed as venture-track; 🟠 BOOTSTRAP-ONLY → the plan needs re-pricing and a bootstrap GTM (different milestones from venture); 🔴 → a structural problem must be named before any execution work.
 
 ---
 

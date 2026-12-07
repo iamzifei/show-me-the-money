@@ -239,9 +239,7 @@ For each plan type, the default `--add` set is roughly two extra personas. More 
 
 ## After the panel
 
-If 🟢 or 🟡: hard-recommend `/money-save` to lock the verdict. Future skills should respect "we ran the panel and got X" rather than re-litigating.
-
-If 🟠 or 🔴: also recommend `/money-save` — saving the panel result is itself useful for `/money-restore` and `/money-report` later. Even a "this plan got killed" record is valuable institutional memory.
+Any verdict is worth keeping: offer `/money-save` so later runs respect "we ran the panel and got X" instead of re-litigating — a killed plan is useful memory too. Then hand back to `/money` with the verdict and, for 🟠/🔴, the single structural issue that has to change first.
 
 ---
 
