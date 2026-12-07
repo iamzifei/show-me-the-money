@@ -22,3 +22,6 @@ docs/outreach-drafts/
 
 # Eval run logs (local only)
 evals/runs/
+
+# Owner-specific leak patterns (private product / customer names) — never publish
+tools/leak_patterns.private.json

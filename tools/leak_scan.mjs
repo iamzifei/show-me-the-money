@@ -15,9 +15,17 @@ export const PATTERNS = [
   ["email", /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/],
   ["stripe-account", /\bacct_[A-Za-z0-9]{10,}/],
   ["secret-key", /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{8,}|\bsk-[A-Za-z0-9]{20,}/],
-  ["private-product", /\b(?:PRIVATE_NAMES_FROM_LOCAL_FILE)\b/i],
   ["legal-entity", /\borris\b/i],
 ];
+
+// Owner-specific patterns (private product names, customer names) live in a local,
+// git-ignored file so the list itself is never published:
+//   tools/leak_patterns.private.json   {"private-product": "\\b(?:name1|name2)\\b", ...}
+// CI runs without it and checks only the generic patterns above.
+export function privatePatterns(file = path.join(path.dirname(fileURLToPath(import.meta.url)), "leak_patterns.private.json")) {
+  if (!fs.existsSync(file)) return [];
+  return Object.entries(JSON.parse(fs.readFileSync(file, "utf8"))).map(([kind, src]) => [kind, new RegExp(src, "i")]);
+}
 
 // Allowed, with the reason. Matching is per line.
 export const ALLOW = [
@@ -37,13 +45,14 @@ function files(p) {
   return fs.readdirSync(p, { withFileTypes: true }).flatMap((e) => (e.name === "node_modules" ? [] : files(path.join(p, e.name))));
 }
 
-export function scan(paths) {
+export function scan(paths, extra = privatePatterns()) {
+  const patterns = [...PATTERNS, ...extra];
   const hits = [];
   for (const f of paths.flatMap(files).filter((f) => TEXT.test(f))) {
     fs.readFileSync(f, "utf8").split("\n").forEach((line, i) => {
       let rest = line;
       for (const [re] of ALLOW) rest = rest.replace(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g"), "");
-      for (const [kind, re] of PATTERNS) if (re.test(rest)) hits.push({ kind, file: f, line: i + 1, text: line.trim().slice(0, 140) });
+      for (const [kind, re] of patterns) if (re.test(rest)) hits.push({ kind, file: f, line: i + 1, text: line.trim().slice(0, 140) });
     });
   }
   return hits;

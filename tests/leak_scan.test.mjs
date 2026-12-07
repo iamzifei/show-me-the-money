@@ -12,5 +12,5 @@ test("flags paths, emails, stripe ids, private products; allows the decided exce
     "see /Users/someone/x", "mail real@customer.io", "acct_1AbCdEfGhIjKlMnO", "we run secretapp",
     "npm i @orrisai/show-me-the-money", "contact james@orris.ai", "first@company.com", "acct_XXXX",
   ].join("\n"));
-  assert.deepEqual(scan([d]).map((h) => h.kind), ["local-path", "email", "stripe-account", "private-product"]);
+  assert.deepEqual(scan([d], [["private-product", /\bsecretapp\b/i]]).map((h) => h.kind), ["local-path", "email", "stripe-account", "private-product"]);
 });
