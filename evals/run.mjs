@@ -266,7 +266,7 @@ async function main() {
 
   const results = await pool(tasks, jobs, async (t) => {
     const isJson = t.answer.startsWith("{");
-    const maxTurns = 10;
+    const maxTurns = 15; // skills read several contracts at startup; 10 starved headless runs
     const fixture = path.join(HERE, t.skill, "fixtures", t.id);
     const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
     fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}__${t.rep}.jsonl`), lines.join("\n"));

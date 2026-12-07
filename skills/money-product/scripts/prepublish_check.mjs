@@ -1,44 +1,51 @@
 #!/usr/bin/env node
 // Pre-publish gate for a static site build (the folder you are about to deploy).
 //
-// Checks every HTML page for the on-page basics search engines and AI answer
-// engines need, plus the site-level files, and compares the text with your
-// other sites so you don't ship a near-duplicate. Every issue says which file
-// to change and how — so an agent can fix it and re-run without asking.
+// Checks every indexable HTML page for the on-page basics search engines and AI
+// answer engines need, plus the site-level files, and compares the text with your
+// other sites so you don't ship a near-duplicate. Every issue says which file to
+// change and how — so an agent can fix it and re-run without asking.
 //
 // Exit 0 = no errors (warnings allowed), 1 = errors: do not publish.
 //
 // Usage:
 //   node prepublish_check.mjs <build-dir> --base https://example.app [--compare <other-build-dir> ...]
-//   node prepublish_check.mjs --live https://example.app        (fetches robots, sitemap, llms.txt and sitemap pages)
+//   node prepublish_check.mjs --live https://example.app
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// ---------- tiny HTML helpers (regex is enough for the <head> tags we check) ----------
+// ---------- tiny HTML helpers ----------
 
+// Attribute value; the name must start the attribute (so data-href is not href).
 const attr = (tag, name) => {
-  const m = new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(tag);
+  const m = new RegExp(`(?:^|\\s)${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(tag);
   return m ? (m[2] ?? m[3] ?? m[4] ?? "") : null;
 };
-const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, "gi")) || [];
+// Whole tags, tolerating '>' inside quoted attribute values.
+const tags = (html, name) => html.match(new RegExp(`<${name}\\b(?:[^>"']|"[^"]*"|'[^']*')*>`, "gi")) || [];
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 function parsePage(html) {
-  const title = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1];
+  const head = html.replace(/<svg[\s\S]*?<\/svg>/gi, " "); // <title> inside inline SVG is not the page title
+  const title = (/<title[^>]*>([\s\S]*?)<\/title>/i.exec(head) || [])[1];
   const metas = tags(html, "meta");
   const meta = (key, val) => metas.find((t) => (attr(t, key) || "").toLowerCase() === val);
   const links = tags(html, "link");
   const rel = (r) => links.filter((t) => (attr(t, "rel") || "").toLowerCase().split(/\s+/).includes(r));
   const htmlTag = tags(html, "html")[0] || "";
+  const robotsMeta = meta("name", "robots");
   return {
     title: title === undefined ? null : decode(title.replace(/\s+/g, " ").trim()),
     description: meta("name", "description") ? decode(attr(meta("name", "description"), "content") || "") : null,
-    canonical: rel("canonical").map((t) => attr(t, "href"))[0] ?? null,
+    canonicals: rel("canonical").map((t) => attr(t, "href")),
     lang: attr(htmlTag, "lang"),
     h1: (html.match(/<h1\b/gi) || []).length,
     ogTitle: !!meta("property", "og:title"),
     ogImage: !!meta("property", "og:image"),
+    noindex: !!robotsMeta && /noindex/i.test(attr(robotsMeta, "content") || ""),
+    refresh: !!meta("http-equiv", "refresh"),
+    isHtml: /<html\b|<head\b|<body\b/i.test(html),
     alternates: rel("alternate").filter((t) => attr(t, "hreflang")).map((t) => ({ lang: attr(t, "hreflang"), href: attr(t, "href") })),
     jsonld: [...html.matchAll(/<script[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]),
     imgsNoAlt: tags(html, "img").filter((t) => attr(t, "alt") === null).length,
@@ -63,6 +70,19 @@ export function similarity(a, b) {
   return inter / (A.size + B.size - inter);
 }
 
+// One comparable form for a URL on this site: "/about", "/about/", "/about.html",
+// "/about/index.html" all become "/about"; the root becomes "/".
+export function normUrl(u) {
+  let p;
+  try {
+    p = new URL(u).pathname;
+  } catch {
+    return null;
+  }
+  p = p.replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "");
+  return p || "/";
+}
+
 function listFiles(dir, base = dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -77,8 +97,48 @@ function listFiles(dir, base = dir) {
 // "about/index.html" → "/about/", "pricing.html" → "/pricing.html", "index.html" → "/"
 const urlPathOf = (rel) => "/" + rel.replace(/(^|\/)index\.html$/, "$1");
 
+// Files that are HTML but never meant to be indexed.
+const NON_PAGE = /^(?:404|500)(?:\/index)?\.html$|(?:^|\/)_?not-found[^/]*\.html$|^google[0-9a-f]+\.html$|^yandex_[0-9a-f]+\.html$|^BingSiteAuth/i;
+
 function siteText(dir) {
   return listFiles(dir).filter((f) => f.endsWith(".html")).map((f) => parsePage(fs.readFileSync(path.join(dir, f), "utf8")).text).join(" ");
+}
+
+// Collect <loc> URLs from a sitemap file, following a sitemap index into local child files.
+function sitemapLocs(dir, file, baseUrl, seen = new Set()) {
+  if (seen.has(file) || !fs.existsSync(path.join(dir, file))) return [];
+  seen.add(file);
+  const xml = fs.readFileSync(path.join(dir, file), "utf8");
+  const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+  if (!/<sitemapindex\b/i.test(xml)) return locs;
+  return locs.flatMap((l) => {
+    try {
+      const u = new URL(l);
+      return u.host === baseUrl.host ? sitemapLocs(dir, u.pathname.replace(/^\//, ""), baseUrl, seen) : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
+// True if robots.txt blocks everything for the * group.
+function robotsBlocksAll(robots) {
+  let agents = [], inRules = false, blocked = false;
+  for (const raw of robots.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const key = m[1].toLowerCase(), val = m[2].trim();
+    if (key === "user-agent") {
+      if (inRules) agents = [];
+      agents.push(val);
+      inRules = false;
+    } else {
+      inRules = true;
+      if (key === "disallow" && val === "/" && agents.includes("*")) blocked = true;
+    }
+  }
+  return blocked;
 }
 
 // ---------- the offline check ----------
@@ -88,9 +148,22 @@ export function checkSite(dir, { base, compare = [] }) {
   const add = (severity, code, file, msg, fix) => issues.push({ severity, code, file, msg, fix });
   const baseUrl = new URL(base);
   const files = listFiles(dir);
-  const pages = files.filter((f) => f.endsWith(".html") && !/^(404|500)\.html$/.test(f));
-  const parsed = Object.fromEntries(pages.map((f) => [f, parsePage(fs.readFileSync(path.join(dir, f), "utf8"))]));
+  const htmlFiles = files.filter((f) => f.endsWith(".html"));
+  const parsedAll = Object.fromEntries(htmlFiles.map((f) => [f, parsePage(fs.readFileSync(path.join(dir, f), "utf8"))]));
   const urlOf = (f) => new URL(urlPathOf(f), baseUrl).href;
+
+  // Indexable pages: real HTML, not error/verification/redirect stubs, not noindex.
+  const pages = htmlFiles.filter((f) => {
+    const p = parsedAll[f];
+    if (NON_PAGE.test(f) || !p.isHtml || p.refresh) return false;
+    if (p.noindex) {
+      add("warn", "noindex-page", f, "page is noindex — skipped from checks", "remove noindex if this page should be found");
+      return false;
+    }
+    return true;
+  });
+  const parsed = Object.fromEntries(pages.map((f) => [f, parsedAll[f]]));
+  const byNorm = new Map(pages.map((f) => [normUrl(urlOf(f)), f]));
 
   const seenTitle = new Map(), seenDesc = new Map();
   for (const [f, p] of Object.entries(parsed)) {
@@ -107,41 +180,70 @@ export function checkSite(dir, { base, compare = [] }) {
       else seenDesc.set(p.description, f);
     }
     if (p.h1 !== 1) add("error", "h1-count", f, `${p.h1} <h1> elements`, "use exactly one <h1> stating the page's main task");
-    if (!p.canonical) add("error", "canonical-missing", f, "no canonical", `add <link rel="canonical" href="${urlOf(f)}">`);
+    if (!p.canonicals.length) add("error", "canonical-missing", f, "no canonical", `add <link rel="canonical" href="${urlOf(f)}">`);
     else {
+      if (p.canonicals.length > 1) add("error", "canonical-multiple", f, `${p.canonicals.length} canonical tags`, "keep exactly one canonical");
       let ok = false;
       try {
-        const c = new URL(p.canonical);
+        const c = new URL(p.canonicals[0]);
         ok = c.host === baseUrl.host && c.protocol === baseUrl.protocol;
       } catch {}
-      if (!ok) add("error", "canonical-invalid", f, `canonical "${p.canonical}" is not an absolute URL on ${baseUrl.origin}`, `use ${urlOf(f)}`);
+      if (!ok) add("error", "canonical-invalid", f, `canonical "${p.canonicals[0]}" is not an absolute URL on ${baseUrl.origin}`, `use ${urlOf(f)}`);
     }
     if (!p.lang) add("warn", "lang-missing", f, "<html> has no lang", 'add lang="en" (or the page language)');
     if (!p.ogTitle || !p.ogImage) add("warn", "og-missing", f, "og:title / og:image missing", "add Open Graph tags so shared links render");
     if (!p.jsonld.length) add("warn", "jsonld-missing", f, "no JSON-LD", "add schema.org JSON-LD (WebApplication / SoftwareApplication / FAQPage as fits)");
     for (const j of p.jsonld) {
+      let data;
       try {
-        JSON.parse(j);
+        data = JSON.parse(j);
       } catch (e) {
-        add("error", "jsonld-invalid", f, `JSON-LD does not parse: ${e.message}`, "fix the JSON inside <script type=\"application/ld+json\">");
+        add("error", "jsonld-invalid", f, `JSON-LD does not parse: ${e.message}`, 'fix the JSON inside <script type="application/ld+json">');
+        continue;
+      }
+      if (!data || typeof data !== "object" || !Object.keys(data).length) add("warn", "jsonld-empty", f, "JSON-LD is empty", "describe the page (@type, name) or remove the block");
+      if (/"(?:aggregateRating|review|Review|AggregateRating)"/.test(j)) {
+        add("warn", "jsonld-review-claims", f, "JSON-LD contains ratings/reviews", "keep only if real, verifiable reviews exist (sell-real); otherwise remove");
       }
     }
     if (p.imgsNoAlt) add("error", "img-alt", f, `${p.imgsNoAlt} <img> without alt`, 'add alt text (alt="" only for purely decorative images)');
     for (const href of p.hrefs) {
-      if (/^(https?:|mailto:|tel:|#|javascript:)/i.test(href) && !href.startsWith(baseUrl.origin)) continue;
-      const u = new URL(href, urlOf(f));
+      if (/^(mailto:|tel:|#|javascript:|data:)/i.test(href)) continue;
+      let u;
+      try {
+        u = new URL(href, urlOf(f));
+      } catch {
+        add("error", "broken-link", f, `malformed href "${href}"`, "fix the URL");
+        continue;
+      }
       if (u.host !== baseUrl.host) continue;
-      const rel = decodeURIComponent(u.pathname).replace(/^\//, "");
-      const candidates = [rel, rel + "index.html", rel.replace(/\/?$/, "/index.html"), rel + ".html"].map((c) => c.replace(/^\//, ""));
+      let rel;
+      try {
+        rel = decodeURIComponent(u.pathname).replace(/^\//, "");
+      } catch {
+        add("error", "broken-link", f, `href "${href}" has invalid percent-encoding`, "encode the path correctly");
+        continue;
+      }
+      const candidates = [rel, `${rel}index.html`, rel.replace(/\/?$/, "/index.html"), `${rel}.html`];
       if (rel && !candidates.some((c) => files.includes(c))) add("error", "broken-link", f, `link to ${u.pathname} has no file in the build`, "fix the href or add the page");
     }
     // hreflang: every alternate must exist, link back, and include x-default.
     if (p.alternates.length) {
       if (!p.alternates.some((a) => a.lang.toLowerCase() === "x-default")) add("error", "hreflang-no-x-default", f, "hreflang set without x-default", 'add <link rel="alternate" hreflang="x-default" href="…">');
       for (const a of p.alternates) {
-        const target = Object.keys(parsed).find((g) => urlOf(g) === a.href);
-        if (!target) continue;
-        if (!parsed[target].alternates.some((b) => b.href === urlOf(f))) {
+        let abs;
+        try {
+          abs = new URL(a.href, urlOf(f)).href;
+        } catch {
+          add("error", "hreflang-invalid", f, `hreflang href "${a.href}" is malformed`, "use an absolute URL");
+          continue;
+        }
+        const target = byNorm.get(normUrl(abs));
+        if (!target) {
+          add("warn", "hreflang-target-missing", f, `${a.lang} → ${abs} is not a page in this build`, "point hreflang at a built page");
+          continue;
+        }
+        if (!parsed[target].alternates.some((b) => normUrl(new URL(b.href, urlOf(target)).href) === normUrl(urlOf(f)))) {
           add("error", "hreflang-not-reciprocal", target, `${target} does not link back to ${urlOf(f)}`, "every language version must list all versions, including itself");
         }
       }
@@ -149,24 +251,31 @@ export function checkSite(dir, { base, compare = [] }) {
   }
 
   // Site-level files.
-  const sitemapFile = files.find((f) => f === "sitemap.xml" || f === "sitemap-index.xml");
-  if (!sitemapFile) add("error", "sitemap-missing", "sitemap.xml", "no sitemap.xml", "generate sitemap.xml listing every page URL");
+  const robotsTxt = files.includes("robots.txt") ? fs.readFileSync(path.join(dir, "robots.txt"), "utf8") : null;
+  const declared = robotsTxt ? [...robotsTxt.matchAll(/^\s*sitemap\s*:\s*(\S+)/gim)].map((m) => m[1]) : [];
+  const sitemapFile = [...declared.map((u) => { try { return new URL(u).pathname.replace(/^\//, ""); } catch { return null; } }), "sitemap.xml", "sitemap-index.xml", "sitemap_index.xml"]
+    .find((f) => f && files.includes(f));
+  if (!sitemapFile) add("error", "sitemap-missing", "sitemap.xml", "no sitemap", "generate sitemap.xml listing every page URL");
   else {
-    const locs = [...fs.readFileSync(path.join(dir, sitemapFile), "utf8").matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
-    for (const f of pages) if (!locs.includes(urlOf(f))) add("error", "sitemap-missing-page", sitemapFile, `${urlOf(f)} not in sitemap`, "add it to sitemap.xml");
-    for (const l of locs) if (!l.startsWith(baseUrl.origin)) add("error", "sitemap-foreign-url", sitemapFile, `${l} is not on ${baseUrl.origin}`, "sitemap may only list this site's URLs");
+    const locs = sitemapLocs(dir, sitemapFile, baseUrl);
+    const locNorms = new Set(locs.map(normUrl));
+    for (const f of pages) if (!locNorms.has(normUrl(urlOf(f)))) add("error", "sitemap-missing-page", sitemapFile, `${urlOf(f)} not in sitemap`, "add it to the sitemap");
+    for (const l of locs) if (!l.startsWith(baseUrl.origin)) add("error", "sitemap-foreign-url", sitemapFile, `${l} is not on ${baseUrl.origin}`, "the sitemap may only list this site's URLs");
   }
-  if (!files.includes("robots.txt")) add("error", "robots-missing", "robots.txt", "no robots.txt", `add robots.txt with "Sitemap: ${baseUrl.origin}/sitemap.xml"`);
+  if (robotsTxt === null) add("error", "robots-missing", "robots.txt", "no robots.txt", `add robots.txt with "Sitemap: ${baseUrl.origin}/sitemap.xml"`);
   else {
-    const robots = fs.readFileSync(path.join(dir, "robots.txt"), "utf8");
-    if (/^\s*disallow\s*:\s*\/\s*$/im.test(robots)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / blocks the whole site", "remove it (a leftover from staging?)");
-    if (!/^\s*sitemap\s*:/im.test(robots)) add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", `add "Sitemap: ${baseUrl.origin}/sitemap.xml"`);
+    if (robotsBlocksAll(robotsTxt)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / for User-agent: * blocks the whole site", "remove it (a leftover from staging?)");
+    if (!declared.length) add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", `add "Sitemap: ${baseUrl.origin}/sitemap.xml"`);
   }
-  if (!files.includes("llms.txt")) add("error", "llms-missing", "llms.txt", "no llms.txt", "add llms.txt: one line on what the site does + links to key pages (for AI answer engines)");
+  if (!files.includes("llms.txt")) add("warn", "llms-missing", "llms.txt", "no llms.txt", "add llms.txt: one line on what the site does + links to key pages (read by some AI answer engines)");
 
   // Similarity with your other sites (avoid shipping a near-duplicate).
   const mine = siteText(dir);
   for (const other of compare) {
+    if (!other || !fs.existsSync(other)) {
+      add("error", "compare-missing", "(site)", `--compare "${other}" does not exist`, "pass the build folder of each of your other sites");
+      continue;
+    }
     const s = similarity(mine, siteText(other));
     if (s >= 0.8) add("error", "too-similar", "(site)", `${Math.round(s * 100)}% text overlap with ${other}`, "rewrite with this site's own task, examples and FAQ — near-duplicates get filtered");
     else if (s >= 0.5) add("warn", "similar", "(site)", `${Math.round(s * 100)}% text overlap with ${other}`, "differentiate copy and examples");
@@ -178,38 +287,69 @@ export function checkSite(dir, { base, compare = [] }) {
 
 // ---------- live check (after deploy) ----------
 
-export async function checkLive(origin, fetchImpl = fetch) {
+export const LIVE_PAGE_CAP = 50;
+
+export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 } = {}) {
   const issues = [];
   const add = (severity, code, file, msg, fix) => issues.push({ severity, code, file, msg, fix });
+  const header = (r, name) => (r.headers && typeof r.headers.get === "function" ? r.headers.get(name) : null) || "";
   const get = async (u) => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const r = await fetchImpl(u, { redirect: "follow" });
-      return { status: r.status, url: r.url, body: await r.text() };
+      const r = await fetchImpl(u, { redirect: "follow", signal: ctrl.signal });
+      return { status: r.status, url: r.url || u, type: header(r, "content-type"), xrobots: header(r, "x-robots-tag"), body: await r.text() };
     } catch (e) {
-      return { status: 0, error: e.message, body: "" };
+      return { status: 0, error: ctrl.signal.aborted ? `timed out after ${timeoutMs}ms` : e.message, body: "" };
+    } finally {
+      clearTimeout(timer);
     }
   };
+  const looksHtml = (r) => /text\/html/i.test(r.type) || /^\s*<(?:!doctype|html)/i.test(r.body);
   const base = new URL(origin);
   if (base.protocol !== "https:") add("error", "not-https", origin, "site is not served over https", "enable HTTPS on the host");
+
   const home = await get(base.href);
   if (home.status !== 200) add("error", "home-status", base.href, `home returned ${home.status || home.error}`, "check DNS / deployment — not live yet");
-  for (const f of ["robots.txt", "sitemap.xml", "llms.txt"]) {
-    const r = await get(new URL(f, base).href);
-    if (r.status !== 200) add("error", `${f}-unreachable`, f, `${f} returned ${r.status || r.error}`, "make sure it is in the deployed output");
+  else if (home.url && new URL(home.url).host !== base.host) add("warn", "home-redirect", base.href, `redirects to ${home.url}`, "check against the canonical host you intend");
+
+  const robots = await get(new URL("robots.txt", base).href);
+  let sitemapUrl = new URL("sitemap.xml", base).href;
+  if (robots.status !== 200 || looksHtml(robots)) add("error", "robots.txt-unreachable", "robots.txt", `robots.txt returned ${robots.status || robots.error}${looksHtml(robots) ? " (HTML — SPA fallback?)" : ""}`, "deploy a plain-text robots.txt");
+  else {
+    if (robotsBlocksAll(robots.body)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / for User-agent: *", "remove it before launch");
+    const decl = /^\s*sitemap\s*:\s*(\S+)/im.exec(robots.body);
+    if (decl) sitemapUrl = decl[1];
+    else add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", "add one");
   }
-  const sm = await get(new URL("sitemap.xml", base).href);
-  const locs = [...sm.body.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]).slice(0, 50);
-  for (const l of locs) {
+  const llms = await get(new URL("llms.txt", base).href);
+  if (llms.status !== 200 || looksHtml(llms)) add("warn", "llms.txt-unreachable", "llms.txt", `llms.txt returned ${llms.status || llms.error}${looksHtml(llms) ? " (HTML)" : ""}`, "deploy llms.txt");
+
+  // Sitemap (following one level of index).
+  const fetchLocs = async (u, depth = 0) => {
+    const r = await get(u);
+    if (r.status !== 200 || looksHtml(r) || !/<(?:urlset|sitemapindex)\b/i.test(r.body)) {
+      add("error", "sitemap.xml-not-xml", u, `sitemap returned ${r.status || r.error}${looksHtml(r) ? " (HTML — SPA fallback?)" : ""}`, "deploy a real XML sitemap");
+      return [];
+    }
+    const locs = [...r.body.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1]);
+    if (/<sitemapindex\b/i.test(r.body) && depth < 1) return (await Promise.all(locs.map((l) => fetchLocs(l, depth + 1)))).flat();
+    return locs;
+  };
+  const locs = await fetchLocs(sitemapUrl);
+  if (!locs.length && !issues.some((i) => i.code === "sitemap.xml-not-xml")) add("error", "sitemap-empty", sitemapUrl, "sitemap lists no pages", "list every indexable page");
+  if (locs.length > LIVE_PAGE_CAP) add("warn", "pages-capped", sitemapUrl, `checked ${LIVE_PAGE_CAP} of ${locs.length} pages`, "run again on the rest or sample other sections");
+  for (const l of locs.slice(0, LIVE_PAGE_CAP)) {
     const r = await get(l);
     if (r.status !== 200) add("error", "page-status", l, `returned ${r.status || r.error}`, "fix or remove from sitemap");
     else {
       const p = parsePage(r.body);
-      if (p.canonical && p.canonical !== l) add("warn", "canonical-mismatch", l, `canonical is ${p.canonical}`, "canonical should equal the URL listed in the sitemap");
-      if (/noindex/i.test((r.body.match(/<meta[^>]+robots[^>]*>/i) || [""])[0])) add("error", "noindex", l, "page has noindex", "remove noindex before launch");
+      if (p.canonicals[0] && normUrl(p.canonicals[0]) !== normUrl(l)) add("warn", "canonical-mismatch", l, `canonical is ${p.canonicals[0]}`, "canonical should equal the URL listed in the sitemap");
+      if (p.noindex || /noindex/i.test(r.xrobots)) add("error", "noindex", l, `noindex (${p.noindex ? "meta" : "X-Robots-Tag header"})`, "remove noindex before launch (previews often send it)");
     }
   }
   const errors = issues.filter((i) => i.severity === "error").length;
-  return { ok: errors === 0, checkedPages: locs.length, errors, warnings: issues.length - errors, issues };
+  return { ok: errors === 0, checkedPages: Math.min(locs.length, LIVE_PAGE_CAP), totalPages: locs.length, errors, warnings: issues.length - errors, issues };
 }
 
 function isMain(metaUrl) {
@@ -223,15 +363,18 @@ function isMain(metaUrl) {
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   const opt = (n) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : undefined);
+  const usage = () => {
+    console.error("usage: node prepublish_check.mjs <build-dir> --base https://example.app [--compare <dir> ...]\n       node prepublish_check.mjs --live https://example.app");
+    process.exit(2);
+  };
   let result;
-  if (argv[0] === "--live") result = await checkLive(argv[1]);
-  else {
+  if (argv[0] === "--live") {
+    if (!argv[1]) usage();
+    result = await checkLive(argv[1]);
+  } else {
     const dir = argv[0];
     const base = opt("--base");
-    if (!dir || !base) {
-      console.error("usage: node prepublish_check.mjs <build-dir> --base https://example.app [--compare <dir> ...]\n       node prepublish_check.mjs --live https://example.app");
-      process.exit(2);
-    }
+    if (!dir || !base || !fs.existsSync(dir)) usage();
     const compare = argv.flatMap((a, i) => (a === "--compare" ? [argv[i + 1]] : []));
     result = checkSite(dir, { base, compare });
   }

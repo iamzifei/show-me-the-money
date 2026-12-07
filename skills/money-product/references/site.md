@@ -38,13 +38,15 @@ listed. Never deploy with errors.
 
 ## 3 · Deploy (requires `publish`; interactive = the user says go)
 Deploy to the user's own host account (their Vercel / Cloudflare / Netlify). Never to an account the user
-hasn't named. Report the preview URL first; production only after the user (or the `publish` tier) says so.
+hasn't named. Each deploy appends one line to the project's `audit.jsonl` (permissions contract, rule 3).
+Buying a domain is a `spend`-tier action — without that tier it stays in the human queue. Report the preview URL first; production only after the user (or the `publish` tier) says so.
 
 ## 4 · Live check (V3 or it isn't live)
 ```bash
 node <this skill's dir>/scripts/prepublish_check.mjs --live https://<domain>
 ```
-Exit 0 is the only thing that counts as "live". A failing domain is reported as not live yet — never smoothed
+Exit 0 is the only thing that counts as "live" (it rejects SPA hosts that answer every path with HTML,
+follows sitemap indexes, honours `X-Robots-Tag`, and warns when only the first 50 pages were checked). A failing domain is reported as not live yet — never smoothed
 over (e.g. DNS not propagated).
 
 ## 5 · Human queue — what only the user can do (list them, with the exact click path)

@@ -70,7 +70,14 @@ function isMain(metaUrl) {
 
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
-  const raw = argv[0] === "--file" ? fs.readFileSync(argv[1], "utf8") : argv.join(" ");
+  let raw;
+  if (argv[0] === "--file") {
+    if (!argv[1] || !fs.existsSync(argv[1])) {
+      process.stdout.write(JSON.stringify({ ok: false, errors: [`file not found: ${argv[1] || "(none)"}`], hint: HINT }, null, 2) + "\n");
+      process.exit(1);
+    }
+    raw = fs.readFileSync(argv[1], "utf8");
+  } else raw = argv.join(" ");
   const r = checkEnvelope(raw);
   process.stdout.write(JSON.stringify(r.ok ? { ok: true } : r, null, 2) + "\n");
   process.exit(r.ok ? 0 : 1);

@@ -22,11 +22,21 @@ const TO_FILL = /^#{0,4}\s*(?:to fill\b|待补清单|待补)\s*[:：]?\s*$/im;
 const SUPERLATIVES = [/#1\b/i, /\bnumber one\b/i, /\bthe best\b/i, /\bfastest\b/i, /\bguarantee(?:d|s)?\b/i, /\bcheapest\b/i, /第一名|最好的|最便宜|保证(?!金)/];
 const VALUE_CLAIMS = [/time saved/i, /without this (?:tool|skill|product)/i, /saves? you \d+ (?:hours|weeks|days)/i];
 // Only an explicit label or a link counts as a source ("per month" or "根据数据" do not).
-// Hearsay ("customers tell me…", "客户常说…") must quote the actual words on the same line,
-// otherwise it reads as a testimonial nobody gave.
-const HEARSAY = [/\b(?:customers?|clients?|owners?|users?|people|everyone|they)\b[^.!?\n]{0,30}\b(?:tell|told|say|said|ask|asked|keep saying)\b/i,
-  /(?:客户|用户|老板|大家|很多人|经常有人)[^。！？\n]{0,10}(?:常说|常跟我说|总说|都说|问我|跟我说)/, /我听到最多/];
-const QUOTED = /["“”「」『』]/;
+// Hearsay ("customers keep telling me…", "客户常说…") must quote the actual words — on the same
+// line after the verb, or on the next line — otherwise it reads as a testimonial nobody gave.
+// Not hearsay: questions (FAQ lines), modals ("users can ask"), and the idiom "they say".
+const HEARSAY_EN = /\b(?:customers?|clients?|owners?|founders?|users?|people|everyone(?: i talk to)?|buyers?|readers?)\b(?:(?!\b(?:can|could|may|might|will|would|should)\b)[^.!?\n]){0,30}?\b(?:say|says|said|tell|tells|told|telling|ask|asks|asked|asking|complain|complains|complained|keep saying)\b/i;
+const HEARSAY_HEAR = /\b(?:i|we) (?:keep|often|always) hear(?:ing)?\b/i;
+const HEARSAY_ZH = /(?:客户|用户|老板|大家|很多人|经常有人|不少人)[^。！？?\n]{0,10}(?:常说|常跟我说|总说|都说|跟我说|抱怨)|我听(?:过|到)[^。！？?\n]{0,12}(?:说|抱怨)|我听到最多/;
+const QUOTE = /["“”「」『』]/;
+function isHearsay(line, next) {
+  const s = line.trim();
+  if (!s || /[?？]\s*$/.test(s) || /^(?:q|问)\s*[:：]/i.test(s)) return false; // FAQ questions
+  const m = HEARSAY_EN.exec(s) || HEARSAY_HEAR.exec(s) || HEARSAY_ZH.exec(s);
+  if (!m) return false;
+  const after = s.slice(m.index + m[0].length);
+  return !(QUOTE.test(after) || QUOTE.test((next || "").trim().slice(0, 1)));
+}
 const SOURCE = /https?:\/\/|\bsource\s*:|来源\s*[:：]/i;
 
 const HOLLOW = ["leverage", "synergy", "game-changer", "seamless", "cutting-edge", "unlock", "empower", "revolutionize", "next-level", "world-class", "holistic", "robust",
@@ -35,9 +45,10 @@ const HOLLOW = ["leverage", "synergy", "game-changer", "seamless", "cutting-edge
 export function checkDraft(text) {
   const placeholders = text.match(PLACEHOLDER) || [];
   const claims = [];
-  for (const line of text.split("\n")) {
+  const lines = text.split("\n");
+  for (const [i, line] of lines.entries()) {
     for (const re of VALUE_CLAIMS) if (re.test(line)) claims.push({ kind: "value-claim", line: line.trim().slice(0, 120) });
-    if (!QUOTED.test(line)) for (const re of HEARSAY) if (re.test(line)) { claims.push({ kind: "unquoted-hearsay", line: line.trim().slice(0, 120) }); break; }
+    if (isHearsay(line, lines[i + 1])) claims.push({ kind: "unquoted-hearsay", line: line.trim().slice(0, 120) });
     if (SOURCE.test(line)) continue; // a superlative with its source on the same line is allowed
     for (const re of SUPERLATIVES) if (re.test(line)) claims.push({ kind: "unsourced-superlative", line: line.trim().slice(0, 120) });
   }
@@ -59,8 +70,8 @@ function isMain(metaUrl) {
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   // --text "<draft>" for agents that can't write a file first; otherwise a file path.
-  const text = argv[0] === "--text" ? argv.slice(1).join(" ") : argv[0] ? fs.readFileSync(argv[0], "utf8") : null;
-  if (text === null) {
+  const text = argv[0] === "--text" ? (argv.length > 1 ? argv.slice(1).join(" ") : null) : argv[0] ? fs.readFileSync(argv[0], "utf8") : null;
+  if (text === null || !text.trim()) {
     console.error("usage: node check_draft.mjs <file>   |   node check_draft.mjs --text \"<draft>\"");
     process.exit(2);
   }

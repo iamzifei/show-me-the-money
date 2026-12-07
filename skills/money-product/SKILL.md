@@ -25,8 +25,8 @@ Accept one of:
 | `build` (default) | an MVP / SaaS with auth, database, payments | this file |
 | `site` | a content or free-tool site meant to rank in search and AI answers (calculator, converter, generator, directory, small game) — "build me an SEO tool site", "上站" | `references/site.md` + `scripts/prepublish_check.mjs` |
 
-Every mode ends in the same gate: nothing is published until `scripts/prepublish_check.mjs` exits 0, and nothing
-is called live until `--live` passes against the real URL.
+In `site` mode nothing is published until `scripts/prepublish_check.mjs` exits 0, and nothing is called live
+until `--live` passes against the real URL. `build` mode keeps its own QA and canary phases below.
 
 ## Philosophy: Provision Everything
 
