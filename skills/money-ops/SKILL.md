@@ -244,6 +244,19 @@ For complex debugging sessions where a side-fix in an unrelated file would creat
 
 The perimeter is session-scoped, not persistent — a new conversation starts with no perimeter.
 
+### Hold the goal (autonomous runs)
+
+Adapted from the dbs goal-hold method. Unattended runs drift in three ways the owner only notices later:
+
+| Drift | Looks like | Do instead |
+|---|---|---|
+| **Swapping the goal for an easier one** | "Posting to X failed, so I drafted a blog post instead" — reported as done | The goal's deliverable, audience, scope and finish condition don't change without the owner's say. If one can't be met, report it as not met, with the reason |
+| **Stopping when one path fails** | "The API returned 429, stopping" | One method failing ≠ the goal is impossible. Try the next different approach (retry with backoff, another endpoint, a different tool) until realistic options are exhausted — then stop with `blocked` and the list of what was tried |
+| **Bouncing decisions back** | Asking the owner to pick between two technical options after they said "you decide" | Pick one, give one line of reason, proceed. Still stop for logins, payments, publishing above the granted tier, deletions and anything irreversible |
+
+Every scheduled job's definition carries a one-line goal card (deliverable · finish condition · what must not be
+swapped). The job's report compares what was delivered against that card, field by field, before saying "done".
+
 ### Panic stop
 
 If something is going wrong and the user wants every autonomous behavior to halt immediately, the panic command stops all scheduled agents, all `/loop` runs, and all in-flight outreach batches owned by this project:
