@@ -64,7 +64,11 @@ Place/licence → put every renewal and expiry date in a calendar 6 months ahead
 big specific investments. Key people → turn "depends on this person" into "depends on a written method"; pay
 them properly. Supply → second source for generic; for exclusive, a long-term price lock or a prepared
 alternative (for APIs: an abstraction layer + a tested fallback provider). Settlement → **a second way to get
-paid**; usually hours of work, almost never done.
+paid** (often quick to set up — but give the user's own estimate, not this general pattern).
+
+**Every row of the register carries a switching cost and a switching time in the user's numbers, or the literal
+word `unassessed` plus the one question that would get the number.** Never fill these from general knowledge
+("usually days"); a general pattern may be mentioned only as *general pattern, not your number*.
 
 **4 · Report** with: one-line verdict (the most dangerous item and why) · register (kind, party by role,
 coverage, switching cost, switching time, backup, grade) · 🔴 items with first step and deadline · **expiry

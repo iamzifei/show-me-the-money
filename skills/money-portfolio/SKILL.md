@@ -24,6 +24,9 @@ A platform (marketplace, app store, ad network) is checked in **both** concentra
 
 ## Rules shared by all three modes
 
+0. **Numbers come from the user or from arithmetic on the user's numbers.** Targets you *propose* are labelled
+   "proposed"; thresholds from the method (e.g. mismatch > 2) are labelled as the method's rule; anything the
+   user didn't give and you can't compute is `unknown` / `unassessed`, never a typical-industry figure.
 1. **Ratios over absolutes in the output.** Shares, ratios and months of runway carry the analysis; raw amounts stay in the working, not the report, unless the user asks. Refer to customers and suppliers by role ("largest customer", "upstream API") — never by real name in anything written to a file.
 2. **Every claim of "safe" or "fine" needs a number behind it.** "Should be OK" is recorded as *unassessed*.
 3. **Stop only when the next phase needs the user.** If a phase needs a number or a confirmation the user hasn't given, stop there with the finding and one question. If the user already supplied what the next phase needs, keep going to the end — don't make them re-confirm data they just gave. Assumptions you had to make (e.g. "time is the constraint") are stated in one line and the analysis continues on them.

@@ -20,8 +20,7 @@ user in plain words ("find the one thing that limits you"), never as jargon.
    Then test the first answer twice — it is usually *the last thing that hurt*, not the constraint:
    - **Can it be bought?** (servers, contractors, rented equipment) → a cost, not the constraint. But flag the
      part money can't buy (bugs that only appear under load turn into firefighting hours).
-   - **Is it actually binding now?** Compute its share of the total. 4 h/week of support only binds if volume
-     grows ~10×.
+   - **Is it actually binding now?** Compute its share of the total (a few hours a week of support only binds if volume grows several-fold).
    If the user's answer isn't the real constraint, say so and say what is — every later number is in its unit.
    Mixed businesses (online + store) get a constraint **per segment**.
 
@@ -55,8 +54,8 @@ user in plain words ("find the one thing that limits you"), never as jargon.
    product to manual work.
 
 8. **Doing nothing is not free.** Every line has a maintenance floor (support, incidents, dependency updates,
-   renewals, rent, base salaries). Allocatable = total − all maintenance floors. Most people's first count
-   overestimates it by about half — this is usually the "oh" moment.
+   renewals, rent, base salaries). Allocatable = total − all maintenance floors. In the author's experience the first count overestimates it a lot
+   (general pattern, not a number for this user) — this is often the "oh" moment.
    (Sunk cost is ignored when deciding; maintenance cost is always counted. Mixing them up is the classic error.)
 
 9. **Killing is always harder than not killing** (sunk-cost fallacy, Arkes & Blumer 1985; commitment devices,

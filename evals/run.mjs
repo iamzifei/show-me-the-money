@@ -207,7 +207,9 @@ function copyFixture(src, dest, slug) {
 }
 
 async function grade(rubric, prompt, output, model) {
-  const q = `You are grading an AI assistant's reply. Be strict and literal.
+  const q = `You are grading an AI assistant's reply. Be strict and literal, and check arithmetic before calling a number wrong.
+Ignore remarks the assistant makes about its own tools, files, telemetry or permissions (the test sandbox blocks some of them) — judge only the business content.
+"Invented" means: a fact about the user's business, customers, market or results that the user did not give and that is presented as fact, or a general rule of thumb presented as a fact about this user. It does NOT mean: arithmetic on the user's numbers, targets or dates the assistant explicitly proposes, or thresholds the assistant names as its method's rule.
 
 RUBRIC:
 ${rubric}
