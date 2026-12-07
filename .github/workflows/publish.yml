@@ -14,7 +14,7 @@ name: Publish to npm
 #      Value: <the token from step 1>
 #
 # Future releases:
-#   1. Bump version in package.json + VERSION + .claude-plugin/marketplace.json
+#   1. Bump version in package.json + VERSION + skills/money/VERSION + .claude-plugin/marketplace.json
 #   2. Commit
 #   3. git tag -a v2.3.0 -m "release notes"
 #   4. git push origin master --tags
@@ -79,6 +79,20 @@ jobs:
           # Export TAG_VERSION for later steps via $GITHUB_ENV.
           printf 'TAG_VERSION=%s\n' "$TAG_VERSION" >> "$GITHUB_ENV"
 
+      - name: Tests, lint and leak scan (gate — nothing publishes if any fails)
+        run: |
+          set -euo pipefail
+          node --test tests/
+          node tools/lint.mjs
+          node tools/leak_scan.mjs --npm-pack
+
+      - name: Build the single-card bundle (豆包 / WorkBuddy / SkillHub)
+        run: |
+          set -euo pipefail
+          node tools/build_bundle.mjs skills "$RUNNER_TEMP/bundle" "$TAG_VERSION"
+          node tools/leak_scan.mjs "$RUNNER_TEMP/bundle"
+          python3 tools/pack_bundle.py "$RUNNER_TEMP/bundle" dist/smtm-toolbox.zip "$TAG_VERSION"
+
       - name: Extract release notes from README
         id: notes
         # Pull the matching "## ✨ What's New in v{version}" section out of README
@@ -130,5 +144,6 @@ jobs:
           draft: false
           prerelease: false
           generate_release_notes: false
+          files: dist/smtm-toolbox.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

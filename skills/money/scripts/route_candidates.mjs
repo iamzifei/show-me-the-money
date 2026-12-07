@@ -49,12 +49,22 @@ function description(text) {
   return m ? m[1] : "";
 }
 
+// A skill's instructions: SKILL.md when installed as separate skills, MODULE.md inside the
+// single-card bundle (tools/build_bundle.mjs), where only the top-level file may be SKILL.md.
+function fileOf(dir, name) {
+  for (const f of ["SKILL.md", "MODULE.md"]) {
+    const p = path.join(dir, name, f);
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
 export function listCandidates(skillsDir) {
   return fs
     .readdirSync(skillsDir)
-    .filter((n) => /^money(-|$)/.test(n) && fs.existsSync(path.join(skillsDir, n, "SKILL.md")))
+    .filter((n) => /^money(-|$)/.test(n) && fileOf(skillsDir, n))
     .sort()
-    .map((name) => ({ name, text: fs.readFileSync(path.join(skillsDir, name, "SKILL.md"), "utf8") }))
+    .map((name) => ({ name, text: fs.readFileSync(fileOf(skillsDir, name), "utf8") }))
     // Alias skills (renamed in v3, kept one version) only forward to their target; never route to them.
     .filter(({ text }) => !/^---\n[\s\S]*?^alias_of:/m.test(text.split(/\n---\n/)[0] + "\n"))
     .map(({ name, text }) => ({ skill: name, description: description(text), ...parseHandoff(text) }));

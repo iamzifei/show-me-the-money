@@ -128,3 +128,10 @@ test("alias_of must point at an existing skill", () => {
   const r = lintRepo(makeRepo({ money: GOOD("money"), "money-old": alias }));
   assert.deepEqual(ruleIds(r), ["alias-target"]);
 });
+
+test("every skill directory is listed in .claude-plugin/marketplace.json", () => {
+  const root = makeRepo({ money: GOOD("money"), "money-x": GOOD("money-x") });
+  fs.mkdirSync(path.join(root, ".claude-plugin"));
+  fs.writeFileSync(path.join(root, ".claude-plugin", "marketplace.json"), JSON.stringify({ plugins: [{ skills: ["./skills/money"] }] }));
+  assert.deepEqual(ruleIds(lintRepo(root)), ["marketplace-missing"]);
+});

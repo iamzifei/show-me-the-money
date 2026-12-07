@@ -6,6 +6,40 @@ All notable changes to **Show Me The Money** are documented here. The current re
 
 ---
 
+## v3.0.0 — 2026-12-07
+
+**The "it checks its own work" release.** v3 rebuilds the suite around three things: shared rules that every skill follows, scripts that check what a model would otherwise only promise, and evals that measure each skill against a no-skill baseline. It also adds the business-operations layer founders with a running product need, and a search-ready site pipeline that was tested by launching a real page.
+
+### Added
+- **`/money-portfolio`** — for founders running more than one product or client: *allocate* (find the one resource that limits you; every "invest more" must say where it comes from), *concentration* (months of runway if the biggest customer leaves, plus a do-not-touch list), *dependency* (who can change your business without asking, with switching cost and time).
+- **`/money-decide`** — one fork, decided well: reversibility first, uncertainty vs risk vs opportunity cost, criteria instead of a verdict, and a dated commitment that comes back for review.
+- **`/money-state`** — save / restore / report in one skill, plus `due`: commitments whose date has arrived are reviewed by asking only whether the condition was met.
+- **Finance `attribute` mode** — splits any revenue change into customers × volume per customer × price (the three causes need opposite fixes), checks segments and multi-month erosion, and always says what *not* to do. Ships a read-only Stripe script whose split adds up exactly and which refuses to read numbers until you confirm the account.
+- **Strategy `position` mode** — one positioning phrase built only from real customer quotes: problem moment → phrase → slogan → closing line.
+- **Product `site` mode + pre-publish gate** — from a chosen keyword to a static, search-ready site: per-page title / description / H1 / canonical / language / Open Graph / JSON-LD / alt / internal links / hreflang, sitemap / robots / llms.txt, AI search crawler access, and similarity to your other sites. Every issue names the file and the fix. `--live` checks the deployed site (timeouts, SPA-fallback detection, noindex headers, broken outbound links).
+- **SEO modes** — *select* (read the search results before trusting volume), *audit* (5–10 candidates, 1–3 recommendations, every reject explained), *ai* (visibility in ChatGPT / Perplexity / Claude / Gemini answers).
+- **Headless mode** — any skill can run unattended with a brief, permission tiers (`draft` → `publish` → `spend` → `charge`), a budget, an audit log, and a validated JSON result envelope. `SMTM_HOME` gives each tenant its own state.
+- **Scripts that enforce rules** — draft check (unfilled placeholders, invented value claims, unsourced superlatives, unquoted hearsay), title-structure analysis on your own data (no conclusions under 100 posts; a pattern must hold in two sources), commitments ledger, state paths.
+- **Evals** — isolated runs with a no-skill control group; routing scored from the skills actually invoked.
+- **Bundle for 豆包 / WorkBuddy** — one zip at a fixed "latest" address.
+
+### Changed
+- **The router works backwards from your goal**, using each skill's own *Takes / Gives* section; skills no longer pick the next skill themselves. 717 → ~170 lines.
+- **The four reviewers are lenses of `/money-panel`** (`--lens investor|customer|operator|skeptic`).
+- **Closing block:** "Before → After" replaces the old value block — no time-saved estimates, no "without this skill" stories.
+- **Saved sessions record only next steps you actually chose.**
+- **Safe install and upgrade:** never overwrites files you edited, backs up first, swaps atomically, rolls back on failure, leaves symlinked dev installs alone; `update` asks first.
+- **Corrected rules:** INP replaces FID in Core Web Vitals; no word-count targets; no invented ratings in schema examples; content title patterns are for generating candidates, not predicting hits.
+
+### Fixed
+- The update reminder never fired (it read a version file no install creates).
+- "Remember this" could be captured by the agent's own memory instead of the learnings every skill reads.
+
+### Deprecated
+- `/money-save`, `/money-restore`, `/money-report` → `/money-state save|restore|report`; `/money-review-*` → `/money-panel --lens …`. The old names still work in v3.0 and are removed in v3.1.
+
+---
+
 ## v2.8.0 — 2026-07-17
 
 **The "content craft" release.** `/money-content` and `/money-social` absorb a battle-tested short-video content methodology, generalized for every format the suite produces. No new skill files — count stays at 25.

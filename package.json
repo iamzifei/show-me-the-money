@@ -1,7 +1,7 @@
 {
   "name": "@orrisai/show-me-the-money",
-  "version": "2.8.0",
-  "description": "AI agent skills that build and run your business autonomously — from idea to revenue, 24/7. Works with Claude Code, Codex CLI, and Gemini CLI.",
+  "version": "3.0.0",
+  "description": "来财 · Show Me The Money — business skills for Claude Code, Codex, Gemini CLI and other agents: idea → plan → site → customers → revenue, with machine-checked gates. Runs interactively or headless.",
   "keywords": [
     "ai-agent",
     "agent-skills",

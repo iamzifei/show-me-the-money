@@ -1,508 +1,212 @@
-<p align="center">
-  <img src="https://pbs.twimg.com/media/HFoAbmGawAAdzJm?format=jpg&name=large" alt="Show Me The Money — 独立创业者的全自主商业操作系统" width="100%" />
-</p>
-
 # 💰 来财 · Show Me The Money
 
 [![npm version](https://img.shields.io/npm/v/@orrisai/show-me-the-money?label=npm&color=blue)](https://www.npmjs.com/package/@orrisai/show-me-the-money)
-[![Latest release](https://img.shields.io/github/v/release/iamzifei/show-me-the-money?label=release&color=green)](https://github.com/iamzifei/show-me-the-money/releases)
+[![Latest release](https://img.shields.io/github/v/release/iamzifei/show-me-the-money?label=release&color=green)](https://github.com/iamzifei/show-me-the-money/releases/latest)
+[![skills.sh](https://skills.sh/b/iamzifei/show-me-the-money)](https://skills.sh/iamzifei/show-me-the-money)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-orange.svg)](LICENSE)
-[![Commercial / OEM license](https://img.shields.io/badge/commercial%20%2F%20OEM-available-blue.svg)](COMMERCIAL-LICENSE.md)
+[![商业 / OEM 授权](https://img.shields.io/badge/%E5%95%86%E4%B8%9A%20%2F%20OEM-%E5%8F%AF%E6%8E%88%E6%9D%83-blue.svg)](COMMERCIAL-LICENSE.md)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H2T024VDBG)
 
-**当前版本：`v2.8.0`** · [更新内容 →](#-v280-更新内容) · [完整历史 →](CHANGELOG.zh-CN.md)
+[English](README.md) | [中文](README.zh-CN.md) · **v3.0.0** · [这版更新了什么](#-v300-更新了什么) · [更新日志](CHANGELOG.zh-CN.md)
 
-[English](README.md) | [中文](README.zh-CN.md)
+**给你的 AI 装上一套做生意的技能：找方向、定价、建站、找客户、看钱、做决定——每一步都有脚本检查，不靠 AI 嘴上保证。**
 
-**AI 智能体技能套件 —— 自主构建并运营你的商业，从创意到收入，全天候在线。**
+你只需要记一条命令 `/money`，然后用大白话说你卡在哪。它会从 21 个技能里挑对的那个。
 
-> 一条命令。25 个智能体技能。从零到盈利。
+**支持**：豆包 · WorkBuddy · Claude Code · Codex · Gemini CLI · Cursor，以及其他支持 Skills 的 Agent。
+
+![演示：一条 /money 命令把「营收掉了 18%」交给营收归因，然后用脚本检查一个线上网站能不能发布](docs/images/demo.gif)
+
+<sub>真实录屏：一个全新项目、装好技能、问一句大白话。[MP4 版](docs/images/demo.mp4)。演示用英文，中文提问效果一样。</sub>
+
+[解决什么问题](#解决什么问题) · [怎么工作](#怎么工作) · [怎么装](#怎么装完全没接触过-ai-也能跟着做) · [21 个技能](#21-个技能) · [无人值守](#无人值守给托管产品用) · [许可](#许可)
+
+---
+
+## 解决什么问题
+
+| 你卡在哪 | 你会拿到 |
+|---|---|
+| 不知道做什么 | 通过需求检验和「最窄切口」检验的方向，不是一堆头脑风暴 |
+| 不知道收多少钱、怎么起步 | 定好价的方案，商业模式做过压力测试，附第一批客户从哪来 |
+| 做了很多内容，没人记住我 | **只用你客户的原话**推出一句话定位：问题时刻 → 定位词 → 口号 → 成交话术 |
+| 想做个能被搜到的免费工具站 | 先读搜索结果页、再看搜索量，选一个小站真能赢的词；建静态站；**发布前有脚本检查，title、canonical、sitemap、robots 有错就不让发** |
+| 网站没流量 | 从 5–10 个候选里只挑 1–3 件事，每个没选的都写原因，证据带日期 |
+| 这个月营收掉了，不知道为什么 | 拆成**客户数 × 每客买多少 × 单价**——三种原因的动作相反——并写明**不要做什么**。可以只读地拉 Stripe 数据 |
+| 同时做好几个产品，时间不够 | 那份最稀缺的资源给哪条线、从哪条线抽。「挤一挤就有了」不算答案 |
+| 一个客户占了大部分收入 | 他走了还能撑几个月、流失前兆、**禁止动作清单**（不给你做加推方案） |
+| 这单要不要接 | 先判能不能回头，拆开不确定性、风险、机会成本，给判据——再落一条到期会回来找你的承诺 |
+| 这个方案行不行 | 四个独立评审视角（投资人、客户、操盘、唱反调），只把分歧摆出来 |
+| 写内容、邮件、帖子 | 选题先过供需检验；成稿过脚本：编造的数字、无来源的「第一」、没引原话的「客户常说」都会被拦下 |
+
+## 怎么工作
+
+![怎么工作：你说一句话，/money 从你的目标往回推、选一个技能，脚本检查结果，你拿到「做之前 → 做之后」，决定被记住](docs/images/how-it-works.svg)
+
+- **按你的目标路由，不按关键词。** 每个技能写清自己「接手什么、交出什么」；`/money` 从你要的结果往回推，已经有的步骤直接跳过。
+- **所有技能共用一套规矩**：不编数字、不编案例、不编原话；说清楚每件事是怎么核实的；结尾写「做之前 → 做之后」，不写「帮你省了几小时」这种推销话术。
+- **AI 只会嘴上保证的事，交给脚本去卡。** 网站发布前的闸门、文案检查、精确加总的 Stripe 营收拆分、无人值守结果的校验器。脚本返回 1 就是没做完。
+- **有量化。** 每个技能都在隔离环境里和「同一个模型、不装技能」对照跑。v3.0 实测：路由在 15 个基线用例里 15 个选对，在 66 次更难的「长得像」用例里 59 次选对；诊断 6 个用例过 4–6 个，同一模型不装技能只过 0–1 个。
+- **只记住你定下的事。** 存档只记你亲口确认的决定；承诺到期会回来找你（`/money-state due`）。所有数据都在你自己电脑上。
+
+---
+
+## 怎么装（完全没接触过 AI 也能跟着做）
+
+> 下面每一段都可以**直接复制粘贴**。哪一步卡住了，**把报错原样复制给 AI**，这是最快的办法。
+
+### 方式一：一条命令，任何 Agent 都行（推荐）
+
+```bash
+npx skills add iamzifei/show-me-the-money
+```
+
+它会自己认出你在用哪个工具（Claude Code、Codex、Cursor、Gemini CLI、WorkBuddy……），把技能装到对的地方。装完在你的 AI 里输入 `/money`。
+
+### 方式二：Claude Code
+
+```bash
+npx @orrisai/show-me-the-money
+```
+
+装到 `~/.claude/skills/`。重复运行也安全：不会覆盖你改过的文件，先备份旧版本，出错自动回滚。也可以用插件市场：
+
+```bash
+claude plugin marketplace add iamzifei/show-me-the-money
+claude plugin install money@show-me-the-money
+```
+
+### 方式三：Codex（整段粘给它）
+
+```
+请帮我安装「来财 Show Me The Money」这套技能，来源是 GitHub 仓库 iamzifei/show-me-the-money。
+执行：npx skills add iamzifei/show-me-the-money --agent codex --yes
+装完确认 ~/.codex/skills/ 下有 money 开头的目录，然后告诉我装好了。
+```
+
+### 方式四：豆包（把地址发给它）
+
+在豆包对话框发这一句，它会自己下载、读取、安装：
+
+```
+帮我创建技能：https://github.com/iamzifei/show-me-the-money/releases/latest/download/smtm-toolbox.zip
+```
+
+这是固定地址，永远指向最新版。以后出新版本，同一句话再发一次就升级了。
+
+### 方式五：WorkBuddy / 豆包电脑版（上传）
+
+1. 下载 **[smtm-toolbox.zip](https://github.com/iamzifei/show-me-the-money/releases/latest/download/smtm-toolbox.zip)**（不用解压）。
+2. 豆包：左侧「技能·连接器·伙伴」→ 右上角「**+ 新建**」→ **上传技能**。WorkBuddy：专家·技能·连接器 → 添加技能 → 上传本地技能包。
+
+   <img src="docs/images/doubao-1-new.png" width="340" alt="豆包：+新建 → 上传技能">
+
+3. 把 zip 拖进去。
+
+   <img src="docs/images/doubao-2-upload.png" width="400" alt="上传技能对话框">
+
+这个 zip 是一张技能卡片，里面装着全部 21 个模块——因为这两个平台一个技能显示一张卡片。
+
+### 方式六：克隆仓库（想看或改源码）
+
+```bash
+git clone https://github.com/iamzifei/show-me-the-money
+cd show-me-the-money && node bin/cli.js install
+```
+
+### 第一次用
+
+```
+/money 新手                 ← 5 分钟引导演示，什么都不用输入（也可以 /money onboarding）
+/money 我的 SaaS 有 200 个用户，但注册三个月没涨了，为什么？
+```
+
+### 升级 · 卸载
+
+```bash
+npx @orrisai/show-me-the-money@latest update     # 先问再装；加 --yes 跳过确认
+npx @orrisai/show-me-the-money uninstall          # 先备份；你的 ~/.smtm 数据会保留
+```
+
+---
+
+## 21 个技能
+
+不用记——`/money` 会替你挑。
+
+| 阶段 | 技能 | 做什么 |
+|---|---|---|
+| 入口 | `/money` | 路由：从你的目标往回推出下一步 |
+| 找方向 | `/money-discover` | 通过需求检验和最窄切口检验的方向 |
+| 做规划 | `/money-strategy` | 定价、商业模式压力测试、上市计划；`position`（用客户原话推一句话定位）、`iterate`（对标头部产品迭代） |
+| 审方案 | `/money-panel` | 四个评审视角；`--lens investor\|customer\|operator\|skeptic` 单独跑一个 |
+| 做产品 | `/money-product` | 带登录和支付的 MVP；或 `site`：过发布前闸门的静态、可被搜到的站 |
+| 安全上线 | `/money-quality` | 代码评审、QA、安全和性能检查 |
+| 被搜到 | `/money-seo` | `select` 选能赢的词 · `audit` 挑 1–3 件事 · `ai` 在 AI 回答里的可见度 |
+| 写内容 | `/money-content` | 选题过供需检验；成稿过编造检查 |
+| 发出去 | `/money-social` | 各平台的渠道计划和帖子 |
+| 去卖 | `/money-outreach` | 冷邮件和合作邮件序列（只出草稿，你不点头不发） |
+| 投广告 | `/money-ads` | 广告结构、文案、ROAS 监控 |
+| 跑起来 | `/money-ops` | 定时任务、健康分、护栏、紧急停止 |
+| 看钱 | `/money-finance` | 财务报告；`attribute`：营收为什么变 |
+| 多条线 | `/money-portfolio` | `allocate` 分配 · `concentration` 集中度 · `dependency` 依赖 |
+| 做决定 | `/money-decide` | 一个岔路口，给判据，落一条带日期的承诺 |
+| 生意卡住 | `/money-diagnose` | 先找根因，再谈办法 |
+| 记住 | `/money-state` | `save` · `restore` · `report` · `due` |
+| 攒经验 | `/money-learn` | 下次每个技能都会读到的规律 |
+| 回顾 | `/money-retro` | 每周：定了什么、上了什么、卡了什么 |
+| 固化 | `/money-skillify` | 把跑通的做法变成项目专属技能 |
+| 更新 | `/money-upgrade` | 在对话里安全更新 |
+
+v3.0 改名（旧名到 v3.1 前仍可用）：`/money-save`、`/money-restore`、`/money-report` → `/money-state …`；`/money-review-*` → `/money-panel --lens …`。
+
+---
+
+## 无人值守（给托管产品用）
+
+任何技能都可以不需要人在旁边就跑——给定时任务或托管后端用。带上 `mode: headless` 的 brief，技能不提任何问题，缺的信息放进 `human_queue`，返回一个经过 schema 校验的 JSON 结果。
+
+| 权限档 | 允许 |
+|---|---|
+| `draft`（默认） | 写文件、开 PR、出草稿 |
+| `publish` | 部署页面、发帖、发消息 |
+| `spend` | 投广告、买域名、付费 API——在 brief 的预算内 |
+| `charge` | 建价格、收款链接、开通结账 |
+
+每个对外动作都写进审计日志；`SMTM_HOME` 让每个租户有自己的状态目录。详见 `skills/money/references/contracts/permissions.md`。
+
+---
+
+## ✨ v3.0.0 更新了什么
+
+**「自己检查自己」版本。**
+
+- **新技能**：`/money-portfolio`（分配 · 集中度 · 依赖）、`/money-decide`、带到期复查的 `/money-state`。
+- **新模式**：财务 `attribute`（附只读 Stripe 脚本）、策略 `position`、产品 `site`（带发布前闸门）、SEO `select` / `audit` / `ai`。
+- **无人值守模式**：权限档、预算、审计日志、经过校验的结果。
+- **把规则交给脚本**：发布前闸门、文案检查、用你自己数据算的标题结构、承诺台账。
+- **按目标路由**、评审并入 `/money-panel`、可回滚的安装升级、「做之前 → 做之后」取代价值估算。
+- **修复**：更新提醒从来没触发过；「记住这个」可能绕过所有技能都读的经验库。
+
+完整内容见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。
+
+---
+
+## 为什么做这个
+
+我零员工，一个人运营数十款面向海外市场的软件产品。这些技能是我自己做生意用的方法，改写成 AI 能照着做、脚本能检查的形式。v3 是拿我自己的一个真实网站上线一个新页面来验证的：从选定关键词到页面上线、通过发布前闸门，大约两分钟。
 
 **作者** · [X / @jamesai](https://x.com/jamesai) · [小红书 / 在悉尼和稀泥](https://www.xiaohongshu.com/user/profile/5af26425e8ac2b0a9bc030d2)
 
-> **个人使用、内部工具、学习研究：免费。**
-> 把它放进你对外销售的产品里、转售、或去掉署名，需要商业 / OEM 授权 ——
-> 年度或永久，见 **[COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)**
-> 或直接邮件 <james@orris.ai>。
+## 隐私
 
----
+- **所有数据都在本地。** 画像、经验、存档、承诺和使用计数都是 `~/.smtm/`（或 `$SMTM_HOME`）下的普通文件，不会上传。套件自己唯一会发的网络请求是 npm 版本检查，离线时静默失败。读取 Stripe 或检查线上网站的脚本，只在你（或经你同意的技能）调用时才运行。
+- **随时清空**：删除 `~/.smtm/` 即可。
+- **利益披露**：技能需要 AI API key 时，可能会提到 [ccapi.ai](https://ccapi.ai) 作为一个选项。ccapi.ai 由本套件作者运营。用你自己的 key 永远可以。
 
-## 🎯 战绩 — 实打实的数据
+## 许可
 
-我是一名独立创始人，**同时在运营 6 个 SaaS 产品** —— API、开发者工具、消费级应用，全部在过去 32 个月里发布。
+**CC BY-NC 4.0**——个人使用、内部工具、学习和研究免费，需署名。
+要拿去卖、嵌进你收费的产品或服务、再分发，或者去掉署名，需要**商业 / OEM 授权**（年度或永久）：见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)，或发邮件到 <james@orris.ai>。
 
-跨这 6 个产品，当下的工作数字是：
-
-```
-💰  $1M+         全部产品的累计收入
-💳  6,500+       完成支付的交易数
-👥  10,000+      累计付费用户
-🚢  6            上线运行中的 SaaS 产品
-⏱   32 个月     从第一笔 1 美元到今天
-🧑   1 个人      没有团队、没有员工，只有 AI 智能体
-```
-
-这其中**没有一个**是用市场团队、销售部门或内容代理跑出来的。就是我一个人、一台电脑、Claude Code 终端常年开着。
-
-这个仓库里的 25 个技能，就是我用来运营自己生意的**实际操作系统**。不是课程、不是框架 —— 是我自己每天在用的可执行代码。每个技能都被用过来交付一个真实在跑、真实在 Stripe 收款的产品。
-
-**这不是空想的方法论手册。这是支撑我整个公司运转的代码。**
-
-如果你是独立创业者、indie hacker 或想以 20 人团队节奏出货的技术型创始人 —— 这是你能拿到的最接近"复制我整个工作流"的东西。
-
----
-
-Show Me The Money 是一套开源的 [Claude Code](https://claude.ai/code) 技能套件，兼容主流 AI 编程智能体。它将你的 AI 助手变成一个全栈商业操作系统 —— 发现机会、验证需求、构建产品、运营营销、管理广告、全天候自主运行，**并且记得你在每一次会话中做出的每一个决定**。
-
-支持 **Claude Code**、**Codex CLI**、**Gemini CLI**，以及其他兼容 skill 系统的智能体。
-
----
-
-## ✨ v2.8.0 更新内容
-
-**「内容手艺」版本** —— `/money-content` 与 `/money-social` 吸收一套实战验证的短视频内容方法论，泛化到所有内容形态：
-
-- **选题闸门。** 动笔前每个题先过供需测试：服务谁的痛、谁已经在做、以及「头部 5 个结果已经讲清了——你好在哪？」（合法答案只有三种：一手数据、反共识但正确、把复杂讲成大白话）。一篇内容约 80% 的表现在选题时已锁定。
-- **逐句信息密度评分。** 每句话对照校准锚点打分（80+ = 别处听不到的一手结论；<40 = 废信息），按形态设达标线；修法优先级：先砍废话，再展开被埋没的高分点。
-- **唯一核心共鸣检查。** 说六件事等于什么都没说——找出唯一核心，对照四种失效模式（核心稀释 / 机制没说清 / 立场漂移 / 正确但平淡），替读者说出他们私下相信但不敢公开说的那句话。
-- **卖真红线 + 钩子手艺。** 不编案例不编数字；钩子先分型（数据型 / 情绪型）再用对的尺子评；候选 3-6 个真不同，禁 10+。
-- **Content MVP 测试阶梯。** 未验证的题先发一条零成本文字帖再投产视频：收藏率对照自己近期中位数，决定升级（短帖 → thread → 博客 → 视频 → 付费投放）还是记录死因毙题。
-
-### 历史版本？
-
-- [v2.7.1](CHANGELOG.zh-CN.md#v271--2026-07-17) —— 中文名「来财」+ OECD 透明度整改（利益披露、隐私章节、有据价值声明）
-- [v2.7.0](CHANGELOG.zh-CN.md#v270--2026-07-17) —— 教程模式：零输入新手引导（`/money 新手` / `/money onboarding`）
-- [v2.6.0](CHANGELOG.zh-CN.md#v260--2026-07-07) —— 双模式路由器：任务后导航、静默语言检测、快速路由、主动交接
-- [v2.5.1](CHANGELOG.zh-CN.md#v251--2026-05-11) —— Value Quantification 终端渲染修复 + changelog 拆分
-- [v2.5.0](CHANGELOG.zh-CN.md#v250--2026-05-11) —— 业务类型感知（7 种）+ `/money-strategy iterate` 后 PMF 迭代模式
-- [v2.4.0](CHANGELOG.zh-CN.md#v240--2026-05-10) —— 运行模式、最窄一注、出版生命周期、STRIDE、组合学习、自动更新
-- [v2.3.1](CHANGELOG.zh-CN.md#v231--2026-05-03) —— 原子打磨、技能级提示、工作流修复
-- [v2.3.0](CHANGELOG.zh-CN.md#v230--2026-05-03) —— 创始人原子知识库
-- [v2.2.0](CHANGELOG.zh-CN.md#v220--2026-04) —— 评审委员会 + 跨会话学习
-- [v2.1.0](CHANGELOG.zh-CN.md#v210) —— 跨会话状态管理
-
-完整历史 → [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)
-
----
-
-## 怎么装（没用过命令行也能跟着做）
-
-> 下面每一步都可以**直接复制粘贴**。不用懂什么是「技能」「仓库」「终端」，照做就行。
-> 哪一步卡住了，**把报错原样复制给 AI，让它帮你看**——这是最快的解决办法。
-
-### 方式一：WorkBuddy（推荐，不用敲命令）
-
-1. **下载安装 WorkBuddy**，打开它，登录。
-2. 在电脑上**新建一个文件夹**，名字随便，比如 `我的AI技能`，放桌面上就行。记住它在哪。
-3. **把本项目下载下来**：
-   - 在本页面点绿色的 **Code** 按钮 → **Download ZIP**
-   - 下载完**解压**，把解压出来的整个文件夹拖进刚才建的 `我的AI技能` 里
-4. 打开 WorkBuddy 的**设置 → 技能（Skills）**，点「添加技能目录」，选中 `我的AI技能` 这个文件夹。
-5. **重启 WorkBuddy**。
-6. 在对话框里输入 **`/money 新手`**，回车。
-
-看到它开始问你「想演示哪种人设」，就是装好了。
-
-> 找不到「技能」入口？在设置里搜 `skill`，或者直接问 WorkBuddy：「我要怎么添加本地技能目录？」
-> WorkBuddy 的菜单名称可能随版本变化，但「添加技能目录」这一步的意思是一样的。
-
-### 方式二：Claude Code（会用终端的人）
-
-```bash
-git clone https://github.com/iamzifei/show-me-the-money.git
-```
-
-把 clone 下来的文件夹放进 Claude Code 的技能目录（`~/.claude/skills/`），重启，输入 `/money 新手`。
-
-### 方式三：其他支持技能的 AI 工具（Codex、豆包、Trae 等）
-
-这些工具大多会读一个固定的技能目录，常见的是 `~/.agents/skills`、`~/.codex/skills`。
-把本项目文件夹复制进去，重启工具，输入 `/money 新手`。
-
-### 不知道装没装上？
-
-在对话框里输入 `/money 新手`。**它会自己介绍自己、并带你走一遍**——
-不用你想好要问什么，也不用准备任何材料。
-
-
-## 🚀 快速开始
-
-### 方式 1 — Claude Code 插件市场
-
-```bash
-claude plugin marketplace add iamzifei/show-me-the-money
-claude plugin install money@show-me-the-money
-```
-
-### 方式 2 — npx（任意智能体均可）
-
-```bash
-npx @orrisai/show-me-the-money
-```
-
-然后打开 Claude Code（或 Codex CLI / Gemini CLI）输入：
-
-```
-/money
-```
-
-就这样。AI 会自动检查是否有先前会话状态、为新用户做引导、带你完成每一步。
-
-**完全的新手？** 输入：
-
-```
-/money 新手
-```
-
-（也可以：`/money 教程`、`/money onboarding`、`/money tutorial`）
-
-一个 5 分钟的傻瓜式引导教程，**不需要你输入任何东西** —— 哪怕你完全不知道该打什么字，它会自己挑一个示例生意，现场跑一遍「发现商机 → 制定策略 → 行动计划」的迷你演示，产出一份真实可用的**演示版商业简报**，并教会你唯一需要记住的 3 条命令。[看看它长什么样 →](#-完全新手--傻瓜式引导教程money-新手)
-
----
-
-## 🧭 它能做什么
-
-```
-📧 入职引导          基于公开数据构建你的画像
-       │
-       ▼
-💡 发现商机          扫描市场、验证需求、找到你的切入点
-       │
-       ▼
-📊 制定策略          市场研究、SWOT、4P、商业模式、GTM 方案
-       │
-       ▼
-🔨 构建产品          落地页、支付、SEO/GEO 一键 MVP
-       │
-       ▼
-📈 增长引擎          内容、社交、外展、SEO、广告 —— 全自动
-       │
-       ▼
-🤖 全天候运营         自主运营、监控、财务报告
-       │
-       ▼
-💾 持久化            /money-save → /money-restore → /money-report
-       │
-       ▼
-💵 收入
-```
-
-### 完整流水线
-
-1. **入职引导** — 分享邮箱和社媒账号，AI 自动调研你的背景，构建个性化画像
-2. **发现** (`/money-discover`) — 扫描市场空白，6 个验证问题确认需求，5 层过滤评估 + 竞品情报协议
-3. **策略** (`/money-strategy`) — 前提解构 + 完整市场研究报告：SWOT、4P、商业模式压力测试、GTM 方案
-4. **产品** (`/money-product`) — 构建并部署 MVP：落地页、认证、支付、SEO/GEO、QA、金丝雀监控
-5. **质量** (`/money-quality`) — 上线前质量门：代码审查、QA 测试、安全审计、性能、可访问性
-6. **内容** (`/money-content`) — 博客、邮件序列、社交、视频脚本，配 5 维质量诊断 + 12 信号真实性审计 + 标题影响力矩阵
-7. **外展** (`/money-outreach`) — 冷邮件序列、合作拓展、个性化潜客
-8. **社交** (`/money-social`) — X / LinkedIn / Reddit / Product Hunt 跨平台运营，Hook 写作框架加持
-9. **SEO** (`/money-seo`) — 传统 SEO + GEO（ChatGPT、Perplexity、Gemini 等 AI 搜索优化）
-10. **广告** (`/money-ads`) — Google Ads、Meta Ads —— 投放设置、优化、ROAS 追踪
-11. **运营** (`/money-ops`) — 全天候自主运营 + 商业健康评分 + 金丝雀监控 + 安全护栏
-12. **财务** (`/money-finance`) — 收入追踪、单位经济、财务报告
-13. **诊断** (`/money-diagnose`) — 业务卡住时深度诊断：问题解构、假设审计、执行力辅导，带 Iron Law 阶段门
-14. **保存 / 恢复 / 报告** (`/money-save`、`/money-restore`、`/money-report`) — 跨会话状态管理：检查点 + 续接 + 多月进展合并成一份可分享的交付物
-
----
-
-## 🌟 为什么做这个
-
-大多数 AI 商业工具只给你泛泛的建议。Show Me The Money 给你**可执行的工作流** —— 每个技能都产出具体行动，不只是分析。每个阶段都以"明天的第一个行动：[具体任务]"收尾。
-
-**核心差异：**
-
-- **个性化** — 自动调研你的背景，所有建议针对你量身定制
-- **被验证过的框架** — 实战方法论：前提解构、6 问需求验证、5 层机会评分、商业模式压力测试、5 维内容诊断、12 信号真实性审计、标题影响力矩阵
-- **全栈覆盖** — 覆盖完整商业生命周期，不止某一环
-- **收入导向** — 每条建议都连回赚钱，没有废话
-- **持久化记忆** — 决策、被排除的方向、正在测的假设，通过 `/money-save` 跨会话留存
-- **创始人级判断** — 通过 `/money-learn`（项目级）+ 创始人原子库（全局），AI 越用越像你的脑子
-- **自主运行** — 一次配置，通过 `/money-ops` 全天候运行
-- **开源** — CC BY-NC 4.0 协议。个人使用免费。可定制、可扩展、欢迎贡献
-
----
-
-## 📦 安装
-
-### 通过 Claude Code 插件市场（Claude Code 用户推荐）
-
-```bash
-claude plugin marketplace add iamzifei/show-me-the-money
-claude plugin install money@show-me-the-money
-```
-
-之后更新：
-
-```bash
-claude plugin marketplace update show-me-the-money
-claude plugin update money@show-me-the-money
-/reload-plugins
-```
-
-### 通过 npx（任意智能体均可 —— Claude Code、Codex、Gemini）
-
-```bash
-npx @orrisai/show-me-the-money
-```
-
-自动将全部 25 个技能安装到 `~/.claude/skills/`。
-
-之后更新，跑同一条命令即可：
-
-```bash
-npx @orrisai/show-me-the-money
-```
-
-### 通过 npm（全局安装）
-
-```bash
-npm install -g @orrisai/show-me-the-money
-```
-
-### 手动安装
-
-```bash
-git clone https://github.com/iamzifei/show-me-the-money.git ~/.claude/skills/show-me-the-money
-cd ~/.claude/skills/show-me-the-money && node install.js
-```
-
----
-
-## 🛠 技能列表
-
-### 核心（路由、状态、学习）
-
-| 技能 | 命令 | 功能 |
-|------|------|------|
-| **路由器** | `/money` | 用户引导、画像构建、检查先前状态、智能信号路由 |
-| **保存** | `/money-save` | 把当前业务状态检查点写入 `~/.smtm/sessions/{project}/` |
-| **恢复** | `/money-restore` | 从先前的检查点续接，无需重新解释 |
-| **报告** | `/money-report` | 把所有保存的状态合并成可交付的 markdown 报告 |
-| **学习** | `/money-learn` | 管理项目级原子学习 + 跨项目共享的组合学习层 |
-| **固化技能** | `/money-skillify` | 把一段成功的工作流固化为项目级可复用技能 |
-| **升级** | `/money-upgrade` | 自动更新：查 npm、下载、替换、读 CHANGELOG、提示重启 |
-
-### 发现 · 策略 · 诊断 · 评审
-
-| 技能 | 命令 | 功能 |
-|------|------|------|
-| **发现** | `/money-discover` | 发现并验证盈利商机 + 竞品情报；末尾给出明天就能展示的"最窄一注"赌注 |
-| **策略** | `/money-strategy` | 逐词清晰度审计 + 模糊转可测量目标 + 市场研究 + 商业模式压力测试 |
-| **诊断** | `/money-diagnose` | 业务卡住时找根因，不是症状（带 Iron Law 阶段门） |
-| **评审委员会** | `/money-panel` | 4 个评审一起跑（+ 可选 `--add` 自定义角色），只把品味分歧抛给你 |
-| **投资人评审** | `/money-review-investor` | VC 视角的融资可行性评判 |
-| **客户评审** | `/money-review-customer` | 指定 ICP 视角的付费意愿评判 |
-| **操盘手评审** | `/money-review-operator` | 独立创始人执行可行性 + 架构与数据流压力测试 |
-| **质疑者评审** | `/money-review-skeptic` | 红队式质疑评审 |
-
-### 构建 · 质量
-
-| 技能 | 命令 | 功能 |
-|------|------|------|
-| **产品** | `/money-product` | DESIGN.md 设计契约、构建、出版生命周期（VERSION + CHANGELOG + 发布说明）、部署、QA、金丝雀 |
-| **质量** | `/money-quality` | 代码审查、OWASP + STRIDE 安全、性能、上线前门禁、技术分诊调试模式 |
-
-### 增长
-
-| 技能 | 命令 | 功能 |
-|------|------|------|
-| **内容** | `/money-content` | 内容管线 + 真实性审计 + 标题影响力矩阵 + Hook & 标题模式库 + 发布说明模式 |
-| **外展** | `/money-outreach` | 冷邮件序列、合作伙伴拓展 |
-| **社交** | `/money-social` | 社交媒体管理 + Hook 写作框架 |
-| **SEO** | `/money-seo` | SEO + GEO 优化（含 AI 搜索） |
-| **广告** | `/money-ads` | Google Ads、Meta Ads —— 设置、优化、ROAS |
-
-### 运营 · 复盘
-
-| 技能 | 命令 | 功能 |
-|------|------|------|
-| **运营** | `/money-ops` | 全天候运营 + 健康评分 + 运行模式（open/staging/production）+ 编辑边界 + 紧急停止 |
-| **财务** | `/money-finance` | 收入追踪、财务报告 |
-| **复盘** | `/money-retro` | 周复盘：决定 / 出货 / 卡住 / 未用技能 / 焦点 |
-
----
-
-## 💡 使用示例
-
-### 🎓 完全新手 — 傻瓜式引导教程（`/money 新手`）
-
-不知道该输入什么？这个模式什么都不假设、什么都不要求：
-
-```
-/money 新手          （或：/money 教程、/money onboarding、/money tutorial）
-```
-
-教程实际会做的事：
-
-1. **快速定向** —— 用 3 句话讲清整个系统（创意 → 策略 → 产品 → 客户 → 自动驾驶；你只需要记住 `/money` 这一条命令）
-2. **选一个演示角色** —— 编号选项 + 默认值，直接回车也能继续：
-   - 👩‍💻 每周有 10 小时的开发者 · ✍️ 有 3k 粉丝的内容创作者 · ☕ 本地咖啡店老板 · 🙋 或者用你自己的真实情况
-3. **现场迷你演示** —— 压缩版的 `/money-discover` → `/money-strategy` → 7 天行动计划，每步之后跟一行「💡 刚才发生了什么」的白话解释
-4. **毕业交接** —— 只问一个 yes/no：「要不要用你自己的真实情况把这套流程跑一遍？」
-
-输出样例（角色 #1，节选）：
-
-```
-📋 演示版商业简报 —— 「截图转发票」微型 SaaS
-
-🎯 切入点：每月给 5-15 个客户开发票的自由设计师，每月浪费约
-   2 小时手动重新录入条目 —— 他们已经在为更差的替代方案付费
-   （人肉 VA、难用的 OCR 应用）。
-
-💰 竞品与定价：
-   - Invoice Ninja（免费-$10/月，通用工具，没有截图流程）
-   - Hectic（$15/月，自由职业者套件，发票只是附带功能）
-   - Upwork 上雇 VA（约合 $40/月）
-   → 建议定价：$12/月 —— 低于套件价，高于「玩具」价
-
-⚠️ 最大风险假设：设计师是否敢不逐行检查就把 OCR 结果直接发给客户。
-
-📅 7 天计划：第 1 天（< 1 小时）—— 把一句话 pitch 发到两个
-   自由设计师社群，数一下反应。第 2-7 天：落地页 → 等待名单 →
-   5 个问题访谈 → 假门演示 → 做决定。
-
-学习曲线到此为止。三条命令：
-/money · /money-save · /money-restore
-```
-
-💡 完整教程约 5 分钟，全程不问开放式问题 —— 每个提问都有编号选项和默认值。
-
-### 从零开始
-```
-/money
-→ 分享你的邮箱和 X 账号
-→ AI 调研你的背景
-→ 跟随引导流水线
-```
-
-### 验证商业创意
-```
-/money-discover "我是一个会做网页应用的开发者"
-```
-
-### 获取完整市场研究报告
-```
-/money-strategy "提供 AI 图像生成的 API 产品"
-```
-
-### 构建并发布产品
-```
-/money-product "邮件分析 SaaS 工具，$29/月"
-```
-
-### 启动内容引擎
-```
-/money-content "为我在 example.com 的产品创建发布内容方案"
-```
-
-### 自动化一切
-```
-/money-ops "为我在 example.com 的产品自动化内容、社交和 SEO"
-```
-
-### 锁定决策，下次继续
-
-```
-/money-discover "..."
-→ AI 验证切入点，你确认定价
-/money-save                       ✅ 切入点 + 定价已检查点
-
-   …一周后，新的 Claude Code 会话…
-
-/money-restore                    📦 从你上次离开的地方继续
-/money-strategy                   → 在此基础上构建 GTM
-```
-
-### 给联合创始人生成交付物
-
-```
-/money-report
-→ 把你跨数周或数月保存的所有检查点合并成一份
-   可分享的 markdown 报告，输出到 ~/.smtm/reports/{project}/
-```
-
----
-
-## 🌐 兼容性
-
-Show Me The Money 兼容任何支持 `~/.claude/skills/` 技能系统或 Claude Code 插件市场的 AI 编程智能体：
-
-- **Claude Code**（首选，完整插件市场支持）
-- **Codex CLI**
-- **Gemini CLI**
-- **Cursor**（通过 skills）
-- **其他兼容智能体**
-
----
-
-## 🏗 工作原理
-
-基于 [Claude Code 技能系统](https://docs.anthropic.com/en/docs/claude-code/skills) 构建。每个技能是一个 `SKILL.md` 文件，包含分步工作流、商业框架、决策树，AI 自主遵循执行。
-
-```
-~/.claude/skills/
-├── money/SKILL.md                ← 路由器 + 入职引导 + 先前状态检查
-├── money/knowledge/atoms/        ← 创始人原子知识库（v2.3 起随包发布）
-├── money-discover/SKILL.md       ← 创意发现 + 竞品情报
-├── money-strategy/SKILL.md       ← 前提解构 + 市场研究
-├── money-diagnose/SKILL.md       ← 业务诊断 + 执行力辅导（含 Iron Law）
-├── money-panel/SKILL.md          ← 4 评审编排器
-├── money-review-{investor,customer,operator,skeptic}/SKILL.md
-│                                 ← 4 个独立评审角色
-├── money-product/SKILL.md        ← 产品构建 + QA + 金丝雀
-├── money-quality/SKILL.md        ← 代码审查 + 安全 + 性能门禁
-├── money-content/SKILL.md        ← 内容管线 + 真实性审计
-├── money-outreach/SKILL.md       ← 销售与外展
-├── money-social/SKILL.md         ← 社交媒体
-├── money-seo/SKILL.md            ← SEO 与 GEO
-├── money-ads/SKILL.md            ← 付费广告
-├── money-ops/SKILL.md            ← 全天候运营 + 健康评分
-├── money-finance/SKILL.md        ← 财务追踪
-├── money-save/SKILL.md           ← 跨会话检查点写入
-├── money-restore/SKILL.md        ← 跨会话状态加载
-├── money-report/SKILL.md         ← 交付物报告生成
-├── money-learn/SKILL.md          ← 项目级学习管理
-├── money-retro/SKILL.md          ← 周复盘
-├── money-skillify/SKILL.md       ← 工作流固化为项目级技能
-└── money-upgrade/SKILL.md        ← 版本管理
-```
-
-状态文件落在 `~/.smtm/sessions/{project}/`（按项目、追加写）和 `~/.smtm/reports/{project}/`（带时间戳、永不覆写）。学习落在 `~/.smtm/projects/{project}/learnings.jsonl`。原子库随包发布，运行时只读。
-
----
-
-## 🔒 隐私与披露
-
-- **所有数据只存本地。** 套件收集或生成的一切状态——画像、learnings、会话检查点、使用记录——全部以明文 markdown/JSONL 存在你机器的 `~/.smtm/` 下，永不上传。唯一的网络调用是静默的 npm 版本检查（`npm view`），断网自动跳过。
-- **随时可清除。** 删除 `~/.smtm/` 即抹掉全部收集数据。
-- **利益披露。** 技能在需要 AI API key 时可能会提到 [ccapi.ai](https://ccapi.ai) 作为便捷选项。ccapi.ai 是本套件作者自己的产品，永远不是必需——你自己的 API key 始终可用。
-
----
-
-## 🗑 卸载
-
-```bash
-npx @orrisai/show-me-the-money uninstall
-```
-
----
-
-## 🤝 贡献
-
-1. Fork 本仓库
-2. 创建功能分支
-3. 编辑 `skills/` 中的 `SKILL.md` 文件
-4. 复制到 `~/.claude/skills/` 并在 Claude Code 中测试
-5. 提交 PR
-
-欢迎所有贡献 —— 新技能、框架改进、语言支持、Bug 修复。
-
----
-
-## 📄 许可证
-
-CC BY-NC 4.0（知识共享 署名-非商业性使用 4.0）
-
-- 个人 / 学习 / 研究：自由使用
-- 公开衍生作品：需注明来源
-- 商业用途 / 嵌入 / OEM：需单独授权 —— 见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)
+[更新日志](CHANGELOG.zh-CN.md) · [问题反馈](https://github.com/iamzifei/show-me-the-money/issues)

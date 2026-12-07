@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">How Show Me The Money works</title>
+  <desc id="d">You describe the problem in plain words. The /money router works backwards from your goal using each skill's Takes and Gives, runs one skill, which follows shared rules and is checked by scripts. You get a Before to After result, files and dated commitments, which are saved and come back when due.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d5f66"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#d9d9de;stroke-width:1.5;rx:14}
+      .hl{fill:#f4f8ff;stroke:#1d6fd6}
+      .gate{fill:#fff8ec;stroke:#e0a100}
+      .h{font-size:20px;font-weight:600;fill:#121214}
+      .s{font-size:15px;fill:#5d5f66}
+      .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;fill:#1d6fd6}
+      .ln{stroke:#5d5f66;stroke-width:1.6;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="1200" height="520" fill="#fbfbfa"/>
+
+  <rect class="box" x="30" y="60" width="230" height="150" rx="14"/>
+  <text class="h" x="50" y="98">1 · You say it</text>
+  <text class="s" x="50" y="128">in plain words, any</text>
+  <text class="s" x="50" y="150">language</text>
+  <text class="m" x="50" y="186">"revenue dropped 18%"</text>
+
+  <rect class="box hl" x="310" y="60" width="270" height="150" rx="14"/>
+  <text class="h" x="330" y="98">2 · /money routes</text>
+  <text class="s" x="330" y="128">works back from your goal</text>
+  <text class="s" x="330" y="150">via each skill's Takes / Gives</text>
+  <text class="m" x="330" y="186">→ money-finance attribute</text>
+
+  <rect class="box" x="630" y="60" width="250" height="150" rx="14"/>
+  <text class="h" x="650" y="98">3 · One skill runs</text>
+  <text class="s" x="650" y="128">21 skills: idea, plan, site,</text>
+  <text class="s" x="650" y="150">customers, money, decisions</text>
+  <text class="m" x="650" y="186">customers × volume × price</text>
+
+  <rect class="box" x="930" y="60" width="240" height="150" rx="14"/>
+  <text class="h" x="950" y="98">4 · You get</text>
+  <text class="s" x="950" y="128">Before → After, files,</text>
+  <text class="s" x="950" y="150">"do not do", one next step</text>
+  <text class="m" x="950" y="186">no invented numbers</text>
+
+  <path class="ln" d="M260 135 H305"/>
+  <path class="ln" d="M580 135 H625"/>
+  <path class="ln" d="M880 135 H925"/>
+
+  <rect class="box gate" x="470" y="270" width="560" height="140" rx="14"/>
+  <text class="h" x="490" y="306">Checked by scripts, not promises</text>
+  <text class="s" x="490" y="336">shared rules · sell-real · pre-publish gate · draft check</text>
+  <text class="s" x="490" y="360">Stripe split that adds up · envelope validator · evals vs no-skill</text>
+  <text class="m" x="490" y="392">exit 1 = not done</text>
+  <path class="ln" d="M755 210 V265"/>
+  <path class="ln" d="M1030 340 C 1080 340, 1080 250, 1050 215"/>
+
+  <rect class="box" x="30" y="270" width="380" height="140" rx="14"/>
+  <text class="h" x="50" y="306">5 · Remembered</text>
+  <text class="s" x="50" y="336">decisions you confirmed · learnings ·</text>
+  <text class="s" x="50" y="360">commitments that come back on their date</text>
+  <text class="m" x="50" y="392">/money-state due</text>
+  <path class="ln" d="M1050 210 C 1050 470, 220 470, 220 415"/>
+  <path class="ln" d="M150 270 V215"/>
+
+  <text class="s" x="30" y="500">Interactive in your agent, or headless (draft → publish → spend → charge) for a hosted backend.</text>
+</svg>
