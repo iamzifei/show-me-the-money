@@ -15,7 +15,14 @@ const path = require("path");
 const os = require("os");
 const { execFileSync } = require("child_process");
 const readline = require("readline");
-const { installSkills } = require("../lib/installer.js");
+const { installSkills, uninstallSkills, installedVersion, semverGt } = require("../lib/installer.js");
+const IS_WIN = process.platform === "win32";
+
+// Run npm/npx. On Windows the .cmd shims need a shell (Node >= 18.20.2 refuses
+// to spawn .cmd files without one, CVE-2024-27980).
+function run(cmd, args, opts) {
+  return execFileSync(IS_WIN ? `${cmd}.cmd` : cmd, args, { shell: IS_WIN, ...opts });
+}
 
 const PACKAGE_ROOT = path.join(__dirname, "..");
 const SKILLS_SRC = path.join(PACKAGE_ROOT, "skills");
@@ -79,6 +86,7 @@ function reportInstall(r) {
   }
   if (r.status === "installed") {
     for (const s of r.installed) console.log(`  ✓ ${s}`);
+    if (r.removed && r.removed.length) console.log(`  ✗ removed (no longer shipped): ${r.removed.join(", ")}`);
     if (r.backupDir) console.log(`\n  Previous version backed up to ${r.backupDir}`);
     if (r.overwrittenEdits.length) console.log(`  Your edited files were replaced (copies are in the backup): ${r.overwrittenEdits.join(", ")}`);
     console.log("\n  Done! Open Claude Code and type /money to start.\n");
@@ -93,6 +101,11 @@ function reportInstall(r) {
   if (r.status === "locked") {
     console.error("  Another install is running. Try again in a minute.\n");
     process.exit(3);
+  }
+  if (r.status === "rollback_failed") {
+    console.error(`  Install failed AND could not fully restore: ${r.problems.join("; ")}`);
+    console.error(`  Your previous files are in ${r.backupDir} — copy them back into ${CLAUDE_SKILLS_DIR}.\n`);
+    process.exit(4);
   }
   console.error(`  Install failed and was rolled back — your previous version is untouched.\n  Reason: ${r.error}\n`);
   process.exit(1);
@@ -118,62 +131,65 @@ function confirm(question) {
  *      installer (lib/installer.js) backs up, swaps atomically, rolls back on failure
  */
 async function update() {
-  console.log(`\n  show-me-the-money v${VERSION} — Checking for updates...\n`);
+  const current = installedVersion(CLAUDE_SKILLS_DIR);
+  console.log(`\n  Installed skills: v${current || "unknown"} — checking for updates...\n`);
 
-  // Step 1: Fetch the latest version from npm using execFileSync (no shell)
   let latest;
   try {
-    latest = execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["view", "@orrisai/show-me-the-money", "version"], {
+    latest = run("npm", ["view", "@orrisai/show-me-the-money", "version"], {
       encoding: "utf8",
       stdio: ["pipe", "pipe", "pipe"],
     }).trim();
-  } catch {
-    console.error("  Could not reach npm registry. Check your network and try again.");
+  } catch (e) {
+    console.error(`  Could not ask npm for the latest version: ${(e.stderr || e.message || "").toString().trim().split("\n")[0]}\n`);
     process.exit(1);
   }
 
-  // Step 2: Compare versions
-  if (latest === VERSION) {
-    console.log(`  Already on the latest version (v${VERSION}). No update needed.\n`);
+  // Only move forward: never "update" a newer local / pre-release build to an older one.
+  if (current && !semverGt(latest, current)) {
+    console.log(`  Already up to date (installed v${current}, latest on npm v${latest}).\n`);
     return;
   }
-
-  console.log(`  Current version: v${VERSION}`);
-  console.log(`  Latest version:  v${latest}`);
+  console.log(`  Installed: v${current || "unknown"}\n  Latest:    v${latest}`);
   if (!(await confirm(`\n  Install v${latest} now? Your current version is backed up first. [y/N] `))) {
     console.log("  Cancelled. Nothing changed.\n");
     return;
   }
   console.log(`\n  Downloading and installing...\n`);
 
-  // Step 3: Download the latest package and run its install command.
-  //         npx with @latest always fetches the newest published version,
-  //         then the "install" sub-command copies skills into ~/.claude/skills/.
+  // The new package's own installer (lib/installer.js) does the work.
+  // SMTM_SKIP_POSTINSTALL stops npx's download from also running postinstall,
+  // which would install (and back up) a second time.
+  const args = ["--yes", `@orrisai/show-me-the-money@${latest}`, "install"];
+  if (FLAGS.has("--force")) args.push("--force");
   try {
-    const args = ["--yes", "@orrisai/show-me-the-money@latest", "install"];
-    if (FLAGS.has("--force")) args.push("--force");
-    execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", args, {
-      stdio: "inherit",
-    });
-    console.log(`\n  Update complete! v${VERSION} → v${latest}`);
-    console.log("  Open Claude Code and type /money to use the new version.\n");
+    run("npx", args, { stdio: "inherit", env: { ...process.env, SMTM_SKIP_POSTINSTALL: "1" } });
   } catch (e) {
-    // The new version's installer already printed why and kept (or rolled back to) the old files.
+    // The installer already printed why and kept (or rolled back to) the old files.
     process.exit(e.status || 1);
   }
 }
 
 function uninstall() {
-  console.log(`\n  Removing ${SKILL_NAMES.length} skills from Claude Code...\n`);
-  for (const dir of SKILL_NAMES) {
-    const dest = path.join(CLAUDE_SKILLS_DIR, dir);
-    if (fs.existsSync(dest)) {
-      fs.rmSync(dest, { recursive: true, force: true });
-      console.log(`  ✗ ${dir}`);
-    }
+  const r = uninstallSkills({ destDir: CLAUDE_SKILLS_DIR, backupRoot: BACKUP_ROOT, force: FLAGS.has("--force") });
+  if (r.status === "conflict") {
+    console.error("  You have edited these installed files, so nothing was removed:\n");
+    for (const f of r.modified) console.error(`    • ${f}`);
+    console.error("\n  Re-run with --force to remove anyway (a backup is kept).\n");
+    process.exit(2);
   }
-  fs.rmSync(path.join(CLAUDE_SKILLS_DIR, ".smtm-manifest.json"), { force: true });
-  console.log("\n  All show-me-the-money skills removed. Your data in ~/.smtm is kept (delete it to erase it).\n");
+  if (r.status === "locked") {
+    console.error("  Another install is running. Try again in a minute.\n");
+    process.exit(3);
+  }
+  if (r.status !== "removed") {
+    console.error(`  Uninstall failed: ${r.error}${r.backupDir ? ` (backup: ${r.backupDir})` : ""}\n`);
+    process.exit(1);
+  }
+  for (const s of r.removed) console.log(`  ✗ ${s}`);
+  if (r.skippedSymlinks.length) console.log(`  ↪ left alone (symlinks to your own checkout): ${r.skippedSymlinks.join(", ")}`);
+  if (r.backupDir) console.log(`  Backup: ${r.backupDir}`);
+  console.log("\n  Skills removed. Your data in ~/.smtm is kept (delete it to erase it).\n");
 }
 
 function printHelp() {
@@ -187,7 +203,7 @@ function printHelp() {
     install     Install skills to ~/.claude/skills/ (default)
     update      Check for updates and install the latest version (asks first)
                   --yes    don't ask   --force  replace files you edited (they are backed up)
-    uninstall   Remove all skills from ~/.claude/skills/
+    uninstall   Remove the skills (backed up first; --force if you edited them)
     version     Print current version
     help        Show this help message
 

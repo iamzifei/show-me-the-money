@@ -13,6 +13,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// True when this file is the script node was asked to run. Compares real paths,
+// because the skill is often reached through a symlink (~/.claude/skills/money ->
+// a checkout); argv[1] keeps the link path while import.meta.url is resolved.
+function isMain(metaUrl) {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
+
 const FIELDS = {
   Takes: "takes",
   Gives: "gives",
@@ -49,7 +60,7 @@ export function listCandidates(skillsDir) {
     });
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const dir = path.resolve(process.argv[2] || path.join(here, "..", ".."));
   process.stdout.write(JSON.stringify(listCandidates(dir), null, 2) + "\n");

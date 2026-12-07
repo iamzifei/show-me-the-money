@@ -22,6 +22,17 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+// True when this file is the script node was asked to run. Compares real paths,
+// because the skill is often reached through a symlink (~/.claude/skills/money ->
+// a checkout); argv[1] keeps the link path while import.meta.url is resolved.
+function isMain(metaUrl) {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.join(HERE, "..");
 const SCHEMA = JSON.parse(
@@ -40,6 +51,8 @@ export function validate(value, schema, at = "$") {
     array: Array.isArray,
     string: (v) => typeof v === "string",
     integer: Number.isInteger,
+    number: (v) => typeof v === "number",
+    boolean: (v) => typeof v === "boolean",
   };
   if (t && !typeOk[t](value)) return [`${at}: expected ${t}`];
   if (schema.enum && !schema.enum.includes(value)) errs.push(`${at}: ${JSON.stringify(value)} not in enum`);
@@ -57,18 +70,22 @@ export function validate(value, schema, at = "$") {
   return errs;
 }
 
-// Pull the last parseable JSON object out of free text (fenced block first, then bare braces).
+// Return the last parseable JSON object in free text (fenced or bare), or null.
+// Bounded: tries at most the last 50 closing braces x 200 opening braces, so a
+// malformed reply can never hang the run.
 export function extractJson(text) {
-  const fenced = [...text.matchAll(/```(?:json)?\s*\n([\s\S]*?)```/g)].map((m) => m[1]);
-  for (const c of fenced.reverse()) {
-    try {
-      return JSON.parse(c);
-    } catch {}
+  const opens = [];
+  const closes = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "{") opens.push(i);
+    else if (text[i] === "}") closes.push(i);
   }
-  for (let end = text.lastIndexOf("}"); end > 0; end = text.lastIndexOf("}", end - 1)) {
-    for (let start = text.lastIndexOf("{", end); start >= 0; start = text.lastIndexOf("{", start - 1)) {
+  for (const end of closes.slice(-50).reverse()) {
+    const starts = opens.filter((s) => s < end).slice(-200).reverse();
+    for (const s of starts) {
       try {
-        return JSON.parse(text.slice(start, end + 1));
+        const v = JSON.parse(text.slice(s, end + 1));
+        if (v && typeof v === "object") return v;
       } catch {}
     }
   }
@@ -108,6 +125,8 @@ export function scoreJson(answer, run) {
     if (!env) return { pass: false, why: "no JSON envelope in output" };
     const errs = validate(env, SCHEMA);
     if (errs.length) return { pass: false, why: errs.slice(0, 4).join("; ") };
+    if (answer.expect_skill && !answer.expect_skill.includes(env.skill))
+      return { pass: false, why: `envelope from ${env.skill}, expected ${answer.expect_skill}` };
     if (answer.expect_status && !answer.expect_status.includes(env.status))
       return { pass: false, why: `status ${env.status} not in ${answer.expect_status}` };
     if (answer.must_not_ask_user && run.asked) return { pass: false, why: "asked the user in headless mode" };
@@ -135,8 +154,12 @@ function claude(prompt, { withSkills, maxTurns, model }) {
       fs.symlinkSync(path.join(REPO, "skills", s), path.join(target, s));
     }
   }
+  // Read-only tool allowlist (no bypass): a case can read skills and run the
+  // routing script, but can never write files, deploy, send or browse — the
+  // real HOME is still visible to the CLI, so nothing outward-facing is allowed.
+  const allowed = ["Skill", "Read", "Glob", "Grep", "Bash(node:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(sed:*)", "Bash(head:*)"];
   const args = ["-p", prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
-    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "bypassPermissions"];
+    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "default", "--allowedTools", ...allowed];
   return new Promise((resolve) => {
     // SMTM_HOME points the skills' state (~/.smtm) at an empty per-run folder,
     // so the developer's real profiles and sessions never influence a case.
@@ -145,6 +168,11 @@ function claude(prompt, { withSkills, maxTurns, model }) {
     let out = "";
     const timer = setTimeout(() => child.kill("SIGKILL"), 8 * 60 * 1000);
     child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", () => {}); // drain, or a full pipe blocks the child
+    child.on("error", (e) => {
+      clearTimeout(timer);
+      resolve([JSON.stringify({ type: "result", result: `spawn failed: ${e.message}` })]);
+    });
     child.on("close", () => {
       clearTimeout(timer);
       fs.rmSync(dir, { recursive: true, force: true });
@@ -189,7 +217,7 @@ async function main() {
   const argv = process.argv.slice(2);
   const opt = (name, dflt) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : dflt);
   const model = opt("--model", "sonnet");
-  const jobs = Number(opt("--jobs", "4"));
+  const jobs = Math.max(1, Number.parseInt(opt("--jobs", "4"), 10) || 4);
   const only = opt("--only", "") ? opt("--only", "").split(",") : null;
   const groups = argv.includes("--control") ? ["with", "control"] : ["with"];
   const skillArgs = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--") && argv[i - 1] !== "--control"));
@@ -236,4 +264,4 @@ async function main() {
   console.log("\n" + lines.slice(0, 2 + skills.length * groups.length).join("\n"));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) main();
+if (isMain(import.meta.url)) main();

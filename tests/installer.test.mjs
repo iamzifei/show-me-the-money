@@ -104,3 +104,74 @@ test("skills that are not money* are never touched", () => {
   installSkills({ srcDir: pkg({ money: { "SKILL.md": "v1" } }), destDir: dest, version: "1", backupRoot: tmp("smtm-bak-") });
   assert.equal(read(dest, "other-skill", "SKILL.md"), "mine");
 });
+
+// ---- regressions from the 2026-12-07 independent review ----
+const { uninstallSkills } = require("../lib/installer.js");
+
+test("failure while removing the old dir still restores that skill", () => {
+  const dest = tmp("smtm-dest-");
+  const bak = tmp("smtm-bak-");
+  installSkills({ srcDir: pkg({ money: { "SKILL.md": "v1", "b.md": "b1" } }), destDir: dest, version: "1", backupRoot: bak });
+  const r = installSkills({ srcDir: pkg({ money: { "SKILL.md": "v2" } }), destDir: dest, version: "2", backupRoot: bak, _failDuringRemove: true });
+  assert.equal(r.status, "rolled_back");
+  assert.equal(read(dest, "money", "SKILL.md"), "v1");
+  assert.equal(read(dest, "money", "b.md"), "b1");
+});
+
+test("manifest write failure rolls the whole install back", () => {
+  const dest = tmp("smtm-dest-");
+  const bak = tmp("smtm-bak-");
+  installSkills({ srcDir: pkg({ money: { "SKILL.md": "v1" } }), destDir: dest, version: "1", backupRoot: bak });
+  const r = installSkills({ srcDir: pkg({ money: { "SKILL.md": "v2" } }), destDir: dest, version: "2", backupRoot: bak, _failManifest: true });
+  assert.equal(r.status, "rolled_back");
+  assert.equal(read(dest, "money", "SKILL.md"), "v1");
+  const again = installSkills({ srcDir: pkg({ money: { "SKILL.md": "v2" } }), destDir: dest, version: "2", backupRoot: bak });
+  assert.equal(again.status, "installed"); // no false conflict afterwards
+});
+
+test("skills dropped from the new version are backed up and removed", () => {
+  const dest = tmp("smtm-dest-");
+  const bak = tmp("smtm-bak-");
+  installSkills({ srcDir: pkg({ money: { "SKILL.md": "v1" }, "money-old": { "SKILL.md": "o" } }), destDir: dest, version: "1", backupRoot: bak });
+  const r = installSkills({ srcDir: pkg({ money: { "SKILL.md": "v2" } }), destDir: dest, version: "2", backupRoot: bak });
+  assert.equal(r.status, "installed");
+  assert.deepEqual(r.removed, ["money-old"]);
+  assert.equal(fs.existsSync(path.join(dest, "money-old")), false);
+  assert.equal(read(r.backupDir, "money-old", "SKILL.md"), "o");
+});
+
+test("files the user added inside a skill count as edits", () => {
+  const dest = tmp("smtm-dest-");
+  const bak = tmp("smtm-bak-");
+  installSkills({ srcDir: pkg({ money: { "SKILL.md": "v1" } }), destDir: dest, version: "1", backupRoot: bak });
+  fs.writeFileSync(path.join(dest, "money", "my-notes.md"), "mine");
+  const r = installSkills({ srcDir: pkg({ money: { "SKILL.md": "v2" } }), destDir: dest, version: "2", backupRoot: bak });
+  assert.equal(r.status, "conflict");
+  assert.deepEqual(r.modified, ["money/my-notes.md"]);
+});
+
+test("uninstall refuses edited files, backs up, and keeps developer symlinks", () => {
+  const dest = tmp("smtm-dest-");
+  const bak = tmp("smtm-bak-");
+  installSkills({ srcDir: pkg({ money: { "SKILL.md": "v1" }, "money-x": { "SKILL.md": "x" } }), destDir: dest, version: "1", backupRoot: bak });
+  const repo = pkg({ "money-dev": { "SKILL.md": "dev" } });
+  fs.symlinkSync(path.join(repo, "money-dev"), path.join(dest, "money-dev"));
+  fs.writeFileSync(path.join(dest, "money", "SKILL.md"), "edited");
+  assert.equal(uninstallSkills({ destDir: dest, backupRoot: bak }).status, "conflict");
+  assert.equal(read(dest, "money", "SKILL.md"), "edited");
+  const r = uninstallSkills({ destDir: dest, backupRoot: bak, force: true });
+  assert.equal(r.status, "removed");
+  assert.deepEqual(r.removed, ["money", "money-x"]);
+  assert.equal(read(r.backupDir, "money", "SKILL.md"), "edited");
+  assert.ok(fs.lstatSync(path.join(dest, "money-dev")).isSymbolicLink());
+  assert.equal(fs.existsSync(path.join(dest, MANIFEST)), false);
+});
+
+test("semverGt orders versions and treats pre-releases as lower", () => {
+  const { semverGt } = require("../lib/installer.js");
+  assert.equal(semverGt("3.0.0", "2.8.0"), true);
+  assert.equal(semverGt("2.8.0", "3.0.0"), false);
+  assert.equal(semverGt("3.0.0", "3.0.0"), false);
+  assert.equal(semverGt("3.0.0", "3.0.0-beta.1"), true);
+  assert.equal(semverGt("2.10.0", "2.9.9"), true);
+});

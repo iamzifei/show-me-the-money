@@ -180,8 +180,8 @@ If invoked with `--portfolio`, aggregate across ALL projects in `~/.smtm/session
 
 | Project | Snapshots this week | New learnings | Stalled | Status (most recent snapshot) |
 |---|---|---|---|---|
-| musicapi | 3 | 2 | 0 | in-progress |
-| kolfind | 0 | 0 | 4 | ⚠️ stalled |
+| acme-api | 3 | 2 | 0 | in-progress |
+| acme-creators | 0 | 0 | 4 | ⚠️ stalled |
 | ccapi | 1 | 0 | 1 | in-progress |
 
 The "stalled" surface here is especially valuable — solo founders often have one product that's silently dying while they pour attention into the noisier one.

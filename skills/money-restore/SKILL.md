@@ -61,9 +61,9 @@ If other projects exist with snapshots, list the 3 most recently active:
 ```
 No saved state for project `{project}`. You've been active in these other projects recently:
 
-1. musicapi             (latest 2026-04-22)
-2. kolfind              (latest 2026-04-15)
-3. adwhiz               (latest 2026-03-30)
+1. acme-api             (latest 2026-04-22)
+2. acme-creators              (latest 2026-04-15)
+3. acme-ads               (latest 2026-03-30)
 
 Run `/money-restore --slug <name>` to load a specific project's state.
 ```

@@ -10,6 +10,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseHandoff } from "../skills/money/scripts/route_candidates.mjs";
+
+// True when this file is the script node was asked to run. Compares real paths,
+// because the skill is often reached through a symlink (~/.claude/skills/money ->
+// a checkout); argv[1] keeps the link path while import.meta.url is resolved.
+function isMain(metaUrl) {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
 
 // SKILL.md files above this many lines get a warning; details belong in references/.
 export const LINE_BUDGET = 250;
@@ -17,7 +29,6 @@ export const LINE_BUDGET = 250;
 // Phrases that only appear in fabricated value claims (see contracts/closing.md).
 const BANNED_PHRASES = [/time saved/i, /without this skill/i];
 
-const HANDOFF_LINES = ["Takes", "Gives", "Does not give", "Often followed by"];
 
 // Recursively list files under dir (skips dot-directories).
 function walk(dir) {
@@ -71,7 +82,7 @@ export function lintRepo(root) {
         for (const re of BANNED_PHRASES) if (re.test(line)) err(f, "banned-phrase", line.trim().slice(0, 80));
       }
     }
-    for (const m of text.matchAll(/contracts\/([a-z-]+\.(?:md|json))/g)) {
+    for (const m of text.matchAll(/contracts\/([a-z.-]+\.(?:md|json))/g)) {
       if (!fs.existsSync(path.join(contractsDir, m[1]))) err(f, "dead-contract-ref", m[1]);
     }
   }
@@ -84,6 +95,11 @@ export function lintRepo(root) {
     const want = fs.readFileSync(rootVersion, "utf8").trim();
     const got = fs.existsSync(v) ? fs.readFileSync(v, "utf8").trim() : null;
     if (got !== want) err(v, "version-sync", `skills/money/VERSION=${got} root=${want}`);
+    const pkg = path.join(root, "package.json");
+    if (fs.existsSync(pkg)) {
+      const pv = JSON.parse(fs.readFileSync(pkg, "utf8")).version;
+      if (pv !== want) err(pkg, "version-sync", `package.json=${pv} root=${want}`);
+    }
   }
 
   // 3. Per-skill rules on each skills/<name>/SKILL.md.
@@ -97,11 +113,10 @@ export function lintRepo(root) {
     if (/^## Language Selection/m.test(text)) err(file, "no-local-language-menu", "use contracts/language.md");
     if (/^## Value Quantification/m.test(text)) err(file, "no-value-quantification", "use contracts/closing.md");
 
-    // Handoff: the section must exist and contain all four labelled lines.
-    const h = text.split(/^## Handoff\s*$/m)[1];
-    const section = h ? h.split(/^## /m)[0] : "";
-    const missing = HANDOFF_LINES.filter((l) => !section.includes(`**${l}**:`));
-    if (!h || missing.length) err(file, "handoff-section", h ? `missing: ${missing.join(", ")}` : "no ## Handoff");
+    // Handoff: parsed exactly the way the router parses it, so lint and router agree.
+    const h = parseHandoff(text);
+    const missing = Object.entries(h).filter(([, v]) => !v).map(([k]) => k);
+    if (missing.length) err(file, "handoff-section", `missing or unparseable: ${missing.join(", ")}`);
 
     const lines = text.split("\n").length;
     if (lines > LINE_BUDGET) warnings.push({ file: path.relative(root, file), rule: "line-budget", msg: `${lines} lines` });
@@ -110,7 +125,7 @@ export function lintRepo(root) {
 }
 
 // CLI entry point.
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const root = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
   const { errors, warnings } = lintRepo(root);
   for (const w of warnings) console.log(`warn  ${w.rule.padEnd(24)} ${w.file}  ${w.msg}`);

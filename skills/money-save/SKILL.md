@@ -37,9 +37,9 @@ Saving turns a one-shot tool into a continuous operator. The state you write her
 
 ## Project isolation
 
-Every snapshot belongs to a **project**. A project separates one business from another — what you decide for `MusicAPI` should never bleed into `KolFind`'s diagnosis history.
+Every snapshot belongs to a **project**. A project separates one business from another — what you decide for `AcmeAPI` should never bleed into `AcmeCreators`'s diagnosis history.
 
-**Default project name**: `basename($(pwd))` with non-`[a-z0-9-]` characters replaced by `-`. If the user runs `/money-save` from `~/Dev/musicapi`, the project becomes `musicapi`.
+**Default project name**: `basename($(pwd))` with non-`[a-z0-9-]` characters replaced by `-`. If the user runs `/money-save` from `~/Dev/acme-api`, the project becomes `acme-api`.
 
 **Explicit override**: `--slug my-project`.
 
@@ -131,9 +131,9 @@ If a conclusion was reached in *this* conversation specifically (not inherited),
 
 ## Next move
 
-{One paragraph or a bullet. Which skill picks up from here? What action does the user take first?}
+{What the user decided to do next and the first action — only if they chose it (`../money/references/contracts/archive.md`). Otherwise: "Not decided — back to /money." A step you suggested but the user did not choose goes under Open hypotheses as "suggested, not chosen".}
 
-E.g. "Next: /money-product to build the landing page. First action: register the domain musicapi.ai."
+E.g. "Decided: build the landing page next. First action: register the domain example.app."
 
 ## Notes
 
@@ -156,7 +156,7 @@ Print a short confirmation in the user's chosen language:
 `/money-save list` and `/money-save list <project>` enumerate snapshots:
 
 ```
-musicapi (5 snapshots):
+acme-api (5 snapshots):
   1. 2026-05-03 14:23  pricing locked at $29  (resolved, from money-strategy)
   2. 2026-04-22 09:11  ruled out enterprise pivot  (resolved, from money-diagnose)
   3. 2026-04-15 16:40  MVP scope frozen  (in-progress, from money-product)

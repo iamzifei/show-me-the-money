@@ -175,13 +175,14 @@ Concrete actions, sequenced. Format: "[ ] {action} — by {day}"
 
 ---
 
-## Suggested next skill
+## What this verdict hands back
 
-Based on the verdict:
-- 🟢 SHIP IT → suggest `/money-save` then `/money-product`
-- 🟡 REVISE THEN SHIP → suggest `/money-strategy` to revise, then re-run `/money-panel`
-- 🟠 REWORK → suggest `/money-strategy` from a deeper rework, possibly returning to `/money-discover` first
-- 🔴 KILL OR PIVOT → suggest `/money-diagnose` to surface why this plan keeps surfacing, or `/money-discover` for a new wedge
+- 🟢 SHIP IT → the plan is ready to build
+- 🟡 REVISE THEN SHIP → the named revisions, then this panel again
+- 🟠 REWORK → the structural issue to rework (it may reach back to the wedge itself)
+- 🔴 KILL OR PIVOT → why this plan keeps coming back, or a new wedge
+
+(`/money` picks the skill for that next step.)
 ```
 
 ---

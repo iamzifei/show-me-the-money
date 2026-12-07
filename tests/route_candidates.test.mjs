@@ -53,3 +53,12 @@ test("every real skill in this repo has complete handoff fields", () => {
     assert.ok(c[k], `${c.skill} missing ${k}`);
   }
 });
+
+test("CLI prints candidates when invoked through a symlinked skills dir", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const repoSkills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills");
+  const link = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "smtm-link-")), "money");
+  fs.symlinkSync(path.join(repoSkills, "money"), link);
+  const out = execFileSync("node", [path.join(link, "scripts", "route_candidates.mjs")], { encoding: "utf8" });
+  assert.ok(JSON.parse(out).length >= 20);
+});

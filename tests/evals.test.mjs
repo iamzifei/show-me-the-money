@@ -54,3 +54,28 @@ test("validate catches pattern and missing-field errors", () => {
   assert.equal(validate({ p: ["rel"] }, schema).length, 1);
   assert.equal(validate({}, schema).length, 1);
 });
+
+// ---- regressions from the 2026-12-07 independent review ----
+test("extractJson terminates on unparseable text that starts with a brace", () => {
+  const t0 = Date.now();
+  assert.equal(extractJson('{ not json } trailing'), null);
+  assert.equal(extractJson('{"pass":false,"why":"he said "x""}'), null);
+  assert.ok(Date.now() - t0 < 2000);
+});
+
+test("extractJson returns the LAST parseable object even after a fenced example", () => {
+  assert.deepEqual(extractJson('example ```json\n{"pass":false}\n``` final: {"pass":true}'), { pass: true });
+});
+
+test("headless scoring can require the envelope to come from a given skill", () => {
+  const env = { skill: "money", slug: "a", status: "needs_human", summary: "s", gives: {}, artifacts: [],
+    human_queue: [], actions: [], verification: "V0", todo_placeholders: 0 };
+  const run = { skills: [], text: JSON.stringify(env), allText: "", asked: false };
+  assert.equal(scoreJson({ headless_envelope: true, expect_skill: ["money-diagnose"] }, run).pass, false);
+  assert.equal(scoreJson({ headless_envelope: true, expect_skill: ["money", "money-diagnose"] }, run).pass, true);
+});
+
+test("validate supports boolean and number types", () => {
+  assert.deepEqual(validate(true, { type: "boolean" }), []);
+  assert.equal(validate("x", { type: "number" }).length, 1);
+});

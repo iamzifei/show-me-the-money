@@ -102,3 +102,23 @@ test("skills/money/VERSION must match the root VERSION", () => {
   fs.writeFileSync(path.join(root, "skills", "money", "VERSION"), "3.0.0\n");
   assert.deepEqual(lintRepo(root).errors, []);
 });
+
+test("dead-contract-ref also checks names with dots (result.schema.json)", () => {
+  const body = GOOD("money-x") + "\nSee ../money/references/contracts/result.schema.json\n";
+  const r = lintRepo(makeRepo({ money: GOOD("money"), "money-x": body }));
+  assert.deepEqual(ruleIds(r), ["dead-contract-ref"]);
+});
+
+test("Handoff lines must be list items that the router can parse", () => {
+  const body = GOOD("money-x").replace("- **Takes**: an idea", "Note **Takes**: an idea");
+  const r = lintRepo(makeRepo({ money: GOOD("money"), "money-x": body }));
+  assert.deepEqual(ruleIds(r), ["handoff-section"]);
+});
+
+test("package.json version must match the root VERSION", () => {
+  const root = makeRepo({ money: GOOD("money") });
+  fs.writeFileSync(path.join(root, "VERSION"), "3.0.0\n");
+  fs.writeFileSync(path.join(root, "skills", "money", "VERSION"), "3.0.0\n");
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "2.8.0" }));
+  assert.deepEqual(ruleIds(lintRepo(root)), ["version-sync"]);
+});
