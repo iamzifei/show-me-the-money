@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "AI agent skills that build and run your business autonomously — from idea to revenue, 24/7.",
-    "version": "2.8.0"
+    "version": "3.0.0"
   },
   "plugins": [
     {
@@ -15,8 +15,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["business", "router", "onboarding", "autonomous", "founder"],
-      "skills": ["./skills/money"]
+      "keywords": [
+        "business",
+        "router",
+        "onboarding",
+        "autonomous",
+        "founder"
+      ],
+      "skills": [
+        "./skills/money"
+      ]
     },
     {
       "name": "money-discover",
@@ -25,8 +33,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["ideation", "validation", "market-gap", "wedge", "demand"],
-      "skills": ["./skills/money-discover"]
+      "keywords": [
+        "ideation",
+        "validation",
+        "market-gap",
+        "wedge",
+        "demand"
+      ],
+      "skills": [
+        "./skills/money-discover"
+      ]
     },
     {
       "name": "money-strategy",
@@ -35,8 +51,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["strategy", "market-research", "pricing", "gtm", "business-model"],
-      "skills": ["./skills/money-strategy"]
+      "keywords": [
+        "strategy",
+        "market-research",
+        "pricing",
+        "gtm",
+        "business-model"
+      ],
+      "skills": [
+        "./skills/money-strategy"
+      ]
     },
     {
       "name": "money-diagnose",
@@ -45,8 +69,15 @@
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["diagnosis", "root-cause", "execution-coaching", "blocker"],
-      "skills": ["./skills/money-diagnose"]
+      "keywords": [
+        "diagnosis",
+        "root-cause",
+        "execution-coaching",
+        "blocker"
+      ],
+      "skills": [
+        "./skills/money-diagnose"
+      ]
     },
     {
       "name": "money-product",
@@ -55,8 +86,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "build",
-      "keywords": ["mvp", "deployment", "landing-page", "payments", "canary"],
-      "skills": ["./skills/money-product"]
+      "keywords": [
+        "mvp",
+        "deployment",
+        "landing-page",
+        "payments",
+        "canary"
+      ],
+      "skills": [
+        "./skills/money-product"
+      ]
     },
     {
       "name": "money-quality",
@@ -65,8 +104,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "build",
-      "keywords": ["code-review", "security", "qa", "performance", "a11y"],
-      "skills": ["./skills/money-quality"]
+      "keywords": [
+        "code-review",
+        "security",
+        "qa",
+        "performance",
+        "a11y"
+      ],
+      "skills": [
+        "./skills/money-quality"
+      ]
     },
     {
       "name": "money-content",
@@ -75,8 +122,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "grow",
-      "keywords": ["content", "blog", "email", "video-script", "authenticity"],
-      "skills": ["./skills/money-content"]
+      "keywords": [
+        "content",
+        "blog",
+        "email",
+        "video-script",
+        "authenticity"
+      ],
+      "skills": [
+        "./skills/money-content"
+      ]
     },
     {
       "name": "money-outreach",
@@ -85,8 +140,15 @@
       "strict": false,
       "version": "1.0.0",
       "category": "grow",
-      "keywords": ["cold-email", "outreach", "partnerships", "leads"],
-      "skills": ["./skills/money-outreach"]
+      "keywords": [
+        "cold-email",
+        "outreach",
+        "partnerships",
+        "leads"
+      ],
+      "skills": [
+        "./skills/money-outreach"
+      ]
     },
     {
       "name": "money-social",
@@ -95,8 +157,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "grow",
-      "keywords": ["social-media", "twitter", "linkedin", "reddit", "product-hunt"],
-      "skills": ["./skills/money-social"]
+      "keywords": [
+        "social-media",
+        "twitter",
+        "linkedin",
+        "reddit",
+        "product-hunt"
+      ],
+      "skills": [
+        "./skills/money-social"
+      ]
     },
     {
       "name": "money-seo",
@@ -105,8 +175,15 @@
       "strict": false,
       "version": "1.0.0",
       "category": "grow",
-      "keywords": ["seo", "geo", "ai-search", "organic-traffic"],
-      "skills": ["./skills/money-seo"]
+      "keywords": [
+        "seo",
+        "geo",
+        "ai-search",
+        "organic-traffic"
+      ],
+      "skills": [
+        "./skills/money-seo"
+      ]
     },
     {
       "name": "money-ads",
@@ -115,8 +192,15 @@
       "strict": false,
       "version": "1.0.0",
       "category": "grow",
-      "keywords": ["paid-ads", "google-ads", "meta-ads", "roas"],
-      "skills": ["./skills/money-ads"]
+      "keywords": [
+        "paid-ads",
+        "google-ads",
+        "meta-ads",
+        "roas"
+      ],
+      "skills": [
+        "./skills/money-ads"
+      ]
     },
     {
       "name": "money-ops",
@@ -125,8 +209,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "operate",
-      "keywords": ["autonomous", "24-7", "ops", "monitoring", "scheduler"],
-      "skills": ["./skills/money-ops"]
+      "keywords": [
+        "autonomous",
+        "24-7",
+        "ops",
+        "monitoring",
+        "scheduler"
+      ],
+      "skills": [
+        "./skills/money-ops"
+      ]
     },
     {
       "name": "money-finance",
@@ -135,38 +227,70 @@
       "strict": false,
       "version": "1.0.0",
       "category": "operate",
-      "keywords": ["finance", "revenue", "stripe", "mrr", "unit-economics"],
-      "skills": ["./skills/money-finance"]
+      "keywords": [
+        "finance",
+        "revenue",
+        "stripe",
+        "mrr",
+        "unit-economics"
+      ],
+      "skills": [
+        "./skills/money-finance"
+      ]
     },
     {
       "name": "money-save",
-      "description": "Checkpoint the current business state to disk for cross-session recall — never lose context again.",
+      "description": "(Alias kept for v3.0, removed in v3.1) Checkpoint the current business state to disk for cross-session recall — never lose context again.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["state", "snapshot", "checkpoint", "memory", "session"],
-      "skills": ["./skills/money-save"]
+      "keywords": [
+        "state",
+        "snapshot",
+        "checkpoint",
+        "memory",
+        "session"
+      ],
+      "skills": [
+        "./skills/money-save"
+      ]
     },
     {
       "name": "money-restore",
-      "description": "Resume from a prior saved state — pick up exactly where the last session left off.",
+      "description": "(Alias kept for v3.0, removed in v3.1) Resume from a prior saved state — pick up exactly where the last session left off.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["state", "restore", "resume", "memory", "session"],
-      "skills": ["./skills/money-restore"]
+      "keywords": [
+        "state",
+        "restore",
+        "resume",
+        "memory",
+        "session"
+      ],
+      "skills": [
+        "./skills/money-restore"
+      ]
     },
     {
       "name": "money-report",
-      "description": "Merge all saved states into a deliverable markdown report — share with co-founders, advisors, or your future self.",
+      "description": "(Alias kept for v3.0, removed in v3.1) Merge all saved states into a deliverable markdown report — share with co-founders, advisors, or your future self.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["report", "deliverable", "merge", "summary", "share"],
-      "skills": ["./skills/money-report"]
+      "keywords": [
+        "report",
+        "deliverable",
+        "merge",
+        "summary",
+        "share"
+      ],
+      "skills": [
+        "./skills/money-report"
+      ]
     },
     {
       "name": "money-panel",
@@ -175,48 +299,88 @@
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["review", "panel", "gauntlet", "stress-test", "verdict"],
-      "skills": ["./skills/money-panel"]
+      "keywords": [
+        "review",
+        "panel",
+        "gauntlet",
+        "stress-test",
+        "verdict"
+      ],
+      "skills": [
+        "./skills/money-panel"
+      ]
     },
     {
       "name": "money-review-investor",
-      "description": "VC-mode review of a business plan. Verdict modes: SEED VIABLE / LATER ROUND ONLY / BOOTSTRAP-ONLY / UNFUNDABLE. Five questions: founder-market fit, demand evidence, moat theory, TAM math, founder risk.",
+      "description": "(Alias kept for v3.0, removed in v3.1) VC-mode review of a business plan. Verdict modes: SEED VIABLE / LATER ROUND ONLY / BOOTSTRAP-ONLY / UNFUNDABLE. Five questions: founder-market fit, demand evidence, moat theory, TAM math, founder risk.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["review", "investor", "vc", "fundability", "moat"],
-      "skills": ["./skills/money-review-investor"]
+      "keywords": [
+        "review",
+        "investor",
+        "vc",
+        "fundability",
+        "moat"
+      ],
+      "skills": [
+        "./skills/money-review-investor"
+      ]
     },
     {
       "name": "money-review-customer",
-      "description": "Customer-mode review. First-person verdict from the named ICP on whether they'd pay this price for this solution. Verdict modes: PAY NOW / PAY WITH FRICTION / WRONG POSITIONING / WRONG ICP.",
+      "description": "(Alias kept for v3.0, removed in v3.1) Customer-mode review. First-person verdict from the named ICP on whether they'd pay this price for this solution. Verdict modes: PAY NOW / PAY WITH FRICTION / WRONG POSITIONING / WRONG ICP.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["review", "customer", "icp", "willingness-to-pay", "switching-cost"],
-      "skills": ["./skills/money-review-customer"]
+      "keywords": [
+        "review",
+        "customer",
+        "icp",
+        "willingness-to-pay",
+        "switching-cost"
+      ],
+      "skills": [
+        "./skills/money-review-customer"
+      ]
     },
     {
       "name": "money-review-operator",
-      "description": "Solo-founder execution review. Verdict modes: SHIPPABLE NOW / SHIPPABLE WITH DESCOPE / NEEDS HIRE / WRONG STACK. Checks build complexity, ops load, runway, channel feasibility.",
+      "description": "(Alias kept for v3.0, removed in v3.1) Solo-founder execution review. Verdict modes: SHIPPABLE NOW / SHIPPABLE WITH DESCOPE / NEEDS HIRE / WRONG STACK. Checks build complexity, ops load, runway, channel feasibility.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["review", "operator", "execution", "solo-founder", "ops-load"],
-      "skills": ["./skills/money-review-operator"]
+      "keywords": [
+        "review",
+        "operator",
+        "execution",
+        "solo-founder",
+        "ops-load"
+      ],
+      "skills": [
+        "./skills/money-review-operator"
+      ]
     },
     {
       "name": "money-review-skeptic",
-      "description": "Devil's advocate review. Seven attack vectors, top-3 risk ranking, and the single avoided question the user has been polite about. Verdict modes: EXISTENTIAL RISK / SOLVABLE RISKS / LOW-RISK / WRONG QUESTION.",
+      "description": "(Alias kept for v3.0, removed in v3.1) Devil's advocate review. Seven attack vectors, top-3 risk ranking, and the single avoided question the user has been polite about. Verdict modes: EXISTENTIAL RISK / SOLVABLE RISKS / LOW-RISK / WRONG QUESTION.",
       "source": "./",
       "strict": false,
       "version": "1.0.0",
       "category": "discover-validate",
-      "keywords": ["review", "skeptic", "red-team", "devil-advocate", "failure-modes"],
-      "skills": ["./skills/money-review-skeptic"]
+      "keywords": [
+        "review",
+        "skeptic",
+        "red-team",
+        "devil-advocate",
+        "failure-modes"
+      ],
+      "skills": [
+        "./skills/money-review-skeptic"
+      ]
     },
     {
       "name": "money-learn",
@@ -225,8 +389,15 @@
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["learnings", "patterns", "memory", "knowledge-base"],
-      "skills": ["./skills/money-learn"]
+      "keywords": [
+        "learnings",
+        "patterns",
+        "memory",
+        "knowledge-base"
+      ],
+      "skills": [
+        "./skills/money-learn"
+      ]
     },
     {
       "name": "money-retro",
@@ -235,8 +406,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "operate",
-      "keywords": ["retrospective", "review", "weekly", "reflection", "trend"],
-      "skills": ["./skills/money-retro"]
+      "keywords": [
+        "retrospective",
+        "review",
+        "weekly",
+        "reflection",
+        "trend"
+      ],
+      "skills": [
+        "./skills/money-retro"
+      ]
     },
     {
       "name": "money-skillify",
@@ -245,8 +424,16 @@
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["codify", "skillify", "workflow", "reusable", "automation"],
-      "skills": ["./skills/money-skillify"]
+      "keywords": [
+        "codify",
+        "skillify",
+        "workflow",
+        "reusable",
+        "automation"
+      ],
+      "skills": [
+        "./skills/money-skillify"
+      ]
     },
     {
       "name": "money-upgrade",
@@ -255,8 +442,66 @@
       "strict": false,
       "version": "1.0.0",
       "category": "core",
-      "keywords": ["update", "upgrade", "version"],
-      "skills": ["./skills/money-upgrade"]
+      "keywords": [
+        "update",
+        "upgrade",
+        "version"
+      ],
+      "skills": [
+        "./skills/money-upgrade"
+      ]
+    },
+    {
+      "name": "money-portfolio",
+      "description": "Several lines, one scarce resource: allocation, customer concentration and dependency checkups with dated pre-commitments.",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "category": "operate",
+      "keywords": [
+        "portfolio",
+        "allocation",
+        "concentration",
+        "dependency",
+        "runway"
+      ],
+      "skills": [
+        "./skills/money-portfolio"
+      ]
+    },
+    {
+      "name": "money-decide",
+      "description": "One fork, decided well: reversibility first, uncertainty vs risk vs opportunity cost, criteria and a dated commitment.",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "category": "operate",
+      "keywords": [
+        "decision",
+        "criteria",
+        "commitment",
+        "stuck"
+      ],
+      "skills": [
+        "./skills/money-decide"
+      ]
+    },
+    {
+      "name": "money-state",
+      "description": "Save, restore and report decisions across sessions, and review commitments when they come due.",
+      "source": "./",
+      "strict": false,
+      "version": "1.0.0",
+      "category": "state",
+      "keywords": [
+        "save",
+        "restore",
+        "report",
+        "commitments"
+      ],
+      "skills": [
+        "./skills/money-state"
+      ]
     }
   ]
 }

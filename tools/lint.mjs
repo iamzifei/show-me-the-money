@@ -102,6 +102,15 @@ export function lintRepo(root) {
     }
   }
 
+  // 2c. The Claude Code plugin manifest must list every skill directory.
+  const mkt = path.join(root, ".claude-plugin", "marketplace.json");
+  if (fs.existsSync(mkt)) {
+    const listed = new Set(JSON.parse(fs.readFileSync(mkt, "utf8")).plugins.flatMap((p) => p.skills || []).map((s) => s.replace(/^\.\/skills\//, "")));
+    for (const name of fs.readdirSync(skillsDir)) {
+      if (fs.existsSync(path.join(skillsDir, name, "SKILL.md")) && !listed.has(name)) err(mkt, "marketplace-missing", `${name} is not listed`);
+    }
+  }
+
   // 3. Per-skill rules on each skills/<name>/SKILL.md.
   for (const name of fs.readdirSync(skillsDir)) {
     const file = path.join(skillsDir, name, "SKILL.md");
