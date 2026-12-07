@@ -247,6 +247,7 @@ async function main() {
   const jobs = Math.max(1, Number.parseInt(opt("--jobs", "4"), 10) || 4);
   const only = opt("--only", "") ? opt("--only", "").split(",") : null;
   const groups = argv.includes("--control") ? ["with", "control"] : ["with"];
+  const repeat = Math.max(1, Number.parseInt(opt("--repeat", "1"), 10) || 1);
   const skillArgs = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--") && argv[i - 1] !== "--control"));
   const skills = skillArgs.length ? skillArgs : fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HERE, d, "cases")));
 
@@ -257,12 +258,13 @@ async function main() {
       if (only && !only.includes(id)) continue;
       const prompt = fs.readFileSync(path.join(HERE, skill, "cases", f), "utf8").trim();
       const answer = fs.readFileSync(path.join(HERE, skill, "answers", f), "utf8").trim();
-      for (const g of groups) tasks.push({ skill, id, prompt, answer, group: g });
+      for (const g of groups) for (let k = 1; k <= repeat; k++) tasks.push({ skill, id, prompt, answer, group: g, rep: k });
     }
   }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const outDir = path.join(HERE, "runs", stamp);
+  // Random suffix: concurrent runs started in the same millisecond must not share a folder.
+  const outDir = path.join(HERE, "runs", `${stamp}-${crypto.randomBytes(3).toString("hex")}`);
   fs.mkdirSync(outDir, { recursive: true });
   console.log(`${tasks.length} runs → ${outDir}`);
 
@@ -271,7 +273,7 @@ async function main() {
     const maxTurns = 10;
     const fixture = path.join(HERE, t.skill, "fixtures", t.id);
     const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
-    fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}.jsonl`), lines.join("\n"));
+    fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}__${t.rep}.jsonl`), lines.join("\n"));
     const run = parseStream(lines);
     const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model);
     const r = { ...t, answer: undefined, prompt: undefined, skillsCalled: run.skills, ...verdict };
@@ -285,6 +287,15 @@ async function main() {
     const rs = results.filter((r) => r.skill === skill && r.group === g);
     lines.push(`| ${skill} | ${g} | ${rs.filter((r) => r.pass).length} | ${rs.length} |`);
   }
+  lines.push("", "| case | group | passes / runs |", "|---|---|---|");
+  const byCase = {};
+  for (const r of results) {
+    const k = `${r.skill}/${r.id} | ${r.group}`;
+    byCase[k] = byCase[k] || [0, 0];
+    byCase[k][0] += r.pass ? 1 : 0;
+    byCase[k][1] += 1;
+  }
+  for (const [k, [p, n]] of Object.entries(byCase)) lines.push(`| ${k} | ${p}/${n} |`);
   lines.push("", "| case | group | result | why |", "|---|---|---|---|");
   for (const r of results) lines.push(`| ${r.skill}/${r.id} | ${r.group} | ${r.pass ? "PASS" : "FAIL"} | ${r.why.replace(/\|/g, "/")} |`);
   fs.writeFileSync(path.join(outDir, "summary.md"), `# Eval run ${stamp} (model: ${model})\n\n${lines.join("\n")}\n`);
