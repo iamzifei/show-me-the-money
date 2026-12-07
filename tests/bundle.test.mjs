@@ -38,3 +38,9 @@ test("pack_bundle.py writes a reproducible zip whose names carry the UTF-8 flag"
   for (const z of [z1, z2]) execFileSync("python3", [path.join(REPO, "tools", "pack_bundle.py"), out, z, "3.0.0"]);
   assert.deepEqual(fs.readFileSync(z1), fs.readFileSync(z2));
 });
+
+test("--skillhub variant adds slug and version to the frontmatter only there", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "smtm-bundle-"));
+  buildBundle(path.join(REPO, "skills"), out, "3.0.0", { skillhub: true });
+  assert.match(fs.readFileSync(path.join(out, "SKILL.md"), "utf8"), /^---\nname: money\nslug: show-me-the-money\nversion: 3\.0\.0\n/);
+});

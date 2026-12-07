@@ -6,7 +6,7 @@
 // resolving, because every module sits next to modules/money/.
 // Alias skills (alias_of in frontmatter) are left out — new installs don't need them.
 //
-// Usage: node tools/build_bundle.mjs <skills-dir> <out-dir> <version>
+// Usage: node tools/build_bundle.mjs <skills-dir> <out-dir> <version> [--skillhub]
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +24,7 @@ function copyDir(src, dest, rename = {}) {
 
 const isAlias = (text) => /^alias_of:/m.test(text.split(/\n---\n/)[0]);
 
-export function buildBundle(skillsDir, outDir, version) {
+export function buildBundle(skillsDir, outDir, version, { skillhub = false } = {}) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, "modules"), { recursive: true });
   const modules = [];
@@ -38,9 +38,14 @@ export function buildBundle(skillsDir, outDir, version) {
     modules.push({ name, desc: desc.replace(/\s+/g, " ").slice(0, 160) });
   }
   const rows = modules.map((m) => `| \`${m.name}\` | \`modules/${m.name}/MODULE.md\` | ${m.desc.replace(/\|/g, "/")} |`).join("\n");
+  // SkillHub needs slug + version in frontmatter; 豆包 rewrites SKILL.md when it sees
+  // non-standard fields, so the GitHub/豆包 build keeps only name + description.
+  const extra = skillhub
+    ? `slug: show-me-the-money\nversion: ${version}\ndisplayName: 来财 · Show Me The Money\ncategory: business\nplatforms:\n  - workbuddy\n  - skillhub\n  - claude-code\n  - codex\nmetadata:\n  openclaw:\n    emoji: 💰\n`
+    : "";
   const top = `---
 name: money
-description: "来财 Show Me The Money（版本 ${version}）— business skills in one package: find an idea, price and position it, build a site or SaaS, get customers, read the money, decide and keep commitments. Say what you're stuck on in plain words; it routes to the right module. Triggers: /money, 来财, 'what should I build', 'why no customers', 'why did revenue drop', 'build an SEO tool site', '下一步怎么走'."
+${extra}description: "来财 Show Me The Money（版本 ${version}）— business skills in one package: find an idea, price and position it, build a site or SaaS, get customers, read the money, decide and keep commitments. Say what you're stuck on in plain words; it routes to the right module. Triggers: /money, 来财, 'what should I build', 'why no customers', 'why did revenue drop', 'build an SEO tool site', '下一步怎么走'."
 ---
 
 # 来财 · Show Me The Money (bundle ${version})
@@ -74,11 +79,13 @@ function isMain(metaUrl) {
 }
 
 if (isMain(import.meta.url)) {
-  const [skillsDir, outDir, version] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const skillhub = args.includes("--skillhub");
+  const [skillsDir, outDir, version] = args.filter((a) => a !== "--skillhub");
   if (!skillsDir || !outDir || !version) {
     console.error("usage: node tools/build_bundle.mjs <skills-dir> <out-dir> <version>");
     process.exit(2);
   }
-  const r = buildBundle(skillsDir, outDir, version);
+  const r = buildBundle(skillsDir, outDir, version, { skillhub });
   console.log(`bundle ${version}: ${r.modules.length} modules → ${outDir}`);
 }
