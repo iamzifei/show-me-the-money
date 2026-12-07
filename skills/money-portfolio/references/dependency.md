@@ -70,6 +70,14 @@ paid** (often quick to set up — but give the user's own estimate, not this gen
 word `unassessed` plus the one question that would get the number.** Never fill these from general knowledge
 ("usually days"); a general pattern may be mentioned only as *general pattern, not your number*.
 
+Register format (mandatory columns, one row per dependency):
+
+| Kind | Party (role) | Can change terms unilaterally? | Coverage | Switching cost | Switching time | Backup | Grade | First step |
+|---|---|---|---|---|---|---|---|---|
+
+`Switching cost` / `Switching time` = the user's numbers or `unassessed — ask: <question>`. `First step` is filled for
+every 🔴/🟠/⬜ row (for ⬜: the step that would produce the missing number).
+
 **4 · Report** with: one-line verdict (the most dangerous item and why) · register (kind, party by role,
 coverage, switching cost, switching time, backup, grade) · 🔴 items with first step and deadline · **expiry
 calendar** (leases, licences, contracts, exclusive rights, card/account renewals — the only risk dates you can

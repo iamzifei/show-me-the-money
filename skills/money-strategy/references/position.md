@@ -70,6 +70,9 @@ much was read.
 7. **Put it to work.** 3 openers that carry the phrase (stories and numbers **only from the material**); a
    series plan of 20–30 pieces each carrying the phrase; and the rule: **run one phrase for 20–30 pieces
    before judging it** — don't swap it after one quiet week.
+8. **Check before delivering.** Run `node <money-content skill dir>/scripts/check_draft.mjs --text "<slogans + openers + closing line>"`.
+   Any `unquoted-hearsay` ("cafe owners tell me…" without their actual words in quotes) or unsourced claim means
+   rewrite that line using a real quote from the material, or drop it. Never present hearsay the user didn't give.
 
 ## Output
 
