@@ -59,7 +59,7 @@ Worth saving if the conversation contains any of:
 - A pricing decision the user accepted
 - An idea or pivot the user explicitly ruled out
 - A hypothesis the user wants to test next sprint
-- A clear "next-skill" handoff (e.g., "do `/money-product` next")
+- A next step the user explicitly chose (e.g., "build the landing page next") — a step you only recommended does not count
 - A diagnosis root cause the user agreed with
 
 **If nothing of substance happened**, refuse cleanly:
@@ -102,7 +102,7 @@ timestamp: {ISO 8601 with timezone, e.g. 2026-05-03T14:23:15+08:00 — generate 
 title: {the title verbatim}
 source_skill: {which money-* skill produced the bulk of the conclusions in this session, e.g. money-discover. If multiple, comma-separated.}
 status: {in-progress | resolved | abandoned}
-next_skill: {recommended next skill name, or empty if not yet decided}
+confirmed_next: {a next step the USER explicitly chose in this session, verbatim; otherwise the literal text: back to /money — see ../money/references/contracts/archive.md}
 ---
 
 ## Business state
@@ -173,7 +173,7 @@ Sort by filename timestamp, newest first.
 - **Same project, same second** → Append 4-char random suffix.
 - **iCloud-synced sessions directory** → Do not rely on file `mtime`; sort exclusively by the `YYYYMMDD-HHMMSS` prefix in the filename.
 - **User runs `/money-save` from a freshly-cloned repo with no decisions** → Same as "no decisions yet" — refuse.
-- **User-facing language** — match the user's chosen language (English or 中文). Map internal field names (slug, source_skill, next_skill) to user-friendly terms in conversation: `slug → 项目/business`, `source_skill → from`, `next_skill → next`.
+- **User-facing language** — match the user's chosen language (English or 中文). Map internal field names (slug, source_skill, confirmed_next) to user-friendly terms in conversation: `slug → 项目/business`, `source_skill → from`, `confirmed_next → decided next step`.
 
 ---
 
@@ -186,23 +186,14 @@ Sort by filename timestamp, newest first.
 
 ---
 
-## Value Quantification (Required After Each Successful Save)
+## Handoff
+- **Takes**: a session in which the user confirmed at least one decision
+- **Gives**: a snapshot file under ~/.smtm/sessions/<slug>/ in the archive-contract format
+- **Does not give**: a merged history (that is the report) or a decision the user did not make
+- **Often followed by**: a later session restoring it
 
-After confirming the snapshot was written, append:
+## Closing
 
-```markdown
----
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.
 
-### 📊 What this checkpoint is worth
-
-- 💾 **Captured** — {N confirmed conclusions, M ruled-out directions, K open hypotheses}
-- ⏱ **Saves you next time** — ~15-30 minutes of re-onboarding and re-explaining context to the AI
-- ⚠️ **Risk avoided** — Re-deciding something you already decided — the most common solo-founder leak. The AI doesn't remember between sessions unless you save
-- 🔁 **Resume with** — `/money-restore` from this directory in any future Claude Code session
-```
-
-Use the actual counts from the snapshot. If only 1 conclusion was captured, the value is real but smaller — show it honestly. Never inflate.
-
-If the user has saved ≥3 snapshots in this project, append a second line:
-
-> 💡 You now have {N} snapshots in `{project}`. Run `/money-report` if you want a single deliverable merging them — useful for sharing with co-founders or for your own multi-month review.
+Checkpoint-specific lines for the **After** bullet: how many confirmed conclusions, ruled-out directions and open hypotheses were captured, and the snapshot's full path. If this project now has ≥3 snapshots, add one line: "You now have {N} snapshots in `{project}` — `/money-report` merges them into one document."

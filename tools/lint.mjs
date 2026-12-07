@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+// Structural linter for the money-* skill suite.
+//
+// Why this exists: rules written only in markdown ("every skill must have a
+// Handoff section", "never estimate time saved") drift silently. This script
+// turns the ones that can be checked mechanically into a hard gate.
+//
+// Usage:  node tools/lint.mjs [repoRoot]      (exit 1 on any error)
+// Errors fail the run; warnings (e.g. line budget) are printed but pass.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// SKILL.md files above this many lines get a warning; details belong in references/.
+export const LINE_BUDGET = 250;
+
+// Phrases that only appear in fabricated value claims (see contracts/closing.md).
+const BANNED_PHRASES = [/time saved/i, /without this skill/i];
+
+const HANDOFF_LINES = ["Takes", "Gives", "Does not give", "Often followed by"];
+
+// Recursively list files under dir (skips dot-directories).
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".")) continue;
+    const p = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(p));
+    else out.push(p);
+  }
+  return out;
+}
+
+// Parse the leading YAML frontmatter just enough to read top-level scalar keys.
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/);
+  if (!m) return {};
+  const fm = {};
+  for (const line of m[1].split("\n")) {
+    const kv = line.match(/^([a-zA-Z_-]+):\s*(.*)$/);
+    if (kv) fm[kv[1]] = kv[2].trim();
+  }
+  return fm;
+}
+
+export function lintRepo(root) {
+  const errors = [];
+  const warnings = [];
+  const skillsDir = path.join(root, "skills");
+  const contractsDir = path.join(skillsDir, "money", "references", "contracts");
+  const err = (file, rule, msg) => errors.push({ file: path.relative(root, file), rule, msg });
+
+  // 1. Every JSON file under skills/ must parse.
+  const allFiles = walk(skillsDir);
+  for (const f of allFiles.filter((f) => f.endsWith(".json"))) {
+    try {
+      JSON.parse(fs.readFileSync(f, "utf8"));
+    } catch (e) {
+      err(f, "json-parse", e.message);
+    }
+  }
+
+  // 2. Markdown-wide rules: banned value-estimate phrases and dead contract refs.
+  //    The contracts themselves are exempt from the phrase ban (closing.md names
+  //    the banned phrases in order to ban them).
+  for (const f of allFiles.filter((f) => f.endsWith(".md"))) {
+    const text = fs.readFileSync(f, "utf8");
+    const isContract = f.startsWith(contractsDir + path.sep);
+    if (!isContract) {
+      for (const line of text.split("\n")) {
+        for (const re of BANNED_PHRASES) if (re.test(line)) err(f, "banned-phrase", line.trim().slice(0, 80));
+      }
+    }
+    for (const m of text.matchAll(/contracts\/([a-z-]+\.(?:md|json))/g)) {
+      if (!fs.existsSync(path.join(contractsDir, m[1]))) err(f, "dead-contract-ref", m[1]);
+    }
+  }
+
+  // 3. Per-skill rules on each skills/<name>/SKILL.md.
+  for (const name of fs.readdirSync(skillsDir)) {
+    const file = path.join(skillsDir, name, "SKILL.md");
+    if (!fs.existsSync(file)) continue;
+    const text = fs.readFileSync(file, "utf8");
+    const fm = frontmatter(text);
+    if (fm.name !== name) err(file, "frontmatter-name", `name "${fm.name}" != dir "${name}"`);
+    if (!fm.description) err(file, "frontmatter-description", "missing description");
+    if (/^## Language Selection/m.test(text)) err(file, "no-local-language-menu", "use contracts/language.md");
+    if (/^## Value Quantification/m.test(text)) err(file, "no-value-quantification", "use contracts/closing.md");
+
+    // Handoff: the section must exist and contain all four labelled lines.
+    const h = text.split(/^## Handoff\s*$/m)[1];
+    const section = h ? h.split(/^## /m)[0] : "";
+    const missing = HANDOFF_LINES.filter((l) => !section.includes(`**${l}**:`));
+    if (!h || missing.length) err(file, "handoff-section", h ? `missing: ${missing.join(", ")}` : "no ## Handoff");
+
+    const lines = text.split("\n").length;
+    if (lines > LINE_BUDGET) warnings.push({ file: path.relative(root, file), rule: "line-budget", msg: `${lines} lines` });
+  }
+  return { errors, warnings };
+}
+
+// CLI entry point.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
+  const { errors, warnings } = lintRepo(root);
+  for (const w of warnings) console.log(`warn  ${w.rule.padEnd(24)} ${w.file}  ${w.msg}`);
+  for (const e of errors) console.log(`ERROR ${e.rule.padEnd(24)} ${e.file}  ${e.msg}`);
+  console.log(`\n${errors.length} error(s), ${warnings.length} warning(s)`);
+  process.exit(errors.length ? 1 : 0);
+}

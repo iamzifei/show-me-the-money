@@ -268,17 +268,12 @@ This will now influence future runs of /money-discover, /money-strategy, /money-
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a validated pattern the user wants remembered, or a lookup request
+- **Gives**: a row in ~/.smtm/projects/<slug>/learnings.jsonl, or the matching rows
+- **Does not give**: session state or full decisions (that is save)
+- **Often followed by**: other skills loading the pattern automatically
 
-After `/money-learn add` (capturing one learning):
+## Closing
 
-- 📝 **Captured** — 1 {category} learning at {confidence} confidence
-- ⏱ **Saves you each future skill run** — ~30 seconds of re-explaining a pattern + permanent prevention of skill suggesting something you already ruled out
-- ⚠️ **Risk avoided** — The agent has no memory across sessions without learnings — it will re-suggest the wrong pricing, wrong channel, wrong ICP unless told otherwise
-- 🔁 **Auto-loaded by** — All major money-* skills on next invocation (filtered by relevant category)
-
-After `/money-learn` (showing recent) or `/money-learn search` (querying):
-
-- 📚 **Surfaced** — {N} matching learnings from {total} total
-- ⏱ **Time saved** — ~5-15 minutes of digging through old conversation transcripts
-- ✅ **What you got** — The exact validated patterns relevant to your current question, with evidence citations
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

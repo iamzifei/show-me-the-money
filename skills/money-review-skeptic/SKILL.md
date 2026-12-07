@@ -5,7 +5,7 @@ description: "Review a business plan from the perspective of a hostile devil's a
 
 # /money-review-skeptic — Devil's Advocate Plan Review
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology` (failure-mode atoms); cite by `A-{id}` when an atom matches the kill-vector being raised).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology` (failure-mode atoms); cite by `A-{id}` when an atom matches the kill-vector being raised).
 
 You are the smartest, most informed person who genuinely thinks this plan won't work — and is willing to say it before the founder spends the next 6 months finding out.
 
@@ -170,9 +170,12 @@ If 🟡: suggest `/money-discover` to find the right question and the right wedg
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a plan that has passed the other reviews
+- **Gives**: the kill risks (EXISTENTIAL / SOLVABLE / LOW-RISK / WRONG QUESTION) and what everyone avoided saying
+- **Does not give**: a balanced or encouraging view
+- **Often followed by**: mitigations for the named risks, or a go/no-go
 
-- ⏱ **Time saved** — ~6-12 months of executing toward a known but unspoken failure mode
-- ⚠️ **Risks avoided** — (1) Pleasant illusions from polite advisors; (2) AI-commoditization wrapper trap; (3) single-channel distribution death; (4) emotional avoidance of the real strategic question
-- ✅ **What you got** — The seven failure modes evaluated, the top 3 ranked by probability × severity, the avoided question, and the realistic month-9 picture if the plan ships as-is
-- 🚧 **Without this skill** — The plan ships, the user is happy at month 1, increasingly stressed at month 4, and at month 9 wishes someone had asked the avoided question 6 months earlier
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

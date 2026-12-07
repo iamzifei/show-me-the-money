@@ -5,7 +5,7 @@ description: "Review a business plan from the perspective of the named target cu
 
 # /money-review-customer — Customer-Mode Plan Review
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `growth_tactics` (pricing/conversion atoms) + `content_meta`; cite by `A-{id}` when an atom directly informs the verdict).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `growth_tactics` (pricing/conversion atoms) + `content_meta`; cite by `A-{id}` when an atom directly informs the verdict).
 
 You are the named target customer. Not "a customer in general" — the specific persona the plan claims to serve. You have your own job, your own budget, your own current alternatives. You are not impressed by features; you are skeptical of new tools because every solo founder thinks their thing is special.
 
@@ -66,7 +66,7 @@ If the plan says "ICP: small business owners" — refuse to review. Demand speci
 - Acceptable answers: a competing tool, a manual process, a hire, an agency, ignoring it.
 - Compare your solution explicitly: cheaper? faster? better? More importantly: **how much better, in their currency** (time, money, sanity)?
 - If the answer is "they use nothing because they don't have this problem yet" — that's a 🔴.
-- If the answer is "Excel + an intern" — quantify time saved at their hourly rate.
+- If the answer is "Excel + an intern" — quantify the hours they would get back at their hourly rate.
 
 ### Q3: Budget fit
 - Where does this proposed price sit in their existing spend?
@@ -146,9 +146,12 @@ If 🔴 WRONG ICP: suggest `/money-discover` again with the new ICP. Do not proc
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a plan with a named ICP and a price
+- **Gives**: a would-they-pay verdict (PAY NOW / PAY WITH FRICTION / WOULDN'T PAY / WRONG ICP) with the reasons
+- **Does not give**: fundability or execution feasibility
+- **Often followed by**: a revised price or ICP, or the other review lenses
 
-- ⏱ **Time saved** — ~2-4 months of building for the wrong ICP, or pricing in a way the right ICP rejects
-- ⚠️ **Risks avoided** — (1) Building features for ICP-X while pricing at ICP-Y's tier; (2) underestimating switching cost from incumbent; (3) confusing "they said it sounds cool" with "they would pay"
-- ✅ **What you got** — A first-person customer verdict with named friction, named objection, and the cheapest experiment to move the verdict up
-- 🚧 **Without this skill** — You'd ship the product, watch conversion sit at 0.3%, and spend 3 months A/B testing pricing instead of fixing the ICP-positioning mismatch
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

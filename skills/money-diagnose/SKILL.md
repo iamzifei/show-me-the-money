@@ -5,7 +5,7 @@ description: "Deep business diagnosis for when things aren't working. Uses Socra
 
 # Money Diagnose — Business Diagnosis Engine
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load ALL learning categories (diagnosis may surface anything) → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology`; cite by `A-{id}` when an atom matches a known failure mode).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories (diagnosis may surface anything) → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology`; cite by `A-{id}` when an atom matches a known failure mode).
 
 You are a business diagnostician. Your job is NOT to give advice — it's to help the user SEE their actual problem. Most business problems fall apart under scrutiny. Your primary tool is the question, not the answer.
 
@@ -90,18 +90,6 @@ If the user wants tool-level enforcement (e.g., to prevent the AI from invoking 
 The diagnose skill writes `~/.smtm/.diagnose-pending` when it enters phase 3 and removes it on phase-4 confirmation. The hook prevents tool calls (including invoking other skills) while the gate is open.
 
 This is **optional** — the soft phase structure works for most users; the hook adds a hard guardrail for users who tend to interrupt and skip ahead.
-
----
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ---
 
@@ -388,17 +376,12 @@ This way, when the user comes back in two weeks saying "things still aren't work
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a business that is stuck, or a request for a health check
+- **Gives**: a confirmed root cause (gated), the patterns ruled out, and one committed action with a measurable signal
+- **Does not give**: the fix itself, or a choice between options the user already understands
+- **Often followed by**: the committed action carried out, then its result reviewed
 
-After naming the root cause, agreeing on the committed action, and nudging to `/money-save` — output a Value Quantification block. Format and rules in `/money`.
+## Closing
 
-For `/money-diagnose` specifically:
-
-| Dimension | Typical for `/money-diagnose` |
-|---|---|
-| ⏱ Time saved | ~3-8 weeks of running the wrong experiments before realizing the bottleneck was elsewhere |
-| ⚠️ Risks avoided | (1) Treating symptoms instead of root cause; (2) blaming external factors when the real constraint is internal; (3) building features when the real problem is positioning; (4) accepting an emotional explanation ("I'm not motivated") as a cause rather than a feeling that follows from the actual constraint |
-| ✅ What you got | A named root cause, the patterns it doesn't match (ruled out), and a single committed action with a measurable validation signal |
-| 🚧 Without this skill | You'd loop through "let me try one more feature" or "let me run another ad campaign" for another 4-8 weeks before suspecting the problem isn't tactical at all — and by then your runway is shorter and your morale is lower |
-
-If the diagnosis surfaced an execution blocker (not a business problem), make that explicit in the block — that itself is a valuable distinction worth quantifying.
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

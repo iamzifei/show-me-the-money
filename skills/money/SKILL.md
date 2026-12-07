@@ -667,51 +667,9 @@ Other money-* skills do NOT run this — only `/money` does. This prevents a 17-
 
 ---
 
-## Value Quantification — End-of-Skill Output (REQUIRED)
+## Handoff
+- **Takes**: a person with a business goal or problem, or a skill run that just finished
+- **Gives**: the one next step that best serves the user's stated end goal, and the hand-off to the skill that does it
+- **Does not give**: the work itself — every deliverable comes from a downstream skill
+- **Often followed by**: whatever deliverable the chosen skill produces
 
-**Every money-* skill must end its output with a Value Quantification block.** This is non-negotiable. It serves two purposes: it shows the user what they actually got, and it builds compounding trust in the system over many sessions.
-
-### Format
-
-```markdown
----
-
-### 📊 What this session was worth
-
-- ⏱ **Time saved** — {Be specific — "~6 hours of solo brainstorming" or "~2 weeks of trial-and-error pricing tests"}
-- ⚠️ **Risks avoided** — {2-3 specific failure modes, named. Not "you avoided risk" — "you avoided picking a market segment with <$500 ACV that can't sustain solo-founder economics"}
-- ✅ **What you got** — {1-3 concrete deliverables. File paths, decisions, named artifacts.}
-- 🚧 **Without this skill** — {OPTIONAL. Include ONLY when grounded in real evidence from this session (something the user said, data examined, a wrong turn actually averted). Never fabricate a counterfactual failure story to inflate perceived value — if there's no evidenced failure path, omit this line entirely.}
-
-💾 **Lock this in**: Run `/money-save` to checkpoint these conclusions. Next session, `/money-restore` picks up here — no re-explanation needed.
-🧭 **Not sure what's next?** Come back to `/money` — it reads this session's conclusions and recommends the next move.
-```
-
-### The Proactive Handoff (after the block)
-
-After the Value Quantification block, end with **ONE yes/no offer of the single most likely next action**, chosen from the `/money` navigation map based on what this session actually concluded. Examples:
-
-> Strategy's set. Want me to start building the MVP right now? (`/money-product`)
-
-> Root cause is positioning. Want me to rewrite the positioning against your top competitor? (`/money-strategy`)
-
-Rules for the handoff:
-- Exactly one offer, phrased as a yes/no question. Not a menu of 3+ options — the navigation menu lives in `/money`, not here.
-- It must name the concrete action, not the skill. "Want me to draft the 5 cold emails?" beats "Want to run /money-outreach?"
-- If the user says yes → invoke the skill immediately, no re-confirmation.
-- If nothing follows naturally (session was a dead end or user aborted), skip the offer — a forced handoff erodes trust faster than none.
-
-### Rules
-
-1. **Be concrete, not generic.** "Saved you ~6 hours" beats "saved time." "You avoided a $500/mo CAC trap on a $29/mo product" beats "you avoided pricing risks."
-2. **Don't inflate.** If the session was short and produced little, the block reflects that. Padding the value erodes trust over time.
-3. **Without-this-skill is optional and evidence-bound.** When included, name the specific wrong turn — but only one supported by something real in this session. A fabricated counterfactual is manipulative copy, not value quantification; when in doubt, drop the line.
-4. **The CTA at the bottom is mandatory** unless the user already saved this session. Always nudge to `/money-save`.
-5. **Match the user's language.** English session → English block. Chinese session → Chinese block (using equivalent emoji + structure).
-6. **Use a bulleted list, not a 2-column markdown table.** Terminal renderers (including Claude Code's) collapse empty-header tables into "Column 1 / Column 2" prose, which is the worst of both worlds. Bullet list with bold-prefix renders cleanly in terminal AND GitHub AND every other markdown viewer. Do NOT revert to the `| | |` table form.
-
-### When to skip
-
-- Inside `/money-save`, `/money-restore`, `/money-report` — these have their own quantification logic (see below).
-- When the user explicitly aborted mid-session ("never mind, scrap this"). No fake value claims.
-- When the conversation is purely Q&A clarification, not a full skill run.

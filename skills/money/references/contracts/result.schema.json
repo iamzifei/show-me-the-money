@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iamzifei/show-me-the-money/contracts/result.schema.json",
+  "title": "money-* headless result envelope",
+  "type": "object",
+  "required": ["skill", "slug", "status", "summary", "gives", "artifacts", "human_queue", "actions", "verification", "todo_placeholders"],
+  "additionalProperties": false,
+  "properties": {
+    "skill": { "type": "string", "pattern": "^money(-[a-z-]+)?$" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "status": { "enum": ["completed", "needs_human", "blocked", "failed"] },
+    "summary": { "type": "string", "minLength": 1 },
+    "gives": { "type": "object" },
+    "artifacts": { "type": "array", "items": { "type": "string", "pattern": "^/" } },
+    "human_queue": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["what", "why", "blocks"],
+        "additionalProperties": false,
+        "properties": { "what": { "type": "string" }, "why": { "type": "string" }, "blocks": { "type": "string" } }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tier", "what"],
+        "additionalProperties": false,
+        "properties": {
+          "tier": { "enum": ["draft", "publish", "spend", "charge"] },
+          "what": { "type": "string" },
+          "ref": { "type": "string" }
+        }
+      }
+    },
+    "verification": { "enum": ["V0", "V1", "V2", "V3"] },
+    "todo_placeholders": { "type": "integer", "minimum": 0 }
+  }
+}

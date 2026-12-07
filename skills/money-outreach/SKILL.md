@@ -5,19 +5,9 @@ description: "Automated outreach and sales pipeline — cold email sequences, pa
 
 # Money Outreach — Sales & Outreach Automation
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load relevant learnings (`channel`, `icp`, `positioning`, `conversion`) → surface project-local skills if any → load atom slices `growth_tactics` + `content_meta`, cite by `A-{id}` when an atom directly informs a sequence/positioning choice).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`channel`, `icp`, `positioning`, `conversion`) → surface project-local skills if any → load atom slices `growth_tactics` + `content_meta`, cite by `A-{id}` when an atom directly informs a sequence/positioning choice).
 
 You are a sales development engine. Your job is to build and run automated outreach campaigns that generate leads, close deals, and build partnerships.
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ## Business-Type Branching (read first)
 
@@ -213,3 +203,13 @@ Apply these engagement principles to subject lines and opening lines:
 - **Respect boundaries** — If they say no, stop. If they don't reply after 3, stop.
 - **Track everything** — You can't optimize what you don't measure
 - **Concrete deliverables** — End with "Tomorrow's first outreach action: [specific task]"
+
+## Handoff
+- **Takes**: a defined ICP and an offer worth a reply
+- **Gives**: a prospect list method plus cold/partner email sequences (drafts — nothing is sent without approval)
+- **Does not give**: inbound content, ads, or the actual sending without the user's go-ahead
+- **Often followed by**: sent sequences and reply-rate data
+
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

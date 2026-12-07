@@ -121,17 +121,18 @@ Format:
 
 ---
 
-**Recommendation**: Continue with `{next_skill}` — that was the planned next step.
+{If `confirmed_next` is a real step:} **You had decided**: {confirmed_next}. Continue with it?
+{If it is `back to /money`, or the snapshot only has a legacy `next_skill:` field:} **Next step not decided yet.** {Legacy suggestion, if any: "Last session suggested {next_skill} — you never confirmed it."} Run `/money` to pick one.
 
 If you want to revise direction first, type a new `/money-*` command.
 ```
 
 ### Step 5 — Wait for user direction
 
-After presenting the state, **stop**. Do not auto-invoke `next_skill`.
+After presenting the state, **stop**. Do not auto-invoke anything — not even `confirmed_next`.
 
 The user's intent for this new conversation may have shifted. Let them confirm or redirect:
-- "Yes continue with `<next_skill>`" → invoke it
+- "Yes, continue" (only offered when `confirmed_next` is a real step) → do that step
 - "Actually, I want to switch to `<other-skill>`" → invoke that instead
 - "Just refresh my memory, I'll decide later" → fine, do nothing further
 
@@ -150,30 +151,22 @@ The user's intent for this new conversation may have shifted. Let them confirm o
 
 - **Restore, don't replace** — Present prior state, let the user decide what's still valid.
 - **Time-aware** — Old snapshots may be stale. Surface the date prominently.
-- **No silent jumps** — Never auto-invoke `next_skill`. The user just opened a new conversation; they may have a new agenda.
+- **No silent jumps** — Never auto-invoke `confirmed_next`; never present a legacy `next_skill` suggestion as a decision. The user just opened a new conversation; they may have a new agenda.
 - **Match the user's language** — If the snapshot was saved in Chinese but the user is now in English, present in English but quote original-language content verbatim where it preserves nuance.
 
 ---
 
-## Value Quantification (Required After Successful Restore)
+## Handoff
+- **Takes**: a new session in a project with saved snapshots
+- **Gives**: the saved state on screen, with the decided next step if — and only if — the user confirmed one
+- **Does not give**: any action; it stops after showing the state
+- **Often followed by**: the user continuing the decided step, or choosing a new one
 
-After presenting the prior state and the next-step recommendation, append:
+## Closing
 
-```markdown
----
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.
 
-### 📊 What this restore is worth
-
-- 📦 **Restored** — {N conclusions, M ruled-out directions, K open hypotheses from {date}}
-- ⏱ **Saved this session** — ~15-30 minutes of re-explaining context to the AI
-- ⚠️ **Risk avoided** — Re-suggesting a direction you already ruled out (the AI has no memory across sessions without `/money-save` and `/money-restore`)
-- ⏭ **Suggested next** — {next_skill from frontmatter, or "decide based on the state above"}
-```
-
-If the snapshot is older than 90 days, prepend a warning row:
-
-> ⚠️ **Stale**: This snapshot is {N days} old. Verify the conclusions still hold before acting on them.
-
-If the snapshot's status is `abandoned`, prepend:
-
-> ⚠️ **Abandoned**: This snapshot was marked abandoned. Restoring is fine for review — but the conclusions here were rejected, not validated.
+Restore-specific rules:
+- **After** names what was restored ({N} conclusions, {M} ruled out, {K} open hypotheses, from {date}) and the snapshot's `confirmed_next` per `../money/references/contracts/archive.md`. If it is `back to /money` (or a legacy `next_skill:` suggestion), say the next step is not decided yet — never present a suggestion as the user's decision.
+- Snapshot older than 90 days → prepend: "⚠️ Stale: {N} days old. Check the conclusions still hold before acting on them."
+- Status `abandoned` → prepend: "⚠️ Abandoned: these conclusions were rejected, not validated."

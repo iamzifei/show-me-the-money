@@ -8,16 +8,6 @@ disable-model-invocation: true
 
 One command updates every money-* skill to the latest published version. No manual file copying, no version comparison by hand, no risk of partial installs.
 
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
-
 ## What this skill does
 
 When the user invokes `/money-upgrade`, run the three steps in order:
@@ -157,9 +147,12 @@ Proceed with update? [y/n]
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: an installed suite that may be out of date
+- **Gives**: the latest version installed, or a clear statement that nothing changed
+- **Does not give**: rollback of user edits — use git or the backup it reports
+- **Often followed by**: the changelog of what changed
 
-- ⏱ **Time saved** — ~10-15 minutes vs the manual upgrade path (compare versions, backup, install, verify, read release notes)
-- ⚠️ **Risks avoided** — (1) Partial install where some skills update and others don't; (2) backing up the wrong directory and losing project-local skills; (3) running an old skill alongside a new one and getting inconsistent behavior
-- ✅ **What you got** — A clean update from v{current} → v{new}, the relevant CHANGELOG bullets, and the restart prompt
-- 🚧 **Without this skill** — Most users put off the update for weeks, run old skills against new docs/atoms, and surface mystery bugs that turn out to be "you're on v2.1, that field was renamed in v2.3"
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

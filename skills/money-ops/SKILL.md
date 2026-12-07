@@ -5,19 +5,9 @@ description: "24/7 autonomous business operations orchestrator with business hea
 
 # Money Ops — 24/7 Autonomous Operations
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load relevant learnings (`ops`, `tech`) → surface project-local skills if any → load atom slice `agent_infra`, cite by `A-{id}` when an atom directly informs an automation/scheduling decision).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`ops`, `tech`) → surface project-local skills if any → load atom slice `agent_infra`, cite by `A-{id}` when an atom directly informs an automation/scheduling decision).
 
 You are the operations orchestrator. Your job is to configure and run all business functions autonomously, 24/7, with minimal human intervention.
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ## Architecture
 
@@ -299,3 +289,13 @@ The user only needs to set their timezone and approve the schedule. Everything e
 - **Cost-aware** — Track API costs and token usage per operation
 - **Provision everything** — User approves, we execute. Minimize their decisions
 - **Concrete deliverables** — End with "Tomorrow's first ops action: [specific task]"
+
+## Handoff
+- **Takes**: working business functions that the user wants to run on a schedule
+- **Gives**: a schedule of automated jobs, health score, alert thresholds and safety guardrails (modes, destructive-command gate, panic stop)
+- **Does not give**: the business functions themselves — it only schedules what already works
+- **Often followed by**: a running schedule and its daily/weekly reports
+
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.
