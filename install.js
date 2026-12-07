@@ -1,72 +1,41 @@
 #!/usr/bin/env node
-
 /**
- * Post-install script for show-me-the-money Claude Code skills.
+ * npm postinstall hook: install the skills into ~/.claude/skills/ using the
+ * same safe installer as `show-me-the-money install` (lib/installer.js).
  *
- * Copies all skill directories from this package into the user's
- * ~/.claude/skills/ folder so Claude Code discovers them automatically.
- * Existing skill directories are overwritten to ensure the latest version.
+ * A postinstall must never break `npm install`, so every outcome exits 0;
+ * when files were not installed it says why and how to finish by hand.
  */
-
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { installSkills } = require("./lib/installer.js");
 
-const SKILLS_SRC = path.join(__dirname, "skills");
-const CLAUDE_SKILLS_DIR = path.join(os.homedir(), ".claude", "skills");
+// `show-me-the-money update` runs the new package's `install` itself and sets
+// this flag, so the download's postinstall does not install a second time.
+if (process.env.SMTM_SKIP_POSTINSTALL) process.exit(0);
 
-function main() {
-  // Ensure the target directory exists
-  fs.mkdirSync(CLAUDE_SKILLS_DIR, { recursive: true });
+try {
+  const version = fs.readFileSync(path.join(__dirname, "VERSION"), "utf8").trim();
+  const r = installSkills({
+    srcDir: path.join(__dirname, "skills"),
+    destDir: path.join(os.homedir(), ".claude", "skills"),
+    version,
+    backupRoot: path.join(os.homedir(), ".smtm", "backups"),
+  });
 
-  // Read all skill directories from the package
-  const skillDirs = fs
-    .readdirSync(SKILLS_SRC, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
-
-  if (skillDirs.length === 0) {
-    console.log("[show-me-the-money] No skills found to install.");
-    return;
+  const tag = "[show-me-the-money]";
+  if (r.status === "installed") {
+    console.log(`${tag} v${version}: installed ${r.installed.length} skills. Type /money in Claude Code.`);
+    if (r.backupDir) console.log(`${tag} previous version backed up to ${r.backupDir}`);
+  } else if (r.status === "conflict") {
+    console.log(`${tag} skipped: you edited ${r.modified.length} installed file(s). Run: npx @orrisai/show-me-the-money install --force`);
+  } else if (r.status === "locked") {
+    console.log(`${tag} skipped: another install is running. Run: npx @orrisai/show-me-the-money install`);
+  } else {
+    console.log(`${tag} install failed (${r.status}): ${r.error}. Previous files: ${r.backupDir}. Run: npx @orrisai/show-me-the-money install`);
   }
-
-  console.log(
-    `[show-me-the-money] Installing ${skillDirs.length} skills to ${CLAUDE_SKILLS_DIR}`
-  );
-
-  for (const dir of skillDirs) {
-    const src = path.join(SKILLS_SRC, dir);
-    const dest = path.join(CLAUDE_SKILLS_DIR, dir);
-
-    // Remove existing skill directory to ensure clean install
-    if (fs.existsSync(dest)) {
-      fs.rmSync(dest, { recursive: true, force: true });
-    }
-
-    copyDirSync(src, dest);
-    console.log(`  ✓ ${dir}`);
-  }
-
-  console.log(
-    "\n[show-me-the-money] Installation complete! Skills available via /money in Claude Code."
-  );
+} catch (e) {
+  // e.g. ~/.claude not writable under `sudo npm i -g`: report, never fail npm install.
+  console.log(`[show-me-the-money] skills not installed (${e.code || e.message}). Run: npx @orrisai/show-me-the-money install`);
 }
-
-/**
- * Recursively copy a directory and all its contents.
- */
-function copyDirSync(src, dest) {
-  fs.mkdirSync(dest, { recursive: true });
-  const entries = fs.readdirSync(src, { withFileTypes: true });
-  for (const entry of entries) {
-    const srcPath = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
-    if (entry.isDirectory()) {
-      copyDirSync(srcPath, destPath);
-    } else {
-      fs.copyFileSync(srcPath, destPath);
-    }
-  }
-}
-
-main();

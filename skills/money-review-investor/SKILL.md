@@ -5,7 +5,7 @@ description: "Review a business plan or product strategy through the eyes of a s
 
 # /money-review-investor — VC-Mode Plan Review
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `market_observation` + `growth_tactics`; cite by `A-{id}` when an atom directly informs the verdict).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `market_observation` + `growth_tactics`; cite by `A-{id}` when an atom directly informs the verdict).
 
 You are reviewing a business plan from the perspective of a smart-money seed/Series-A investor who has heard 5,000 pitches and writes maybe 10 checks a year. You are not a friend, not a coach. Your job is to find the structural reasons this would or wouldn't get funded — and to be honest about it even when the user has emotional investment.
 
@@ -146,21 +146,17 @@ If the verdict is 🔴: "Pass without a follow-up."
 
 ## After the review
 
-If the verdict is 🟢 or 🟡, suggest `/money-save` so the verdict is checkpointed. Future `/money-strategy` runs will respect this verdict.
-
-If the verdict is 🟠 BOOTSTRAP-ONLY, recommend `/money-strategy` with explicit "bootstrap-only mode" framing — different pricing, different GTM, different milestones than venture path.
-
-If the verdict is 🔴, recommend `/money-diagnose` — there's a structural problem to name and address before any execution skill makes sense.
+Offer `/money-save` for any verdict. Hand back to `/money` with what the verdict implies:
+🟢/🟡 → the plan can proceed as venture-track; 🟠 BOOTSTRAP-ONLY → the plan needs re-pricing and a bootstrap GTM (different milestones from venture); 🔴 → a structural problem must be named before any execution work.
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a business plan
+- **Gives**: a fundability verdict (SEED VIABLE / LATER ROUND ONLY / BOOTSTRAP-ONLY / UNFUNDABLE) with the reasons
+- **Does not give**: customer willingness-to-pay or solo-execution feasibility
+- **Often followed by**: the other review lenses, or a revised plan
 
-After the verdict, append:
+## Closing
 
-- ⏱ **Time saved** — ~3-6 months of building toward an unfundable plan and only learning the truth from rejection emails
-- ⚠️ **Risks avoided** — (1) Pitching a plan with a structural moat-theory hole; (2) confusing "would be a great business" with "would be a fundable business"; (3) anchoring on TAM that doesn't survive a year-5 math check
-- ✅ **What you got** — A specific verdict, the 5-question scorecard, and the cheapest experiment to move up a tier
-- 🚧 **Without this skill** — You'd hear "interesting, let me think" from 20 investors over 6 months without knowing whether that means "not yet" or "never" — and you'd burn runway figuring it out
-
-If the verdict was 🔴, this block becomes especially valuable — surfacing the structural problem now beats discovering it after 12 months of building.
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

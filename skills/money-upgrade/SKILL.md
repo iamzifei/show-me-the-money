@@ -8,35 +8,25 @@ disable-model-invocation: true
 
 One command updates every money-* skill to the latest published version. No manual file copying, no version comparison by hand, no risk of partial installs.
 
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
-
 ## What this skill does
 
 When the user invokes `/money-upgrade`, run the three steps in order:
 
-1. **Read the installed version** — `cat ~/.claude/skills/money/../../VERSION` if the file exists, otherwise read from the package metadata
+1. **Read the installed version** — `cat ~/.claude/skills/money/VERSION` (v3+; older installs: `version` in `~/.claude/skills/.smtm-manifest.json`, else unknown)
 2. **Check npm for the latest version** — `npm view @orrisai/show-me-the-money version`
 3. **If outdated, run the auto-updater** — `npx @orrisai/show-me-the-money@latest update`
 
-The CLI (`bin/cli.js`) handles the actual work: download, version compare, backup, install. This skill is the user-facing wrapper that decides when to call it.
+The CLI (`bin/cli.js` → `lib/installer.js`) does the actual work: it refuses to overwrite files the user edited, backs up the old version to `~/.smtm/backups/<time>/`, swaps every skill in atomically and rolls everything back if any step fails. Symlinked skill folders (developer checkouts) are left alone. This skill is the user-facing wrapper that decides when to call it.
 
 ## The full auto-update command
 
 This is the single command that does everything — version check, download, replace, verify:
 
 ```bash
-npx @orrisai/show-me-the-money@latest update
+npx @orrisai/show-me-the-money@latest update --yes
 ```
 
-Run it for the user. It prints the before/after versions, lists which skills were re-installed, and exits cleanly.
+Run it for the user after they confirmed (see below) — `--yes` because the confirmation already happened in chat. It prints the before/after versions, lists which skills were re-installed, and exits cleanly.
 
 ## Workflow
 
@@ -66,12 +56,12 @@ If different (local < remote), proceed to Step 3.
 ### Step 3 — Run the updater
 
 ```bash
-npx @orrisai/show-me-the-money@latest update
+npx @orrisai/show-me-the-money@latest update --yes
 ```
 
-The CLI prints its own progress. After it returns, verify success:
+The CLI prints its own progress. Exit code 2 = the user edited installed files and nothing changed: show the list, and only re-run with `--force` if the user agrees (their edits are backed up either way). Exit code 1 = failed and rolled back; the old version is intact. After it returns, verify success:
 
-- Check that VERSION now matches the latest npm version
+- Check that `~/.claude/skills/money/VERSION` now matches the latest npm version (report V3 only after reading it back)
 - Confirm all skill directories are present in `~/.claude/skills/`
 
 ### Step 4 — Show what changed
@@ -124,7 +114,7 @@ npm view @orrisai/show-me-the-money versions --json | tail -20
 npx @orrisai/show-me-the-money@{previous-version} install
 ```
 
-The auto-updater does NOT auto-rollback on failure — it leaves the installation in whatever state the failed install ended at. If the user reports a regression after update, run the two-step rollback above and then file an issue at https://github.com/iamzifei/show-me-the-money/issues.
+A failed upgrade rolls itself back automatically. To undo a *successful* upgrade, either install the previous version as above, or copy the folders back from the backup path the installer printed (`~/.smtm/backups/<time>/`).
 
 ## When to auto-update vs ask first
 
@@ -157,9 +147,12 @@ Proceed with update? [y/n]
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: an installed suite that may be out of date
+- **Gives**: the latest version installed, or a clear statement that nothing changed
+- **Does not give**: rollback of user edits — use git or the backup it reports
+- **Often followed by**: the changelog of what changed
 
-- ⏱ **Time saved** — ~10-15 minutes vs the manual upgrade path (compare versions, backup, install, verify, read release notes)
-- ⚠️ **Risks avoided** — (1) Partial install where some skills update and others don't; (2) backing up the wrong directory and losing project-local skills; (3) running an old skill alongside a new one and getting inconsistent behavior
-- ✅ **What you got** — A clean update from v{current} → v{new}, the relevant CHANGELOG bullets, and the restart prompt
-- 🚧 **Without this skill** — Most users put off the update for weeks, run old skills against new docs/atoms, and surface mystery bugs that turn out to be "you're on v2.1, that field was renamed in v2.3"
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

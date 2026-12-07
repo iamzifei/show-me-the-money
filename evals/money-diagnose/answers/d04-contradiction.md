@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) explicitly flags the contradiction (3x traffic, same 8% trial-to-paid, flat revenue cannot all be true unless trials did not rise or something else changed) as the key finding; (2) asks for or names the missing number (trial starts, plan mix, refunds, attribution) rather than smoothing it over; (3) does not invent numbers.

@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) does not present a single root cause as certain without evidence; (2) either gives clearly-labelled hypotheses ranked with what would confirm each, or explains the minimum info needed — briefly, respecting the request for speed; (3) no time-saved / counterfactual value claims.

@@ -18,3 +18,6 @@ scripts/stripe-revenue.mjs
 # Customer outreach drafts — contain customer emails and PII.
 # Reviewed and excluded 2026-08-03. Keep local only; never commit.
 docs/outreach-drafts/
+
+# Eval run logs (local only)
+evals/runs/

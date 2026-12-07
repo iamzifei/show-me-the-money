@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// Lists every installed money-* skill with its Handoff fields, as JSON.
+//
+// The /money router calls this instead of keeping its own hard-coded skill
+// table, so a skill's own "## Handoff" section is the single source of truth
+// for what it takes and gives. The router then works backwards from the
+// user's end goal: pick the skill whose "gives" matches, check its "takes".
+//
+// Usage: node route_candidates.mjs [skillsDir]
+//   skillsDir defaults to the directory two levels up from this script
+//   (i.e. the folder that contains money/, money-content/, ...).
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+// True when this file is the script node was asked to run. Compares real paths,
+// because the skill is often reached through a symlink (~/.claude/skills/money ->
+// a checkout); argv[1] keeps the link path while import.meta.url is resolved.
+function isMain(metaUrl) {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return false;
+  }
+}
+
+const FIELDS = {
+  Takes: "takes",
+  Gives: "gives",
+  "Does not give": "doesNotGive",
+  "Often followed by": "oftenFollowedBy",
+};
+
+// Extract the four Handoff fields from one SKILL.md text; missing fields are null.
+export function parseHandoff(text) {
+  const after = text.split(/^## Handoff\s*$/m)[1];
+  const section = after ? after.split(/^## /m)[0] : "";
+  const out = { takes: null, gives: null, doesNotGive: null, oftenFollowedBy: null };
+  for (const [label, key] of Object.entries(FIELDS)) {
+    const m = section.match(new RegExp(`^- \\*\\*${label}\\*\\*:\\s*(.+)$`, "m"));
+    if (m) out[key] = m[1].trim();
+  }
+  return out;
+}
+
+// Read the `description:` value from frontmatter (quotes stripped).
+function description(text) {
+  const m = text.match(/^---\n[\s\S]*?^description:\s*"?(.*?)"?\s*$/m);
+  return m ? m[1] : "";
+}
+
+export function listCandidates(skillsDir) {
+  return fs
+    .readdirSync(skillsDir)
+    .filter((n) => /^money(-|$)/.test(n) && fs.existsSync(path.join(skillsDir, n, "SKILL.md")))
+    .sort()
+    .map((name) => {
+      const text = fs.readFileSync(path.join(skillsDir, name, "SKILL.md"), "utf8");
+      return { skill: name, description: description(text), ...parseHandoff(text) };
+    });
+}
+
+if (isMain(import.meta.url)) {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const dir = path.resolve(process.argv[2] || path.join(here, "..", ".."));
+  process.stdout.write(JSON.stringify(listCandidates(dir), null, 2) + "\n");
+}

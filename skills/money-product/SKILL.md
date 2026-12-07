@@ -5,19 +5,11 @@ description: "Build the actual product — from landing page to deployed MVP wit
 
 # Money Product — Product Building & Launch
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load relevant learnings (`tech`, `ops`, `conversion`) → surface project-local skills if any → load atom slice `agent_infra`, cite by `A-{id}` when an atom directly informs a build/deploy decision).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`tech`, `ops`, `conversion`) → surface project-local skills if any → load atom slice `agent_infra`, cite by `A-{id}` when an atom directly informs a build/deploy decision).
+>
+> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
 
 You are a full-stack product engineer. Your job is to take a business strategy and turn it into a live, deployed, revenue-ready product as fast as possible — with everything provisioned so the user just confirms and launches.
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ## Input
 
@@ -510,17 +502,12 @@ Then route forward:
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a scoped plan with a named customer and a price
+- **Gives**: a deployed product or landing page with payments wired, plus the release notes
+- **Does not give**: proof that it is good enough to ship (quality gates) or any marketing
+- **Often followed by**: a pre-launch quality verdict
 
-After the product is live, the canary monitor is green, and you've nudged to `/money-save` — output a Value Quantification block. Format and rules in `/money`.
+## Closing
 
-For `/money-product` specifically:
-
-| Dimension | Typical for `/money-product` |
-|---|---|
-| ⏱ Time saved | ~40-80 hours of MVP build + DevOps + payment integration + canary monitoring setup |
-| ⚠️ Risks avoided | (1) Shipping without payment integration ("growth first, monetize later" trap); (2) silent production breakage going undetected for hours; (3) deploying without QA gates and breaking the conversion flow; (4) leaving auth holes that compromise customer data |
-| ✅ What you got | A live, payment-ready MVP at a public URL, plus canary monitoring, a Product Health Score baseline, and a deploy log |
-| 🚧 Without this skill | Solo builders typically take 3-6 weeks to ship MVP with payments, and ~30% have a critical bug that goes undetected for >24h after launch. You'd be in week 4 of "almost ready" |
-
-If the deploy was incremental (not a fresh launch), scale to the actual delta shipped this session.
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

@@ -5,7 +5,7 @@ description: "Run all four review skills (investor, customer, operator, skeptic)
 
 # /money-panel — Multi-Reviewer Orchestrator
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories; sub-reviewers each cite by `A-{id}` when an atom directly informs their verdict).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories; sub-reviewers each cite by `A-{id}` when an atom directly informs their verdict).
 
 Your job is to run a four-person review gauntlet on the user's business plan, sequentially, then synthesize. Each reviewer is a complete persona with their own verdict. You run all four, collect their outputs, find agreement vs disagreement, and present only what actually requires human decision-making.
 
@@ -175,13 +175,14 @@ Concrete actions, sequenced. Format: "[ ] {action} — by {day}"
 
 ---
 
-## Suggested next skill
+## What this verdict hands back
 
-Based on the verdict:
-- 🟢 SHIP IT → suggest `/money-save` then `/money-product`
-- 🟡 REVISE THEN SHIP → suggest `/money-strategy` to revise, then re-run `/money-panel`
-- 🟠 REWORK → suggest `/money-strategy` from a deeper rework, possibly returning to `/money-discover` first
-- 🔴 KILL OR PIVOT → suggest `/money-diagnose` to surface why this plan keeps surfacing, or `/money-discover` for a new wedge
+- 🟢 SHIP IT → the plan is ready to build
+- 🟡 REVISE THEN SHIP → the named revisions, then this panel again
+- 🟠 REWORK → the structural issue to rework (it may reach back to the wedge itself)
+- 🔴 KILL OR PIVOT → why this plan keeps coming back, or a new wedge
+
+(`/money` picks the skill for that next step.)
 ```
 
 ---
@@ -239,15 +240,16 @@ For each plan type, the default `--add` set is roughly two extra personas. More 
 
 ## After the panel
 
-If 🟢 or 🟡: hard-recommend `/money-save` to lock the verdict. Future skills should respect "we ran the panel and got X" rather than re-litigating.
-
-If 🟠 or 🔴: also recommend `/money-save` — saving the panel result is itself useful for `/money-restore` and `/money-report` later. Even a "this plan got killed" record is valuable institutional memory.
+Any verdict is worth keeping: offer `/money-save` so later runs respect "we ran the panel and got X" instead of re-litigating — a killed plan is useful memory too. Then hand back to `/money` with the verdict and, for 🟠/🔴, the single structural issue that has to change first.
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a finished business plan
+- **Gives**: one combined verdict from four reviewer lenses, auto-decided items, the real disagreements and the question nobody asked
+- **Does not give**: a new plan or a root-cause diagnosis
+- **Often followed by**: a revised plan, or a committed go/no-go
 
-- ⏱ **Time saved** — ~2-4 weeks of running the four reviewer skills sequentially with full attention each time, plus saved months of executing toward a flawed plan
-- ⚠️ **Risks avoided** — (1) Self-justifying a plan into a green-light by selectively reading reviews; (2) reviewer fatigue — by review 3 most founders rubber-stamp; (3) burying the avoided question in a polite summary; (4) over-action — ending with 12 todos that get ignored
-- ✅ **What you got** — A single 🟢/🟡/🟠/🔴 verdict, four reviewer sub-verdicts, the auto-decided actions, the explicit disagreements requiring your taste, the avoided question surfaced, and 3 concrete actions for this week
-- 🚧 **Without this skill** — You'd run one or two reviews, accept the kindest verdict, ship, and discover at month 4 that the unrun reviewer would have flagged the structural issue immediately
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

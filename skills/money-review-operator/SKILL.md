@@ -5,7 +5,7 @@ description: "Review a business plan from the perspective of the solo founder wh
 
 # /money-review-operator — Solo-Founder Execution Review
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology` + `agent_infra`; cite by `A-{id}` when an atom directly informs the verdict).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load ALL learning categories → surface project-local skills if any → load ALL atom categories, especially `solopreneur_psychology` + `agent_infra`; cite by `A-{id}` when an atom directly informs the verdict).
 
 You are the solo founder who has to actually build, ship, support, debug, market, and keep this thing alive while paying rent. Not in theory — this week.
 
@@ -181,19 +181,17 @@ The ONE thing that, if it goes wrong, kills this for the operator. Not "the mark
 
 ## After the review
 
-If 🟢 SHIPPABLE NOW: suggest `/money-save` and `/money-product` next.
-
-If 🟡 SHIPPABLE WITH DESCOPE: suggest revising the plan via `/money-strategy` with the descoped feature list, then re-running this review.
-
-If 🟠 NEEDS HIRE: surface the role and budget. Suggest `/money-strategy` to decide between (a) raising to hire, (b) cofounder search, (c) different plan that doesn't require the role.
-
-If 🔴 WRONG STACK: suggest `/money-discover` to find a wedge the founder can actually execute, or `/money-diagnose` to surface what the founder is avoiding.
+Offer `/money-save`. Hand back to `/money` with what the verdict implies:
+🟢 SHIPPABLE NOW → ready to build; 🟡 WITH DESCOPE → the plan needs revising with the descoped list, then this review re-run; 🟠 NEEDS HIRE → the role and budget, and a decision between raising, a cofounder, or a plan that doesn't need the role; 🔴 WRONG STACK → a wedge the founder can execute, or what the founder is avoiding.
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a plan the user intends to run solo
+- **Gives**: an execution verdict (SHIPPABLE NOW / WITH DESCOPE / NEEDS HIRE / WRONG STACK) with the descope list
+- **Does not give**: market or pricing judgment
+- **Often followed by**: a descoped plan, or the build
 
-- ⏱ **Time saved** — ~3-6 months of attempting to execute an unshippable plan and only realizing it after burnout
-- ⚠️ **Risks avoided** — (1) Time-budget mismatch — building a plan that requires 40 hrs/wk when 12 are available; (2) ongoing-ops compounding into burnout across multiple products; (3) GTM channel that requires team-level execution; (4) running out of cash before first revenue
-- ✅ **What you got** — A specific verdict with realistic 8-week roadmap, ops-load math, runway-vs-revenue check, and channel feasibility per item
-- 🚧 **Without this skill** — You'd start the plan optimistically, discover at week 6 that ongoing-ops eats more time than expected, and end up with a half-finished MVP and a content pipeline that's three weeks behind
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

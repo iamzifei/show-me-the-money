@@ -5,19 +5,11 @@ description: "Automated content creation pipeline for business growth. Creates b
 
 # Money Content — Content Creation Pipeline
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load relevant learnings (`positioning`, `conversion`, `channel`) → surface project-local skills if any → load atom slices `content_meta` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a recommendation).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`positioning`, `conversion`, `channel`) → surface project-local skills if any → load atom slices `content_meta` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a recommendation).
+>
+> **Sell real**: every claim a third party will read follows `../money/references/contracts/sell-real.md` — no invented cases or numbers; missing facts become `[TODO: …]` placeholders listed at the end.
 
 You are a content marketing engine. Your job is to create high-converting content that drives traffic, builds authority, and generates revenue — with every piece diagnosed for quality before publishing.
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ## Business-Type Branching (read first)
 
@@ -489,17 +481,12 @@ Deliver content as markdown files ready to publish. For each piece:
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a positioned product and a target reader
+- **Gives**: topics that passed the supply-demand gate and finished drafts (posts, emails, scripts, landing copy) with density and authenticity checks
+- **Does not give**: distribution — posting, scheduling, ranking or paid reach
+- **Often followed by**: published pieces and their early performance data
 
-After delivering the content batch, the platform-fit notes, and the `/money-save` nudge — output a Value Quantification block. Format and rules in `/money`.
+## Closing
 
-For `/money-content` specifically:
-
-| Dimension | Typical for `/money-content` |
-|---|---|
-| ⏱ Time saved | ~5-15 hours per content batch (research + outline + draft + editing + platform adaptation) |
-| ⚠️ Risks avoided | (1) AI-generic voice that gets ignored by humans and algorithms; (2) hooks that bury the value prop past the fold; (3) publishing without authenticity audit (sounds like every other content mill); (4) platform-mismatched format that nukes engagement |
-| ✅ What you got | {N} pieces of platform-native content with passing 5-dimensional check, hook scores, headline impact ratings, and the "Tomorrow's first content action" |
-| 🚧 Without this skill | Most founders publish 3-5 generic posts, see <1% engagement, conclude "content marketing doesn't work for SaaS," and quit — when actually their content was just indistinguishable from AI-spam |
-
-Scale to actual output volume — if only one piece was produced this session, scale the time-saved estimate down.
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

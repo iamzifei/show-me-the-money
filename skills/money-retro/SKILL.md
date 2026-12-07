@@ -5,7 +5,7 @@ description: "Weekly business retrospective. Reads all snapshots, learnings, ski
 
 # /money-retro — Weekly Business Retrospective
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → /money-retro reads from telemetry rather than auto-loading learnings, since it's analyzing usage patterns themselves → surface project-local skills if any → load ALL atom categories so retro recommendations can cite the founder principles they reflect).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → /money-retro reads from telemetry rather than auto-loading learnings, since it's analyzing usage patterns themselves → surface project-local skills if any → load ALL atom categories so retro recommendations can cite the founder principles they reflect).
 
 Your job is to read the week's accumulated state from disk and produce a sharp, evidence-based retrospective. This is not a pep talk. It surfaces what actually happened, what stalled, and what should change for the coming week.
 
@@ -180,8 +180,8 @@ If invoked with `--portfolio`, aggregate across ALL projects in `~/.smtm/session
 
 | Project | Snapshots this week | New learnings | Stalled | Status (most recent snapshot) |
 |---|---|---|---|---|
-| musicapi | 3 | 2 | 0 | in-progress |
-| kolfind | 0 | 0 | 4 | ⚠️ stalled |
+| acme-api | 3 | 2 | 0 | in-progress |
+| acme-creators | 0 | 0 | 4 | ⚠️ stalled |
 | ccapi | 1 | 0 | 1 | in-progress |
 
 The "stalled" surface here is especially valuable — solo founders often have one product that's silently dying while they pour attention into the noisier one.
@@ -200,17 +200,16 @@ The "stalled" surface here is especially valuable — solo founders often have o
 
 ## After the retro
 
-Always recommend one of:
-- `/money-learn add` if the retro surfaced an obvious pattern that wasn't yet logged
-- `/money-save` after acting on the recommended focus
-- `/money-panel` if multiple stalled hypotheses suggest the plan itself needs re-review
-- `/money-diagnose` if stalled items are stalled because of an execution blocker, not lack of time
+Hand back to `/money` with the one focus for next week and, if relevant, which of these the retro found: an unlogged recurring pattern (worth a learning), several stalled hypotheses (the plan may need re-review), or items stalled by an execution blocker rather than time (worth a diagnosis). Offer `/money-save` once the user commits to the focus.
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a week (or sprint) of snapshots, learnings and telemetry
+- **Gives**: what was decided, shipped and stalled, skill activity, and a suggested focus for next week
+- **Does not give**: a diagnosis of why something stalled
+- **Often followed by**: the next week's committed focus
 
-- ⏱ **Time saved** — ~1-2 hours of digging through old chats, snapshots, and trying to remember what you decided
-- ⚠️ **Risks avoided** — (1) Stalled hypotheses going untested for months; (2) running the same activity (e.g., `/money-content` 12x) without checking ROI; (3) ignoring a quietly-dying side project while focusing on the noisy one; (4) repeating the same week-over-week without intentional course correction
-- ✅ **What you got** — Decisions / ruled-out / stalled / learnings / skill activity, plus ONE recommended focus and a portfolio rollup if multi-project
-- 🚧 **Without this skill** — You'd reach the end of the quarter unable to articulate what changed, and at least one hypothesis would have silently aged out without ever being tested
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

@@ -37,6 +37,7 @@
   "files": [
     "skills/",
     "bin/",
+    "lib/",
     "install.js",
     "VERSION"
   ],

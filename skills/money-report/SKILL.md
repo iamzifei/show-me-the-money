@@ -138,7 +138,7 @@ Only show hypotheses that are still genuinely open in the most recent snapshot.
 
 Pull the "Next move" section verbatim from the **most recent snapshot only**. Older next-moves are obsolete by definition.
 
-Append the recommended next skill: `Recommended next skill: {next_skill from the most recent snapshot}`.
+Append the decided next step: `Decided next step: {confirmed_next from the most recent snapshot}`. If it is `back to /money` or only a legacy `next_skill:` exists, write `Next step: not decided yet` — a suggestion is never reported as a decision.
 
 ---
 
@@ -183,25 +183,14 @@ Snapshots merged: {N}
 
 ---
 
-## Value Quantification (Required After Successful Report Generation)
+## Handoff
+- **Takes**: a project with one or more saved snapshots
+- **Gives**: one merged, dated markdown report under ~/.smtm/reports/<slug>/
+- **Does not give**: new analysis or decisions
+- **Often followed by**: sharing with a partner or a periodic review
 
-After confirming the report was written, append:
+## Closing
 
-```markdown
----
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.
 
-### 📊 What this report is worth
-
-- 📄 **Generated** — A merged report from {N} snapshots, spanning {oldest date} to {newest date}
-- ⏱ **Time to produce manually** — ~3-6 hours of digging through old conversation transcripts and summarizing yourself
-- 🤝 **Shareable with** — Co-founders, advisors, investors, contractors, or your future self
-- 🚧 **Without this skill** — The {N} decisions you've made over weeks/months stay scattered across chat transcripts that get auto-deleted by the agent harness — and your trajectory is invisible to anyone but you
-```
-
-If the report is the user's first one for this project, append:
-
-> 💡 First report for `{project}`. Future reports use the same format and live alongside this one in `~/.smtm/reports/{project}/`. Diffing two reports across time is itself a feature — it shows your trajectory.
-
-If the report contains contradictions (a later snapshot superseded an earlier one), surface this:
-
-> 🔄 **Trajectory note**: Your thinking shifted on {N} topics over this period. The report shows both the current decision and the prior version it replaced. This is useful — it's evidence of learning, not flip-flopping.
+Report-specific lines: **After** gives the report's full path, the number of snapshots merged and the date range. First report for the project → one line noting future reports live alongside it in `~/.smtm/reports/{project}/`. If a later snapshot superseded an earlier one, add one "Trajectory note" line listing the topics where the decision changed.

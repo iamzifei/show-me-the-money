@@ -5,6 +5,8 @@ description: "Codify a successful workflow from the current conversation into a 
 
 # /money-skillify — Codify a Working Pattern Into a Reusable Skill
 
+> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
+
 Most successful workflows are discovered once, executed by hand, and forgotten. The next time the user faces the same problem, they re-discover it (or rebuild a worse version). `/money-skillify` solves this: it walks back through the most recent successful workflow, distills the steps, and writes a project-local SKILL.md.
 
 The output is a custom skill stored at `~/.smtm/projects/{slug}/skills/{name}/SKILL.md`. Future Claude Code sessions in this project can reference it.
@@ -206,16 +208,12 @@ Cat the file. Print path at top.
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a workflow that just worked in this conversation
+- **Gives**: a project-local SKILL.md under ~/.smtm/projects/<slug>/skills/
+- **Does not give**: a public, general-purpose skill or a workflow that has not worked yet
+- **Often followed by**: re-running the workflow from the new skill
 
-After successful codification:
+## Closing
 
-- 📦 **Captured** — One reusable skill at `{path}`
-- ⏱ **Time saved per future use** — ~30-90 minutes — re-discovering the same sequence vs. running it from a SKILL.md
-- ⚠️ **Risk avoided** — Re-doing the workflow worse next time — most founders re-build a degraded version of their own prior success because the original wasn't captured
-- 🔁 **Auto-surfaced** — Every future Claude Code session in this project gets a one-line nudge listing project-local skills available
-
-After `/money-skillify list`:
-
-- 📋 **Surfaced** — {N} project-local skills, each with its trigger
-- ✅ **What you got** — A complete list of your codified workflows for this project, with file paths and triggers
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

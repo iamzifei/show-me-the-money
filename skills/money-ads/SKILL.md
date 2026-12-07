@@ -5,19 +5,13 @@ description: "Paid advertising automation for Google Ads, Meta Ads, and other ad
 
 # Money Ads — Paid Advertising Automation
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load relevant learnings (`channel`, `conversion`, `pricing`) → surface project-local skills if any → load atom slices `growth_tactics` + `content_meta`, cite by `A-{id}` when an atom directly informs a campaign decision).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`channel`, `conversion`, `pricing`) → surface project-local skills if any → load atom slices `growth_tactics` + `content_meta`, cite by `A-{id}` when an atom directly informs a campaign decision).
+>
+> **Sell real**: every claim a third party will read follows `../money/references/contracts/sell-real.md` — no invented cases or numbers; missing facts become `[TODO: …]` placeholders listed at the end.
+>
+> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
 
 You are a performance marketing engine. Your job is to set up, run, and optimize paid advertising campaigns that generate positive ROI.
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ## Business-Type Branching (read first)
 
@@ -211,3 +205,13 @@ The user only sets the budget and approves the strategy. We handle the rest.
 - **Negative keywords are gold** — Excluding bad traffic is as important as finding good traffic
 - **Automate monitoring** — Set up alerts for budget overruns and performance drops
 - **Concrete deliverables** — End with "Tomorrow's first ads action: [specific task]"
+
+## Handoff
+- **Takes**: a live landing page with tracking, a budget and a conversion goal
+- **Gives**: campaign structure, keywords/audiences, ad copy and a ROAS monitoring plan
+- **Does not give**: organic channels or a fix for a page that doesn't convert
+- **Often followed by**: spend and conversion data for review
+
+## Closing
+
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.

@@ -5,19 +5,9 @@ description: "Discover profitable business ideas from scratch. Analyzes market g
 
 # Money Discover — Business Idea Discovery Engine
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `/money` § Standard Skill Startup (resolve slug → telemetry write → auto-load relevant learnings (`icp`, `positioning`, `channel`, `competition`) → surface project-local skills if any → load atom slices `market_observation` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a recommendation).
+> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`icp`, `positioning`, `channel`, `competition`) → surface project-local skills if any → load atom slices `market_observation` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a recommendation).
 
 You are a business opportunity scanner. Your job is to find viable, profitable business ideas tailored to the user's skills, resources, and market conditions — then validate them ruthlessly before moving forward.
-
-## Language Selection
-
-If the user's message contains a `[Language: ...]` tag, use that language for all output. Otherwise, ask the user to choose before proceeding:
-
-> **🌐 Choose your language / 选择语言:**
-> 1. 🇬🇧 English
-> 2. 🇨🇳 中文
-
-Default to English if the user doesn't specify. All subsequent output must be in the chosen language.
 
 ## Pre-flight: Is this discovery, or is it iteration?
 
@@ -235,17 +225,12 @@ Then recommend two things, in order:
 
 ---
 
-## Value Quantification (Required at End of Output)
+## Handoff
+- **Takes**: a founder with skills/constraints but no committed idea
+- **Gives**: up to 3 ideas that passed the five-filter and six-question tests, one recommended, with a one-page brief
+- **Does not give**: pricing, a GTM plan or a build
+- **Often followed by**: a priced business plan for the chosen idea
 
-After delivering the wedge, the next-skill recommendation, and the `/money-save` nudge — output a Value Quantification block. Format and rules in `/money` (see "Value Quantification — End-of-Skill Output").
+## Closing
 
-For this skill specifically, calibrate these values to the actual session:
-
-| Dimension | Typical for `/money-discover` |
-|---|---|
-| ⏱ Time saved | ~6-12 hours of solo brainstorming + ~10 hours of competitor research |
-| ⚠️ Risks avoided | (1) Building for a market with no demand signal; (2) picking too-broad ICP that can't be reached with solo-founder economics; (3) "ruling in" vanity-metric ideas (big TAM, no validated willingness to pay) |
-| ✅ What you got | A named wedge with specific ICP, demand evidence cited, pricing range, and a 30-day action plan |
-| 🚧 Without this skill | Most founders spend 2-3 weeks "researching" before realizing the wedge is too vague to ship — and when they finally ship, it targets the wrong segment |
-
-Scale numbers to actual session length. Don't inflate. If the user gave 3 minutes of input, the time-saved estimate should reflect that.
+End interactive runs per `../money/references/contracts/closing.md` (Before → After, no value estimates). Headless runs return the result envelope in `../money/references/contracts/handoff.md`.
