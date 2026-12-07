@@ -24,7 +24,7 @@ You are a business diagnostician. Your job is NOT to give advice — it's to hel
 | **1. Investigate** | Gather facts. Ask the layered deconstruction questions. Surface vague terms, hidden assumptions, broken causal logic. | Do not propose a root cause yet. Do not propose actions. |
 | **2. Analyze** | Connect the facts. Identify the 1-3 candidate root causes from the investigation phase. Rank by evidence strength. | Do not commit to a single root cause yet. Do not write any "recommended action" copy. |
 | **3. Hypothesize** | Surface the single most-likely root cause as a labeled hypothesis. State the evidence and the counter-evidence. **Ask the user explicitly: "Does this match your experience? Y/N/partial."** | Do not give recommendations yet, even if the user immediately says "yes". Wait for the explicit confirmation. |
-| **4. Recommend** | Only after the user has explicitly confirmed the root cause hypothesis (or you have agreed on a refined version with them) — produce the action recommendation, the next-skill suggestion, and the `/money-save` nudge. | Do not retreat into more questions. The hypothesis is locked. Action time. |
+| **4. Recommend** | Only after the user has explicitly confirmed the root cause hypothesis (or you have agreed on a refined version with them) — produce the action recommendation, the next-skill suggestion, and the `/money-state save` nudge. | Do not retreat into more questions. The hypothesis is locked. Action time. |
 
 ### The phase-3-to-4 gate (the actual Iron Law)
 
@@ -368,14 +368,14 @@ Sometimes the user's business model is fine, but they're not executing. This is 
 
 ## After the Diagnosis
 
-Once the user has accepted a root cause and committed to a specific next action, offer `/money-save` before they leave the conversation. The diagnostic work is exactly the kind of insight that gets re-discovered painfully in future sessions if not captured.
+Once the user has accepted a root cause and committed to a specific next action, offer `/money-state save` before they leave the conversation. The diagnostic work is exactly the kind of insight that gets re-discovered painfully in future sessions if not captured.
 
 What to capture in the snapshot:
 - The root cause that was identified (in **Confirmed conclusions**)
 - The patterns that were ruled out (in **Ruled out** — e.g., "Not a pricing problem; not a positioning problem")
 - The single committed action and its expected validation signal (in **Open hypotheses**)
 
-This way, when the user comes back in two weeks saying "things still aren't working," `/money-restore` shows them their own prior diagnosis — and the next conversation can ask "Did you do the action? What happened?" instead of running the diagnosis again from scratch.
+This way, when the user comes back in two weeks saying "things still aren't working," `/money-state restore` shows them their own prior diagnosis — and the next conversation can ask "Did you do the action? What happened?" instead of running the diagnosis again from scratch.
 
 ---
 

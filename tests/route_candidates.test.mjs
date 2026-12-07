@@ -48,7 +48,8 @@ test("listCandidates only lists money* dirs that have a SKILL.md", () => {
 test("every real skill in this repo has complete handoff fields", () => {
   const skills = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills");
   const out = listCandidates(skills);
-  const dirs = fs.readdirSync(skills).filter((n) => /^money(-|$)/.test(n) && fs.existsSync(path.join(skills, n, "SKILL.md")));
+  const dirs = fs.readdirSync(skills).filter((n) => /^money(-|$)/.test(n) && fs.existsSync(path.join(skills, n, "SKILL.md"))
+    && !/^alias_of:/m.test(fs.readFileSync(path.join(skills, n, "SKILL.md"), "utf8")));
   assert.equal(out.length, dirs.length);
   for (const c of out) for (const k of ["takes", "gives", "doesNotGive", "oftenFollowedBy"]) {
     assert.ok(c[k], `${c.skill} missing ${k}`);
@@ -62,4 +63,12 @@ test("CLI prints candidates when invoked through a symlinked skills dir", async 
   fs.symlinkSync(path.join(repoSkills, "money"), link);
   const out = execFileSync("node", [path.join(link, "scripts", "route_candidates.mjs")], { encoding: "utf8" });
   assert.ok(JSON.parse(out).length >= 20);
+});
+
+test("alias skills (alias_of in frontmatter) are not routing candidates", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smtm-route-"));
+  for (const n of ["money-x", "money-old"]) fs.mkdirSync(path.join(dir, n));
+  fs.writeFileSync(path.join(dir, "money-x", "SKILL.md"), SKILL);
+  fs.writeFileSync(path.join(dir, "money-old", "SKILL.md"), SKILL.replace("name: money-x", "name: money-old\nalias_of: money-x"));
+  assert.deepEqual(listCandidates(dir).map((c) => c.skill), ["money-x"]);
 });

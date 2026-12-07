@@ -52,7 +52,10 @@ only on what the user actually said.
 ### A1. Load what is already known (silently)
 `~/.smtm/projects/<slug>/profile.json` and the newest `~/.smtm/sessions/<slug>/*.md` — this project only
 (`$SMTM_HOME` overrides `~/.smtm`; never browse other projects). Use them; don't ask about them. If a snapshot exists and the user's message has no clear intent, offer one line:
-"Last time ({relative date}): {title}. Continue from there (`/money-restore`) or start something new?"
+"Last time ({relative date}): {title}. Continue from there (`/money-state restore`) or start something new?"
+
+If `~/.smtm/projects/<slug>/commitments.jsonl` has open items past their `due` date, mention it once:
+"{N} commitment(s) came due — review them now (`/money-state due`)?"
 
 ### A2. Get the candidates — never from memory
 Run `node <this skill's dir>/scripts/route_candidates.mjs`. It prints every installed money-* skill with
@@ -88,9 +91,17 @@ No clear intent and no prior state → `references/onboarding.md` (profile, busi
 | "what should I build" with no idea | discover | strategy | — |
 | "is this plan any good / stress test" | panel | diagnose | panel judges a plan; diagnose explains a stuck business |
 | "is the code/site ready to ship" | quality | panel | quality checks the product, not the plan |
-| "revenue / MRR report" | finance | diagnose | numbers first; diagnose only if a number moved unexpectedly |
-| "remember this (for future work)" | learn | save, or the agent's own memory files | learn = one reusable pattern in `learnings.jsonl`, which every money-* skill loads; the agent's built-in memory is invisible to them |
-| "save / checkpoint / 存档" | save | learn | — |
+| "revenue / MRR report" | finance (report) | diagnose | numbers first |
+| "revenue dropped / jumped — why?" | finance (attribute) | diagnose | split customers × volume × price before any diagnosis |
+| "which of my products/lines gets my time", "kill a line?" | portfolio (allocate) | strategy, diagnose | several lines competing for one resource |
+| "one client is most of my revenue", "what if they leave" | portfolio (concentration) | outreach, decide | runway + do-not-touch list first; never an upsell plan |
+| "what if this platform / API / payment provider cuts me off" | portfolio (dependency) | quality, product | switching cost and time per dependency |
+| "should I take this deal / hire / raise price?" (one fork) | decide | strategy, panel | one decision with criteria + a dated commitment; panel is for a whole plan |
+| "I keep not doing this one task" | decide (unstick) | diagnose | one task; diagnose is for a whole stuck business |
+| "nobody remembers what I do", "one phrase / slogan" | strategy (position) | content, social | the phrase comes first; content then carries it |
+| "continue from last time", "what's due" | state | discover | — |
+| "remember this (for future work)" | learn | state, or the agent's own memory files | learn = one reusable pattern in `learnings.jsonl`, which every money-* skill loads; the agent's built-in memory is invisible to them |
+| "save / checkpoint / 存档" | state (save) | learn | — |
 
 If none fits, say so plainly and list what the suite does — don't stretch a skill to cover it
 (legal, tax, therapy are out of scope).

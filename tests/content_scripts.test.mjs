@@ -1,0 +1,58 @@
+// Unit tests for money-content scripts: check_draft.mjs and title_struct.mjs (pure parts).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkDraft } from "../skills/money-content/scripts/check_draft.mjs";
+import { tagTitle, analyse, replicate, parseCsv } from "../skills/money-content/scripts/title_struct.mjs";
+
+test("draft with placeholders and no To-fill list is a draft, not ready", () => {
+  const r = checkDraft("We helped [TODO: number] founders. 【TODO: 客户原话】");
+  assert.equal(r.placeholders.length, 2);
+  assert.equal(r.toFillList, false);
+  assert.equal(r.verdict, "draft");
+});
+
+test("clean draft with a sourced superlative only warns, and is ready", () => {
+  const r = checkDraft("The best invoicing tool for cafes (source: G2 2026 ranking).\n");
+  assert.equal(r.verdict, "ready");
+  assert.equal(r.claims.length, 0);
+});
+
+test("unsourced superlatives and value claims are flagged", () => {
+  const r = checkDraft("The #1 tool, guaranteed results. Time saved: 10 hours. Without this tool you'd fail.");
+  assert.ok(r.claims.length >= 3);
+  assert.equal(r.verdict, "draft");
+});
+
+test("hollow buzzwords are reported as warnings in English and Chinese", () => {
+  const r = checkDraft("We leverage synergy to empower teams. 打通链路，形成闭环。");
+  assert.ok(r.hollow.includes("leverage") && r.hollow.includes("闭环"));
+  assert.equal(r.verdict, "ready"); // warnings alone don't block
+});
+
+test("tagTitle matches English and Chinese structures", () => {
+  assert.ok(tagTitle("7 mistakes founders make").includes("S1 numbered list"));
+  assert.ok(tagTitle("为什么你的产品没人买").includes("S4 question opener"));
+  assert.ok(tagTitle("Don't launch on Product Hunt").includes("S5 negative imperative"));
+});
+
+test("analyse refuses to conclude on small samples and computes lift", () => {
+  const rows = Array.from({ length: 40 }, (_, i) => ({ title: i < 10 ? `Why ${i}` : `plain ${i}`, metric: 40 - i }));
+  const r = analyse(rows);
+  assert.equal(r.enough, false);
+  const q = r.structures["S4 question opener"];
+  assert.equal(q.highHits, 10);
+  assert.equal(q.lift, Infinity);
+});
+
+test("replicate requires same direction in both sources with enough hits", () => {
+  const mk = (lift, hits) => ({ structures: { S: { lift, highHits: hits } } });
+  assert.equal(replicate(mk(1.6, 20), mk(1.5, 15)).S, "replicated-up");
+  assert.equal(replicate(mk(1.6, 20), mk(0.9, 15)).S, "not-replicated");
+  assert.equal(replicate(mk(1.6, 5), mk(1.5, 15)).S, "same-direction-low-sample");
+});
+
+test("parseCsv handles quoted fields with commas", () => {
+  assert.deepEqual(parseCsv('title,saves\n"Hello, world",3\nplain,1\n'), [
+    { title: "Hello, world", saves: "3" }, { title: "plain", saves: "1" },
+  ]);
+});

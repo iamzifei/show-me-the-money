@@ -210,7 +210,7 @@ Synthesize into:
 
 Then recommend two things, in order:
 
-1. **Lock this in** — "Run `/money-save` first to checkpoint the wedge, the ruled-out directions, and the open hypotheses. Next time you start a Claude Code session in this project, `/money-restore` will pick up exactly here — no need to re-explain."
+1. **Lock this in** — "Run `/money-state save` first to checkpoint the wedge, the ruled-out directions, and the open hypotheses. Next time you start a Claude Code session in this project, `/money-state restore` will pick up exactly here — no need to re-explain."
 2. **Move on** — "Once saved, type `/money-strategy` to turn this wedge into a full market research report and pricing plan."
 
 ## Principles

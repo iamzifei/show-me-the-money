@@ -1,6 +1,6 @@
 ---
 name: money-panel
-description: "Run all four review skills (investor, customer, operator, skeptic) on a business plan in sequence, then auto-decide where verdicts agree and surface only disagreements + taste decisions to the user. One command = full review gauntlet, intelligently filtered. Use when a plan is ready to be stress-tested before commit. Triggered by: 'panel review', 'review panel', 'run all reviews', 'review gauntlet', '审议会', '四方评审'."
+description: "Run four review lenses (investor, customer, operator, skeptic) on a business plan in sequence — or one lens alone with --lens — then auto-decide where verdicts agree and surface only disagreements + taste decisions to the user. One command = full review gauntlet, intelligently filtered. Use when a plan is ready to be stress-tested before commit. Triggered by: 'panel review', 'review panel', 'run all reviews', 'review gauntlet', 'investor review', 'is this fundable', 'would they pay', 'can I solo this', 'devil's advocate', 'what would kill this', '审议会', '四方评审', '投资人视角', '客户视角', '泼冷水'."
 ---
 
 # /money-panel — Multi-Reviewer Orchestrator
@@ -9,7 +9,7 @@ description: "Run all four review skills (investor, customer, operator, skeptic)
 
 Your job is to run a four-person review gauntlet on the user's business plan, sequentially, then synthesize. Each reviewer is a complete persona with their own verdict. You run all four, collect their outputs, find agreement vs disagreement, and present only what actually requires human decision-making.
 
-**The reviewer skills are NOT optional and you do NOT shortcut them.** You actually invoke each one and read its output. Synthesis without invocation is theater.
+**The lenses are NOT optional and you do NOT shortcut them.** Each lens lives in `references/lenses/{investor,customer,operator,skeptic}.md`: read the whole file and run it as a separate, complete pass with its own verdict before moving to the next. Synthesis without running each lens is theater.
 
 ---
 
@@ -31,6 +31,7 @@ Output: ONE final verdict with the disagreements explicitly named, plus a punch 
 | `/money-panel --skip <reviewer>` | Skip a specific reviewer (e.g., `--skip skeptic`). Use sparingly — the whole point is the four-angle gauntlet |
 | `/money-panel --add <persona>` | Add a custom reviewer persona to the gauntlet (see "Custom personas" below) |
 | `/money-panel --only <persona>[,<persona>...]` | Run only the named reviewers. Useful when re-running after a fix to a specific dimension |
+| `/money-panel --lens <investor\|customer\|operator\|skeptic>` | Run ONE lens as a standalone review (what the four `money-review-*` skills did before v3.0): output that lens's full verdict, skip Steps 6+ synthesis |
 
 **Natural-language equivalents**:
 - "Panel review", "Run all reviews", "Review gauntlet", "Stress test this plan"
@@ -44,7 +45,7 @@ Output: ONE final verdict with the disagreements explicitly named, plus a punch 
 2. **Project learnings** at `~/.smtm/projects/{slug}/learnings.jsonl`
 3. **Prior panel runs** — check if there's a recent `/money-panel` run in the project's session directory; if so, surface "Last panel run was {N days} ago, verdict was {V}. Has anything changed since?"
 
-Do not proceed without a plan that has at minimum: ICP, price, value prop, go-to-market channel, and time-to-revenue estimate. If any of these is missing, refuse and recommend `/money-strategy` first.
+Do not proceed without a plan that has at minimum: ICP, price, value prop, go-to-market channel, and time-to-revenue estimate. If any of these is missing, say which, and hand back to `/money` — the plan needs those before a review means anything.
 
 ---
 
@@ -68,19 +69,19 @@ Ask the user to confirm these inputs are correct before proceeding. The reviewer
 
 ### Step 2 — Run reviewer 1: Investor
 
-Invoke `/money-review-investor` with the same plan inputs. Capture its verdict (one of: SEED VIABLE / LATER ROUND ONLY / BOOTSTRAP-ONLY / UNFUNDABLE) and the per-question scorecard. Do not yet present this to the user; just capture it.
+Run the investor lens (`references/lenses/investor.md`) on the same plan inputs. Capture its verdict (one of: SEED VIABLE / LATER ROUND ONLY / BOOTSTRAP-ONLY / UNFUNDABLE) and the per-question scorecard. Do not yet present this to the user; just capture it.
 
 ### Step 3 — Run reviewer 2: Customer
 
-Invoke `/money-review-customer`. Capture its verdict (PAY NOW / PAY WITH FRICTION / WRONG POSITIONING / WRONG ICP) and the customer's actual objection.
+Run the customer lens (`references/lenses/customer.md`) on the same plan inputs. Capture its verdict (PAY NOW / PAY WITH FRICTION / WRONG POSITIONING / WRONG ICP) and the customer's actual objection.
 
 ### Step 4 — Run reviewer 3: Operator
 
-Invoke `/money-review-operator`. Capture its verdict (SHIPPABLE NOW / SHIPPABLE WITH DESCOPE / NEEDS HIRE / WRONG STACK) and the realistic 8-week roadmap.
+Run the operator lens (`references/lenses/operator.md`) on the same plan inputs. Capture its verdict (SHIPPABLE NOW / SHIPPABLE WITH DESCOPE / NEEDS HIRE / WRONG STACK) and the realistic 8-week roadmap.
 
 ### Step 5 — Run reviewer 4: Skeptic
 
-Invoke `/money-review-skeptic`. Capture its verdict (EXISTENTIAL RISK / SOLVABLE RISKS / LOW-RISK / WRONG QUESTION), the top 3 risks, and the avoided question.
+Run the skeptic lens (`references/lenses/skeptic.md`) on the same plan inputs. Capture its verdict (EXISTENTIAL RISK / SOLVABLE RISKS / LOW-RISK / WRONG QUESTION), the top 3 risks, and the avoided question.
 
 ### Step 6 — Synthesize
 
@@ -240,7 +241,7 @@ For each plan type, the default `--add` set is roughly two extra personas. More 
 
 ## After the panel
 
-Any verdict is worth keeping: offer `/money-save` so later runs respect "we ran the panel and got X" instead of re-litigating — a killed plan is useful memory too. Then hand back to `/money` with the verdict and, for 🟠/🔴, the single structural issue that has to change first.
+Any verdict is worth keeping: offer `/money-state save` so later runs respect "we ran the panel and got X" instead of re-litigating — a killed plan is useful memory too. Then hand back to `/money` with the verdict and, for 🟠/🔴, the single structural issue that has to change first.
 
 ---
 

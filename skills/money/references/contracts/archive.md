@@ -1,6 +1,6 @@
 # Contract: Archive (session snapshots)
 
-Used by `/money-save` (write), `/money-restore` (read) and `/money-report` (merge). Location:
+Used by `/money-state save` (write), `/money-state restore` (read) and `/money-state report` (merge). Location:
 `~/.smtm/sessions/<slug>/<YYYYMMDD-HHMMSS>-<title>.md`. Frontmatter is fixed; do not improvise it.
 
 ```yaml
@@ -22,7 +22,7 @@ not accept is **not** a decision: write `back to /money` and, if useful, mention
 Legacy snapshots (v2.x) carry `next_skill:` instead. Treat it as a suggestion, never as a decision.
 
 ## On restore
-`/money-restore` shows the state and stops. It never runs `confirmed_next` by itself; it asks the user
+`/money-state restore` shows the state and stops. It never runs `confirmed_next` by itself; it asks the user
 whether to continue with it (one yes/no), or hands back to `/money` when the value is `back to /money`.
 
 ## Body sections (in this order)

@@ -18,7 +18,7 @@
 > 👋 Welcome. Here's the whole system in 3 sentences:
 > - This is a suite of AI skills that take a business from **idea → strategy → product → customers → autopilot**.
 > - You never need to remember the individual commands. **You only remember `/money`** — describe what you need in plain words, it routes you to the right skill.
-> - Everything important can be checkpointed with `/money-save` and picked up next session with `/money-restore`, so no decision is ever re-derived.
+> - Everything important can be checkpointed with `/money-state save` and picked up next session with `/money-state restore`, so no decision is ever re-derived.
 >
 > In the next ~5 minutes I'll run a live mini-demo on a sample business so you can see real output. Ready? (Reply anything — or nothing, I'll just start.)
 
@@ -46,16 +46,16 @@ Assemble all three into one **Demo Business Brief** in chat (single markdown blo
 **Act 4 — Teach the memory loop (one message).**
 
 > One last thing — the part most people miss. This system **remembers across sessions**:
-> - `/money-save` → checkpoints today's decisions to disk
-> - `/money-restore` → next week, in a brand-new conversation, picks up exactly here
+> - `/money-state save` → checkpoints today's decisions to disk
+> - `/money-state restore` → next week, in a brand-new conversation, picks up exactly here
 > - `/money` → whenever you're unsure what's next, it reads your latest results and recommends the next move with a "because"
 >
-> That's the whole learning curve. Three commands: `/money`, `/money-save`, `/money-restore`.
+> That's the whole learning curve. Three commands: `/money`, `/money-state save`, `/money-state restore`.
 
 **Act 5 — Graduation handoff (exactly one yes/no).**
 
 - If the user picked persona 1-3: "Want to run this exact flow on YOUR real situation now? One sentence about yourself is enough — I'll take it from there. (yes/no)" → yes: route their sentence through the normal `/money` flow.
-- If the user picked 4 (their own case): "Want to go deeper on the riskiest assumption we just found — full strategy mode? (yes/no)" → yes: route to the strategy skill in fresh mode; also offer `/money-save` to keep the brief.
+- If the user picked 4 (their own case): "Want to go deeper on the riskiest assumption we just found — full strategy mode? (yes/no)" → yes: route to the strategy skill in fresh mode; also offer `/money-state save` to keep the brief.
 - No → close with the 3-command cheat sheet and stop. No menu, no pressure.
 
 ### Tutorial Mode Anti-Patterns (do NOT do these)

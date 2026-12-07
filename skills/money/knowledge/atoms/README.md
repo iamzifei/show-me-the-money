@@ -52,7 +52,7 @@ Every money-* skill loads the relevant slice at startup (see Standard Skill Star
 | `/money-content`, `/money-social`, `/money-seo` | `content_meta` + `growth_tactics` |
 | `/money-outreach`, `/money-ads` | `growth_tactics` |
 | `/money-product`, `/money-quality`, `/money-ops` | `agent_infra` |
-| `/money-diagnose`, `/money-panel`, `/money-review-*` | `solopreneur_psychology` + ALL |
+| `/money-diagnose`, `/money-panel`, `/money-panel lenses` | `solopreneur_psychology` + ALL |
 | `/money-finance` | `growth_tactics` (pricing/conversion subset) |
 
 Atoms are read-only at runtime. Skills cite them by `id` when an atom directly informs a recommendation, so the user can trace any conclusion back to its evidence.

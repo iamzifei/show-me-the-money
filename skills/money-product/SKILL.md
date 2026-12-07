@@ -480,7 +480,7 @@ The phases above assume a web SaaS build. For other business types, swap them wi
 
 ## Integration Points
 
-**Once the product is live and the canary monitor is green, recommend `/money-save` immediately.** A shipped MVP is exactly the kind of state worth checkpointing — production URL, payment integration status, the canary baseline, and the launch hypotheses you'll be measuring next. Future sessions will pick up here via `/money-restore` rather than re-discovering deployment details.
+**Once the product is live and the canary monitor is green, recommend `/money-state save` immediately.** A shipped MVP is exactly the kind of state worth checkpointing — production URL, payment integration status, the canary baseline, and the launch hypotheses you'll be measuring next. Future sessions will pick up here via `/money-state restore` rather than re-discovering deployment details.
 
 Then route forward:
 
