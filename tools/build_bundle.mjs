@@ -14,7 +14,9 @@ import { fileURLToPath } from "node:url";
 function copyDir(src, dest, rename = {}) {
   fs.mkdirSync(dest, { recursive: true });
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
-    if (e.name.startsWith(".") || e.name === "__pycache__") continue;
+    // Hidden files, caches, and extension-less files (SkillHub rejects them; the bundle's
+    // version lives in its SKILL.md description, so modules/money/VERSION isn't needed).
+    if (e.name.startsWith(".") || e.name === "__pycache__" || (!e.isDirectory() && !path.extname(e.name))) continue;
     const s = path.join(src, e.name);
     const d = path.join(dest, rename[e.name] || e.name);
     if (e.isDirectory()) copyDir(s, d);

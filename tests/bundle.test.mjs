@@ -44,3 +44,12 @@ test("--skillhub variant adds slug and version to the frontmatter only there", (
   buildBundle(path.join(REPO, "skills"), out, "3.0.0", { skillhub: true });
   assert.match(fs.readFileSync(path.join(out, "SKILL.md"), "utf8"), /^---\nname: money\nslug: show-me-the-money\nversion: 3\.0\.0\n/);
 });
+
+test("bundle has no extension-less files (SkillHub rejects them)", () => {
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "smtm-bundle-"));
+  buildBundle(path.join(REPO, "skills"), out, "3.0.0");
+  const bad = [];
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); e.isDirectory() ? walk(p) : (!path.extname(e.name) && bad.push(p)); } };
+  walk(out);
+  assert.deepEqual(bad, []);
+});
