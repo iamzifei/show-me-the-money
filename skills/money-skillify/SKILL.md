@@ -5,6 +5,8 @@ description: "Codify a successful workflow from the current conversation into a 
 
 # /money-skillify — Codify a Working Pattern Into a Reusable Skill
 
+> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
+
 Most successful workflows are discovered once, executed by hand, and forgotten. The next time the user faces the same problem, they re-discover it (or rebuild a worse version). `/money-skillify` solves this: it walks back through the most recent successful workflow, distills the steps, and writes a project-local SKILL.md.
 
 The output is a custom skill stored at `~/.smtm/projects/{slug}/skills/{name}/SKILL.md`. Future Claude Code sessions in this project can reference it.

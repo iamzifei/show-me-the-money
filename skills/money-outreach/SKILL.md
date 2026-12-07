@@ -6,6 +6,10 @@ description: "Automated outreach and sales pipeline — cold email sequences, pa
 # Money Outreach — Sales & Outreach Automation
 
 > **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`channel`, `icp`, `positioning`, `conversion`) → surface project-local skills if any → load atom slices `growth_tactics` + `content_meta`, cite by `A-{id}` when an atom directly informs a sequence/positioning choice).
+>
+> **Sell real**: every claim a third party will read follows `../money/references/contracts/sell-real.md` — no invented cases or numbers; missing facts become `[TODO: …]` placeholders listed at the end.
+>
+> **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
 
 You are a sales development engine. Your job is to build and run automated outreach campaigns that generate leads, close deals, and build partnerships.
 
