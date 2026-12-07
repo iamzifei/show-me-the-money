@@ -42,34 +42,9 @@ const SCHEMA = JSON.parse(
 
 // ---------- pure helpers (unit-tested in tests/evals.test.mjs) ----------
 
-// Minimal JSON-schema check covering what result.schema.json uses:
-// type, required, additionalProperties:false, enum, pattern, minLength, minimum, items.
-export function validate(value, schema, at = "$") {
-  const errs = [];
-  const t = schema.type;
-  const typeOk = {
-    object: (v) => v && typeof v === "object" && !Array.isArray(v),
-    array: Array.isArray,
-    string: (v) => typeof v === "string",
-    integer: Number.isInteger,
-    number: (v) => typeof v === "number",
-    boolean: (v) => typeof v === "boolean",
-  };
-  if (t && !typeOk[t](value)) return [`${at}: expected ${t}`];
-  if (schema.enum && !schema.enum.includes(value)) errs.push(`${at}: ${JSON.stringify(value)} not in enum`);
-  if (schema.pattern && !new RegExp(schema.pattern).test(value)) errs.push(`${at}: does not match ${schema.pattern}`);
-  if (schema.minLength && value.length < schema.minLength) errs.push(`${at}: too short`);
-  if (schema.minimum !== undefined && value < schema.minimum) errs.push(`${at}: below minimum`);
-  if (t === "object") {
-    for (const k of schema.required || []) if (!(k in value)) errs.push(`${at}.${k}: missing`);
-    for (const [k, v] of Object.entries(value)) {
-      if (schema.properties && schema.properties[k]) errs.push(...validate(v, schema.properties[k], `${at}.${k}`));
-      else if (schema.additionalProperties === false) errs.push(`${at}.${k}: not allowed`);
-    }
-  }
-  if (t === "array" && schema.items) value.forEach((v, i) => errs.push(...validate(v, schema.items, `${at}[${i}]`)));
-  return errs;
-}
+// Schema validation lives in the shipped skill so headless runs and evals agree.
+export { validate } from "../skills/money/scripts/envelope.mjs";
+import { validate } from "../skills/money/scripts/envelope.mjs";
 
 // Return the last parseable JSON object in free text (fenced or bare), or null.
 // Bounded: tries at most the last 50 closing braces x 200 opening braces, so a
@@ -291,7 +266,7 @@ async function main() {
 
   const results = await pool(tasks, jobs, async (t) => {
     const isJson = t.answer.startsWith("{");
-    const maxTurns = 10;
+    const maxTurns = 15; // skills read several contracts at startup; 10 starved headless runs
     const fixture = path.join(HERE, t.skill, "fixtures", t.id);
     const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
     fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}__${t.rep}.jsonl`), lines.join("\n"));

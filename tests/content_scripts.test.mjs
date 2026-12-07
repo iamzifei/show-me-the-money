@@ -94,3 +94,23 @@ test("only an explicit source label or URL excuses a superlative; 保证金 is n
   assert.equal(checkDraft("来源：行业报告 2026 — 最便宜的方案").claims.length, 0);
   assert.equal(checkDraft("租房需要交保证金").claims.length, 0);
 });
+
+// ---- P2: hearsay must be backed by a quote on the same line ----
+test("hearsay without a quote is a blocking claim; with a quote it passes", () => {
+  assert.equal(checkDraft("Cafe owners tell me this a lot.").verdict, "draft");
+  assert.equal(checkDraft("客户常跟我说这件事。").verdict, "draft");
+  assert.equal(checkDraft('Customers tell me: "I only find out at tax time."').verdict, "ready");
+  assert.equal(checkDraft("客户常说：“税季才知道亏了”").verdict, "ready");
+  assert.equal(checkDraft("People always ask about pricing.").claims[0].kind, "unquoted-hearsay");
+});
+
+test("hearsay: no false positives on idioms, modals and FAQ questions; catches more verbs", () => {
+  for (const ok of ["They say it's hard to start, so we made it one click.", "Users can ask questions in the app.",
+    "Q: What do customers say about shipping?", "客户问我价格怎么算？"]) {
+    assert.equal(checkDraft(ok).claims.length, 0, ok);
+  }
+  for (const bad of ["Everyone I talk to says it's slow.", "Customers keep telling me it's confusing.", "Founders often complain about taxes.", "我听过很多老板抱怨记账"]) {
+    assert.ok(checkDraft(bad).claims.some((c) => c.kind === "unquoted-hearsay"), bad);
+  }
+  assert.equal(checkDraft('Customers tell me:\n"I only find out at tax time."').claims.length, 0);
+});

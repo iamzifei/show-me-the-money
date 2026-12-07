@@ -1,6 +1,6 @@
 ---
 name: money-product
-description: "Build the actual product — from landing page to deployed MVP with payment integration, QA testing, and post-deploy canary monitoring. Handles code generation, deployment, database setup, authentication, Stripe/payment integration, systematic QA protocol, and production health scoring. Use when the user needs to build something, deploy a product, set up payments, create a landing page, or says 'build this', 'deploy', 'create MVP', 'set up payments', or 'ship it'."
+description: "Build the actual product — from landing page to deployed MVP with payment integration, QA testing, and post-deploy canary monitoring. Handles code generation, deployment, database setup, authentication, Stripe/payment integration, systematic QA protocol, and production health scoring. Use when the user needs to build something, deploy a product, set up payments, create a landing page, launch a free-tool / SEO site, or says 'build this', 'deploy', 'create MVP', 'set up payments', 'ship it', 'build an SEO tool site', '上站', or '做个工具站'."
 ---
 
 # Money Product — Product Building & Launch
@@ -17,6 +17,16 @@ Accept one of:
 - A strategy document from `/money-strategy`
 - A user-described product to build
 - An existing project to enhance with monetization
+
+## Modes
+
+| Mode | When | Method |
+|---|---|---|
+| `build` (default) | an MVP / SaaS with auth, database, payments | this file |
+| `site` | a content or free-tool site meant to rank in search and AI answers (calculator, converter, generator, directory, small game) — "build me an SEO tool site", "上站" | `references/site.md` + `scripts/prepublish_check.mjs` |
+
+In `site` mode nothing is published until `scripts/prepublish_check.mjs` exits 0, and nothing is called live
+until `--live` passes against the real URL. `build` mode keeps its own QA and canary phases below.
 
 ## Philosophy: Provision Everything
 
@@ -504,7 +514,7 @@ Then route forward:
 
 ## Handoff
 - **Takes**: a scoped plan with a named customer and a price
-- **Gives**: a deployed product or landing page with payments wired, plus the release notes
+- **Gives**: a deployed product or landing page with payments wired, plus the release notes — or, in site mode, a static search-ready site that passed the pre-publish gate (and the live check once deployed), plus the human-only launch steps
 - **Does not give**: proof that it is good enough to ship (quality gates) or any marketing
 - **Often followed by**: a pre-launch quality verdict
 
