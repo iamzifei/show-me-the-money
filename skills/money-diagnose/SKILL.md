@@ -143,6 +143,14 @@ Before (or instead of) more questions, say these out loud when the user's own fa
 1. **Activity vs outcome** — the user kept producing work (features shipped, posts written, ads launched) while the metric they care about stayed flat. That gap *is* evidence: the work is aimed at something other than the constraint. Name it in one sentence ("You shipped 6 features and signups didn't move — features aren't what's limiting signups").
 2. **Numbers that can't all be true together** — when the figures the user gave don't add up (e.g. traffic 3×, conversion unchanged, revenue flat), the contradiction is the key finding, not noise. State which numbers clash, what would have to be true for all of them to hold, and ask for the one missing number that resolves it. Never smooth a contradiction over with "it could be many things".
 
+#### When the user says "just tell me, no questions"
+
+Respect the speed, not by guessing:
+- Give **2–3 ranked hypotheses**, never one "most likely cause". Label them as hypotheses.
+- Under each, put **the one check that would confirm or kill it** (a number to look up, a 10-minute test).
+- **Evidence** may only quote what the user actually said. General patterns ("newsletters this size usually…") are allowed only when labelled *general pattern, not evidence about your business* (`../money/references/contracts/sell-real.md`).
+- Finish with the single number that would most change the ranking.
+
 #### Layer 3: Causal Logic Check (catches ~20% of problems)
 
 Trace the user's reasoning: does their proposed cause actually lead to the observed effect?
