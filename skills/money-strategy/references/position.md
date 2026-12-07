@@ -27,7 +27,7 @@ Differences come from three places — check all three, not just the product:
 way of doing it) · **person** (what they did at key moments, values, recurring phrases, history).
 The more commoditized the product, the more the difference lives in the person.
 
-Required — if any is missing, ask for all missing items **in one message, at most one follow-up round**:
+Required — if any is missing, ask for all missing items **in one message, at most one follow-up round**. If customer quotes exist but other items are missing, **still deliver a provisional result** from what's there, with every gap marked as inference and listed at the end. Stop with questions only when there are no customer quotes at all:
 1. who they are / what they sell / entry offer vs main offer, with prices
 2. who the customer is
 3. **customer quotes** — chats, DMs, reviews (including bad ones), the questions asked most, objections before buying

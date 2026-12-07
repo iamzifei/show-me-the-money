@@ -57,7 +57,7 @@ a whole business that's stuck (diagnosis).
 5. **Criteria, not a verdict.** "If {observable X}, option 1 is better; if {observable Y}, option 2. Missing
    to tell which: {fact}, from {where}, in {how long}." Two criteria must split on something you can see.
    Then one line of **your judgement**, labelled as such.
-6. **Commit.** Once the user picks: write a commitment (see Commitments). Not optional — an unlogged decision
+6. **Commit.** Always propose the commitment with a **concrete calendar date** (e.g. "review on 2027-01-20: was X true?"), never a placeholder. Once the user picks and confirms: write it (see Commitments). Not optional — an unlogged decision
    can't be calibrated; you'll never know if it was judgement or luck. Judge decisions later by what was known
    and assumed at the time, not by how they turned out.
 
