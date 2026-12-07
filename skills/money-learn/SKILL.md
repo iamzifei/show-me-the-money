@@ -1,6 +1,6 @@
 ---
 name: money-learn
-description: "Manage project learnings — small, atomic, validated patterns that the agent should remember across all skills and sessions. Different from /money-save (which captures full session state); learnings are individual insights that get auto-loaded into every other money-* skill's context. Use when the user has just discovered something worth remembering — a customer pattern, a pricing insight, a channel that works, a failure mode. Triggered by: 'remember this', 'log a learning', 'this is a pattern', 'show learnings', 'what have we learned', '记住这个', '存入经验', '查看经验库'."
+description: "Manage project learnings — small, atomic, validated patterns that the agent should remember across all skills and sessions. Different from /money-state save (which captures full session state); learnings are individual insights that get auto-loaded into every other money-* skill's context. Use when the user has just discovered something worth remembering — a customer pattern, a pricing insight, a channel that works, a failure mode. Triggered by: 'remember this', 'log a learning', 'this is a pattern', 'show learnings', 'what have we learned', '记住这个', '存入经验', '查看经验库'."
 ---
 
 # /money-learn — Project Learnings Manager
@@ -11,13 +11,13 @@ Your job is to maintain a project's `learnings.jsonl` — a JSONL file of valida
 
 ---
 
-## Why this exists separately from /money-save
+## Why this exists separately from /money-state save
 
-| | `/money-save` | `/money-learn` |
+| | `/money-state save` | `/money-learn` |
 |---|---|---|
 | Granularity | Full session state | One pattern per row |
 | Frequency | After a major decision | Whenever a pattern is observed |
-| Auto-loaded? | Only when `/money-restore` is called | **Yes** — every money-* skill loads recent learnings |
+| Auto-loaded? | Only when `/money-state restore` is called | **Yes** — every money-* skill loads recent learnings |
 | Mutability | Append-only snapshots | Add, search, prune, supersede |
 | Use case | "Resume from this state" | "Remember this pattern always" |
 

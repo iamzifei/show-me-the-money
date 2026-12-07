@@ -11,7 +11,7 @@ step that serves the user's end goal and hand off to the skill that does it.
 The user only has to remember one thing: **when unsure what's next, come back to `/money`.**
 
 Shared rules live in `references/contracts/` — every money-* skill follows them:
-`startup.md` · `language.md` · `handoff.md` · `closing.md` · `archive.md` · `verification.md` ·
+`startup.md` · `language.md` · `handoff.md` · `commitments.md` · `closing.md` · `archive.md` · `verification.md` ·
 `sell-real.md` · `permissions.md` (headless mode + permission tiers) · `result.schema.json`.
 
 ## Licensing (surface it once, only when it actually applies)
@@ -52,7 +52,11 @@ only on what the user actually said.
 ### A1. Load what is already known (silently)
 `~/.smtm/projects/<slug>/profile.json` and the newest `~/.smtm/sessions/<slug>/*.md` — this project only
 (`$SMTM_HOME` overrides `~/.smtm`; never browse other projects). Use them; don't ask about them. If a snapshot exists and the user's message has no clear intent, offer one line:
-"Last time ({relative date}): {title}. Continue from there (`/money-restore`) or start something new?"
+"Last time ({relative date}): {title}. Continue from there (`/money-state restore`) or start something new?"
+
+If the commitments ledger (`references/contracts/commitments.md`; merge lines by id first) has open items past
+their `due` date, mention it once:
+"{N} commitment(s) came due — review them now (`/money-state due`)?"
 
 ### A2. Get the candidates — never from memory
 Run `node <this skill's dir>/scripts/route_candidates.mjs`. It prints every installed money-* skill with
@@ -71,6 +75,8 @@ Never name a skill that is not installed.
    "To get to {goal}: {step 1} → {step 2} → {step 3}. Starting with {step 1}."
 
 ### A4. Fast path
+"Continue / resume / where did we leave off" is a clear intent: route to the state skill's `restore` at once —
+don't read or present the snapshot yourself.
 Clear intent → route at once with one line ("Got it — {skill} handles this." / "明白，这个交给 {skill}。").
 No onboarding, no menu. Ask a question **only** when two candidates are genuinely tied (see the table
 below) — never to gather context for a skill that clearly fits: invoke it and let it ask what it needs.
@@ -88,9 +94,17 @@ No clear intent and no prior state → `references/onboarding.md` (profile, busi
 | "what should I build" with no idea | discover | strategy | — |
 | "is this plan any good / stress test" | panel | diagnose | panel judges a plan; diagnose explains a stuck business |
 | "is the code/site ready to ship" | quality | panel | quality checks the product, not the plan |
-| "revenue / MRR report" | finance | diagnose | numbers first; diagnose only if a number moved unexpectedly |
-| "remember this (for future work)" | learn | save, or the agent's own memory files | learn = one reusable pattern in `learnings.jsonl`, which every money-* skill loads; the agent's built-in memory is invisible to them |
-| "save / checkpoint / 存档" | save | learn | — |
+| "revenue / MRR report" | finance (report) | diagnose | numbers first |
+| "revenue dropped / jumped — why?" | finance (attribute) | diagnose | split customers × volume × price before any diagnosis |
+| "which of my products/lines gets my time", "kill a line?" | portfolio (allocate) | strategy, diagnose | several lines competing for one resource |
+| "one client is most of my revenue", "what if they leave" | portfolio (concentration) | outreach, decide | runway + do-not-touch list first; never an upsell plan |
+| "what if this platform / API / payment provider cuts me off" | portfolio (dependency) | quality, product | switching cost and time per dependency |
+| "should I take this deal / hire / raise price?" (one fork) | decide | strategy, panel | one decision with criteria + a dated commitment; panel is for a whole plan |
+| "I keep not doing this one task" | decide (unstick) | diagnose | one task; diagnose is for a whole stuck business |
+| "nobody remembers what I do", "one phrase / slogan" | strategy (position) | content, social | the phrase comes first; content then carries it |
+| "continue from last time", "what's due" | state | discover | — |
+| "remember this (for future work)" | learn | state, or the agent's own memory files | learn = one reusable pattern in `learnings.jsonl`, which every money-* skill loads; the agent's built-in memory is invisible to them |
+| "save / checkpoint / 存档" | state (save) | learn | — |
 
 If none fits, say so plainly and list what the suite does — don't stretch a skill to cover it
 (legal, tax, therapy are out of scope).

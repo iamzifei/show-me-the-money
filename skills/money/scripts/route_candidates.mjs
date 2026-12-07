@@ -54,10 +54,10 @@ export function listCandidates(skillsDir) {
     .readdirSync(skillsDir)
     .filter((n) => /^money(-|$)/.test(n) && fs.existsSync(path.join(skillsDir, n, "SKILL.md")))
     .sort()
-    .map((name) => {
-      const text = fs.readFileSync(path.join(skillsDir, name, "SKILL.md"), "utf8");
-      return { skill: name, description: description(text), ...parseHandoff(text) };
-    });
+    .map((name) => ({ name, text: fs.readFileSync(path.join(skillsDir, name, "SKILL.md"), "utf8") }))
+    // Alias skills (renamed in v3, kept one version) only forward to their target; never route to them.
+    .filter(({ text }) => !/^---\n[\s\S]*?^alias_of:/m.test(text.split(/\n---\n/)[0] + "\n"))
+    .map(({ name, text }) => ({ skill: name, description: description(text), ...parseHandoff(text) }));
 }
 
 if (isMain(import.meta.url)) {

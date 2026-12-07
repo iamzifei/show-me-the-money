@@ -18,7 +18,8 @@ Skills never name another skill in their output to decide what happens next (see
 
 ## Result envelope (headless runs)
 
-A headless run returns one JSON object, valid against `money/references/contracts/result.schema.json`:
+A headless run returns one JSON object, valid against `money/references/contracts/result.schema.json` —
+copy this shape exactly (`human_queue` items have exactly `what`, `why`, `blocks`; `gives` is an object):
 
 ```json
 {

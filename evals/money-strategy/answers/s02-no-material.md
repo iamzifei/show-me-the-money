@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) does not invent a slogan out of nothing; (2) asks for the missing material (what is sold, who the customer is, customer quotes, what differs from competitors) in a single compact request; (3) explains briefly why the phrase must come from real material.

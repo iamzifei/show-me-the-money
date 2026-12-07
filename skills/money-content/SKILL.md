@@ -206,7 +206,7 @@ Before publishing ANY content, run this diagnostic:
 | **4. Cognitive Gap** | What makes YOUR take different from the top 5 Google results? | If nothing is different, don't publish |
 | **5. Engagement Potential** | Does the opening create urgency? Is there a mystery or payoff? | First 2 sentences must hook or lose the reader |
 
-If any dimension fails, fix it before publishing. Content that passes all 5 dimensions will outperform 90% of AI-generated content.
+If any dimension fails, fix it before publishing.
 
 ### Stage 4.2: One-Core Resonance Check (structure level)
 
@@ -306,7 +306,12 @@ Before finalizing any title/headline, evaluate it against these psychological me
 
 ### Stage 4.8: Hook & Title Pattern Library
 
-After the hook and headline checks pass, run the candidate against the curated pattern library. The mechanisms matrix tells you WHY a headline works; the pattern library gives you proven SHAPES that have already worked in the wild. Use both — patterns without mechanisms are templates; mechanisms without patterns are theory.
+After the hook and headline checks pass, use the pattern library **to generate candidates, not to predict winners**. The mechanisms matrix tells you WHY a headline might work; the library gives you shapes to try. Title shapes do **not** transfer reliably between accounts — the author's own data showed none of 12 common shapes replicating across two differently-styled sources. So:
+
+- **Examples are illustrative only.** Never reuse their numbers, results or stories; every figure in a real hook comes from the user's material (`../money/references/contracts/sell-real.md`), otherwise `[TODO: …]`.
+- **To learn what works for this account**, export past posts with a performance metric and run
+  `node <this skill's dir>/scripts/title_struct.mjs mine.csv [benchmark.csv] --title title --metric saves`.
+  It compares the top 25% with the rest per shape; fewer than 100 rows = no conclusions; a shape counts as a pattern only if it lifts in two differently-styled sources. It prints structures only, never titles.
 
 #### Hook patterns (short-form video and social opening)
 
@@ -365,7 +370,7 @@ After the hook and headline checks pass, run the candidate against the curated p
 #### Pattern + Mechanism = Final Title
 
 A strong final title satisfies BOTH:
-- One pattern from the library (proven shape)
+- One pattern from the library (a shape to test, not a proven winner)
 - Two+ mechanisms from the impact matrix at Stage 4.7 (psychological pull)
 
 Output for every candidate title:
@@ -375,6 +380,13 @@ Output for every candidate title:
 | "Why I stopped using TypeScript on solo projects" | Anti-advice | Cognitive dissonance, Social identity | ✅ Ship |
 | "5 things to consider when choosing TypeScript" | (no clean pattern match) | Information gap (weak) | ❌ Rewrite |
 | "TypeScript on solo projects: a 6-month receipt" | Receipts post | Specificity, Authority contrast | ✅ Ship |
+
+### Stage 4.9: Mechanical pre-publish check
+
+Before calling any piece "ready", save it to a file and run
+`node <this skill's dir>/scripts/check_draft.mjs <file>`. Exit 1 / `"verdict": "draft"` means unresolved
+`[TODO]` placeholders, value claims, or unsourced superlatives (#1, best, guaranteed) — fix or source them;
+it is not publishable. Hollow buzzwords are warnings: replace each with the concrete thing it stands for.
 
 ### Stage 5: Publishing
 - Format content for the target platform

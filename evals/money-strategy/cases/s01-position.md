@@ -1,0 +1,1 @@
+/money-strategy position. I set up bookkeeping systems for small cafes ($300 setup, $90/month). Customers often say: 'I only find out I lost money when my accountant calls at tax time', 'I hate the shoebox of receipts', 'my POS and bank never match'. Competitors advertise 'cheapest bookkeeping in town'. I've done 40 cafes over 3 years.

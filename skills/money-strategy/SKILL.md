@@ -1,6 +1,6 @@
 ---
 name: money-strategy
-description: "Create comprehensive business strategy with premise deconstruction, business model stress test, pricing, go-to-market plan, and competitive positioning. Runs a 4-layer premise audit before strategy, then generates a full market research report with SWOT, 4P, 10-point business model validation, and constraint analysis. Use when the user has an idea and needs a strategic plan, competitive analysis, pricing strategy, GTM plan, or says 'business plan', 'strategy', 'pricing', 'go-to-market', or 'competitive analysis'."
+description: "Create comprehensive business strategy with premise deconstruction, one-phrase positioning (problem moment → phrase → slogan → closing line, built only from real customer quotes), business model stress test, pricing, go-to-market plan, and competitive positioning. Runs a 4-layer premise audit before strategy, then generates a full market research report with SWOT, 4P, 10-point business model validation, and constraint analysis. Use when the user has an idea and needs a strategic plan, competitive analysis, pricing strategy, GTM plan, or says 'positioning', 'one phrase people remember', 'slogan', '一句话定位', 'business plan', 'strategy', 'pricing', 'go-to-market', or 'competitive analysis'."
 ---
 
 # Money Strategy — Business Strategy & Market Research
@@ -28,6 +28,7 @@ Before generating output, decide which mode to run. Read `~/.smtm/projects/{slug
 | `post_pmf: true` AND `live_url` present | **Iterate mode** — runs the leaderboard-driven iteration plan (see "Iterate Mode" section near the end) |
 | User explicitly typed `/money-strategy iterate` or `迭代` | **Iterate mode** (overrides) |
 | User explicitly typed `/money-strategy fresh` | **Fresh mode** (overrides) |
+| User typed `/money-strategy position`, or asks for one phrase / slogan / "nobody remembers what I do" / "一句话定位" | **Position mode** — `references/position.md` (skips the report) |
 
 The two modes share the same underlying frameworks (4P, business-model stress test, premise audit) but anchor to different starting points:
 - Fresh mode anchors to a **hypothesis** ("we will charge $X for Y")
@@ -456,7 +457,7 @@ Don't generate the 11-section market research report. Generate this instead:
 {30 / 60 / 90 days from today — when to re-run iterate mode to see if the diff has changed}
 ```
 
-End with the standard `/money-save` nudge — iteration plans benefit from being checkpointed so the next re-check can compare ship-by-ship.
+End with the standard `/money-state save` nudge — iteration plans benefit from being checkpointed so the next re-check can compare ship-by-ship.
 
 ## Scope Challenge (Before Finalizing)
 
@@ -475,7 +476,7 @@ Adjust the report based on answers, then present the final version.
 
 Deliver the complete Market Research Report with all 11 sections. Then recommend, in order:
 
-1. **Lock this in** — "Run `/money-save` first. The pricing decision, the ruled-out segments, and the GTM hypotheses you'll be testing — all worth checkpointing. Next time `/money-restore` skips the re-explanation."
+1. **Lock this in** — "Run `/money-state save` first. The pricing decision, the ruled-out segments, and the GTM hypotheses you'll be testing — all worth checkpointing. Next time `/money-state restore` skips the re-explanation."
 2. **Move on** — "Once saved: `/money-product` to start building the MVP."
 
 ## Principles
@@ -492,7 +493,7 @@ Deliver the complete Market Research Report with all 11 sections. Then recommend
 
 ## Handoff
 - **Takes**: one chosen idea (fresh mode) or a live product with users (iterate mode)
-- **Gives**: a market report with pricing, business-model stress test, GTM plan and KPIs — or, in iterate mode, the next 3 ships
+- **Gives**: a market report with pricing, business-model stress test, GTM plan and KPIs — or, in iterate mode, the next 3 ships — or, in position mode, one positioning phrase with its trigger moment, slogan and closing line
 - **Does not give**: code, copy, or a judgment of whether the plan survives outside review
 - **Often followed by**: a stress-tested plan, or a built MVP / landing page
 

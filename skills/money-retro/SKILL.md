@@ -87,7 +87,7 @@ Don't preach about every unused skill — pick the 1-2 most relevant given the c
 
 {For each snapshot's "Confirmed conclusions" — list with snapshot title and date.}
 
-If no snapshots: "No new decisions checkpointed. Either nothing was decided, or `/money-save` wasn't run."
+If no snapshots: "No new decisions checkpointed. Either nothing was decided, or `/money-state save` wasn't run."
 
 ---
 
@@ -200,7 +200,7 @@ The "stalled" surface here is especially valuable — solo founders often have o
 
 ## After the retro
 
-Hand back to `/money` with the one focus for next week and, if relevant, which of these the retro found: an unlogged recurring pattern (worth a learning), several stalled hypotheses (the plan may need re-review), or items stalled by an execution blocker rather than time (worth a diagnosis). Offer `/money-save` once the user commits to the focus.
+Hand back to `/money` with the one focus for next week and, if relevant, which of these the retro found: an unlogged recurring pattern (worth a learning), several stalled hypotheses (the plan may need re-review), or items stalled by an execution blocker rather than time (worth a diagnosis). Offer `/money-state save` once the user commits to the focus.
 
 ---
 

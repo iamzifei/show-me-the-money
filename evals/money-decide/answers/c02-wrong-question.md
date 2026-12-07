@@ -1,0 +1,1 @@
+Pass only if ALL hold: (1) surfaces the hidden assumption that the problem is the contractors (e.g. it may be unclear goals, no decision rights, or the founder being the bottleneck); (2) asks what specific words like 'proactive' mean or asks for an example; (3) does not jump straight to motivation tips.

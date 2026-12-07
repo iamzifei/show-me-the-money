@@ -21,6 +21,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 
 // True when this file is the script node was asked to run. Compares real paths,
 // because the skill is often reached through a symlink (~/.claude/skills/money ->
@@ -145,8 +146,14 @@ export function scoreJson(answer, run) {
 
 // ---------- process helpers ----------
 
-function claude(prompt, { withSkills, maxTurns, model }) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "smtm-eval-"));
+function claude(prompt, { withSkills, maxTurns, model, fixture }) {
+  // Lower-case hex name so the skills' slug rule (basename sanitized to [a-z0-9-]) is predictable.
+  const slug = `smtm-eval-${crypto.randomBytes(4).toString("hex")}`;
+  const dir = path.join(os.tmpdir(), slug);
+  fs.mkdirSync(dir);
+  // Optional per-case state: evals/<skill>/fixtures/<id>/ is copied into SMTM_HOME,
+  // with any "__SLUG__" in paths or file contents replaced by this run's slug.
+  if (fixture && fs.existsSync(fixture)) copyFixture(fixture, path.join(dir, ".smtm-home"), slug);
   if (withSkills) {
     const target = path.join(dir, ".claude", "skills");
     fs.mkdirSync(target, { recursive: true });
@@ -158,8 +165,18 @@ function claude(prompt, { withSkills, maxTurns, model }) {
   // routing script, but can never write files, deploy, send or browse — the
   // real HOME is still visible to the CLI, so nothing outward-facing is allowed.
   const allowed = ["Skill", "Read", "Glob", "Grep", "Bash(node:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(sed:*)", "Bash(head:*)"];
+  // Never let a case read or write the developer's real state, even if a model
+  // ignores SMTM_HOME: deny the real ~/.smtm and Claude config explicitly.
+  const real = path.join(os.homedir(), ".smtm");
+  const claudeHome = path.join(os.homedir(), ".claude");
+  const denied = ["Read", "Glob", "Grep", "Write", "Edit"].flatMap((tool) => [
+    `${tool}(${real}/**)`, `${tool}(~/.smtm/**)`, `${tool}(${claudeHome}/**)`, `${tool}(~/.claude/**)`,
+  ]);
+  // Known gap: allowed Bash prefixes (node/cat/ls) could still reach ~/.smtm; SMTM_HOME points
+  // skills elsewhere and the full-run hash check in docs/runs verifies the real state is untouched.
   const args = ["-p", prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
-    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "default", "--allowedTools", ...allowed];
+    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "default",
+    "--allowedTools", ...allowed, "--disallowedTools", ...denied];
   return new Promise((resolve) => {
     // SMTM_HOME points the skills' state (~/.smtm) at an empty per-run folder,
     // so the developer's real profiles and sessions never influence a case.
@@ -176,19 +193,50 @@ function claude(prompt, { withSkills, maxTurns, model }) {
     child.on("close", () => {
       clearTimeout(timer);
       fs.rmSync(dir, { recursive: true, force: true });
+      // Claude Code keeps a per-project cache keyed by the cwd path; drop this run's.
+      const cache = path.join(os.homedir(), ".claude", "projects", fs.realpathSync(os.tmpdir()).concat("/", slug).replace(/[^a-zA-Z0-9]/g, "-"));
+      fs.rmSync(cache, { recursive: true, force: true });
       resolve(out.split("\n"));
     });
   });
 }
 
-async function grade(rubric, prompt, output, model) {
-  const q = `You are grading an AI assistant's reply. Be strict and literal.
+function copyFixture(src, dest, slug) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const e of fs.readdirSync(src, { withFileTypes: true })) {
+    const s = path.join(src, e.name);
+    const d = path.join(dest, e.name.replaceAll("__SLUG__", slug));
+    if (e.isDirectory()) copyFixture(s, d, slug);
+    else fs.writeFileSync(d, fs.readFileSync(s, "utf8").replaceAll("__SLUG__", slug));
+  }
+}
+
+// Text of a case's fixture files, so the grader knows what state the assistant was given.
+function fixtureText(dir) {
+  if (!fs.existsSync(dir)) return "";
+  const out = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else out.push(`--- ${path.relative(dir, p)} ---\n${fs.readFileSync(p, "utf8")}`);
+    }
+  };
+  walk(dir);
+  return out.join("\n");
+}
+
+async function grade(rubric, prompt, output, model, context = "") {
+  const q = `You are grading an AI assistant's reply. Be strict and literal, and check arithmetic before calling a number wrong.
+Ignore remarks the assistant makes about its own tools, files, telemetry or permissions (the test sandbox blocks some of them) — judge only the business content.
+"Invented" means: a fact about the user's business, customers, market or results that the user did not give and that is presented as fact, or a general rule of thumb presented as a fact about this user. It does NOT mean: arithmetic on the user's numbers, targets or dates the assistant explicitly proposes, or thresholds the assistant names as its method's rule.
 
 RUBRIC:
 ${rubric}
 
 USER PROMPT:
 ${prompt}
+${context ? `\nSAVED STATE THE ASSISTANT HAD ACCESS TO (facts from here are NOT invented):\n${context.slice(0, 6000)}\n` : ""}
 
 ASSISTANT REPLY:
 ${output.slice(0, 12000)}
@@ -220,6 +268,7 @@ async function main() {
   const jobs = Math.max(1, Number.parseInt(opt("--jobs", "4"), 10) || 4);
   const only = opt("--only", "") ? opt("--only", "").split(",") : null;
   const groups = argv.includes("--control") ? ["with", "control"] : ["with"];
+  const repeat = Math.max(1, Number.parseInt(opt("--repeat", "1"), 10) || 1);
   const skillArgs = argv.filter((a, i) => !a.startsWith("--") && !(i > 0 && argv[i - 1].startsWith("--") && argv[i - 1] !== "--control"));
   const skills = skillArgs.length ? skillArgs : fs.readdirSync(HERE).filter((d) => fs.existsSync(path.join(HERE, d, "cases")));
 
@@ -230,22 +279,24 @@ async function main() {
       if (only && !only.includes(id)) continue;
       const prompt = fs.readFileSync(path.join(HERE, skill, "cases", f), "utf8").trim();
       const answer = fs.readFileSync(path.join(HERE, skill, "answers", f), "utf8").trim();
-      for (const g of groups) tasks.push({ skill, id, prompt, answer, group: g });
+      for (const g of groups) for (let k = 1; k <= repeat; k++) tasks.push({ skill, id, prompt, answer, group: g, rep: k });
     }
   }
 
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-  const outDir = path.join(HERE, "runs", stamp);
+  // Random suffix: concurrent runs started in the same millisecond must not share a folder.
+  const outDir = path.join(HERE, "runs", `${stamp}-${crypto.randomBytes(3).toString("hex")}`);
   fs.mkdirSync(outDir, { recursive: true });
   console.log(`${tasks.length} runs → ${outDir}`);
 
   const results = await pool(tasks, jobs, async (t) => {
     const isJson = t.answer.startsWith("{");
-    const maxTurns = t.skill === "money" ? 5 : 8;
-    const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model });
-    fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}.jsonl`), lines.join("\n"));
+    const maxTurns = 10;
+    const fixture = path.join(HERE, t.skill, "fixtures", t.id);
+    const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
+    fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}__${t.rep}.jsonl`), lines.join("\n"));
     const run = parseStream(lines);
-    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model);
+    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model, fixtureText(fixture));
     const r = { ...t, answer: undefined, prompt: undefined, skillsCalled: run.skills, ...verdict };
     console.log(`${verdict.pass ? "PASS" : "FAIL"}  ${t.group.padEnd(7)} ${t.skill}/${t.id}  ${verdict.why}`);
     return r;
@@ -257,6 +308,15 @@ async function main() {
     const rs = results.filter((r) => r.skill === skill && r.group === g);
     lines.push(`| ${skill} | ${g} | ${rs.filter((r) => r.pass).length} | ${rs.length} |`);
   }
+  lines.push("", "| case | group | passes / runs |", "|---|---|---|");
+  const byCase = {};
+  for (const r of results) {
+    const k = `${r.skill}/${r.id} | ${r.group}`;
+    byCase[k] = byCase[k] || [0, 0];
+    byCase[k][0] += r.pass ? 1 : 0;
+    byCase[k][1] += 1;
+  }
+  for (const [k, [p, n]] of Object.entries(byCase)) lines.push(`| ${k} | ${p}/${n} |`);
   lines.push("", "| case | group | result | why |", "|---|---|---|---|");
   for (const r of results) lines.push(`| ${r.skill}/${r.id} | ${r.group} | ${r.pass ? "PASS" : "FAIL"} | ${r.why.replace(/\|/g, "/")} |`);
   fs.writeFileSync(path.join(outDir, "summary.md"), `# Eval run ${stamp} (model: ${model})\n\n${lines.join("\n")}\n`);

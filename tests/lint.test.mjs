@@ -122,3 +122,9 @@ test("package.json version must match the root VERSION", () => {
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "2.8.0" }));
   assert.deepEqual(ruleIds(lintRepo(root)), ["version-sync"]);
 });
+
+test("alias_of must point at an existing skill", () => {
+  const alias = GOOD("money-old").replace("name: money-old", "name: money-old\nalias_of: money-gone");
+  const r = lintRepo(makeRepo({ money: GOOD("money"), "money-old": alias }));
+  assert.deepEqual(ruleIds(r), ["alias-target"]);
+});

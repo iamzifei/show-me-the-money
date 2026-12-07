@@ -25,33 +25,47 @@ Read `~/.smtm/projects/{slug}/profile.json` for `business_type`. The "revenue so
 
 For each row, the metric on the right is the **load-bearing one**. Other metrics are still tracked, but this is the one to put on the wall.
 
+## Modes
+
+| Mode | When | Method |
+|---|---|---|
+| `report` (default) | "show me MRR / revenue / expenses", weekly or monthly reports | this file |
+| `attribute` | "why did revenue drop / jump this month", "where did the money go" | `references/attribute.md` (+ `scripts/stripe_attribute.mjs` for Stripe data) |
+
+A movement question always goes to `attribute` **before** any recommendation — the three causes (fewer
+customers, each buying less, price) need opposite fixes.
+
 ## Core Metrics Dashboard
 
+**Read every metric against this business's own last 6–12 months**, not against someone else's target.
+"Good SaaS grows 10% a month" is another company's number; your trend and your volatility are the signal.
+External benchmarks may be quoted only when labelled *general pattern, not a target for you*.
+
 ### Revenue Metrics
-| Metric | Formula | Target |
+| Metric | Formula | Read it as |
 |--------|---------|--------|
-| MRR | Monthly recurring revenue | Growing month-over-month |
-| ARR | MRR × 12 | Annual planning metric |
-| Revenue growth | (This month - Last month) / Last month | >10% MoM |
-| ARPU | Total revenue / Total customers | Increasing |
-| LTV | ARPU × Average customer lifespan (months) | >3× CAC |
+| MRR | Monthly recurring revenue | trend over 6–12 months, not month-on-month |
+| ARR | MRR × 12 | planning figure only |
+| Revenue change | (This month − Last month) / Last month | signal only when outside your normal monthly swing — otherwise noise; run `attribute` |
+| ARPU | Total revenue / Total customers | split by new vs existing before reading |
+| LTV | ARPU × average customer lifespan (months) | needs real churn history; mark as estimate otherwise |
 
 ### Unit Economics
-| Metric | Formula | Healthy Range |
+| Metric | Formula | Read it as |
 |--------|---------|---------------|
-| CAC | Total acquisition cost / New customers | <1/3 of LTV |
-| LTV:CAC ratio | LTV / CAC | >3:1 |
-| Payback period | CAC / Monthly ARPU | <6 months |
-| Gross margin | (Revenue - COGS) / Revenue | >70% for SaaS |
-| Net margin | (Revenue - All costs) / Revenue | >20% target |
+| CAC | Acquisition spend / New customers | per channel, never blended across channels |
+| LTV:CAC | LTV / CAC | only as good as the LTV estimate |
+| Payback period | CAC / Monthly gross profit per customer | compare with your cash runway, not a benchmark |
+| Gross margin | (Revenue − COGS) / Revenue | upstream / API cost changes show up here first |
+| Net margin | (Revenue − All costs) / Revenue | trend |
 
 ### Growth Metrics
-| Metric | Formula | Target |
+| Metric | Formula | Read it as |
 |--------|---------|--------|
-| Monthly churn | Lost customers / Start-of-month customers | <5% |
-| Net revenue retention | (Start MRR + Expansion - Contraction - Churn) / Start MRR | >100% |
-| Conversion rate | Paid / Total signups | >5% |
-| Trial-to-paid | Paid / Trial starts | >10% |
+| Monthly churn | Lost customers / Start-of-month customers | by cohort (when they joined) — blended churn hides old-customer erosion |
+| Net revenue retention | (Start MRR + Expansion − Contraction − Churn) / Start MRR | below 100% means existing customers shrink even if the total grows |
+| Conversion rate | Paid / Total signups | by channel |
+| Trial-to-paid | Paid / Trial starts | by channel and by plan |
 
 ## Daily Finance Operations
 
@@ -179,11 +193,14 @@ Based on current growth rate and churn:
 ## Pricing Optimization
 
 ### When to Revisit Pricing
-- Conversion rate <5% (may be too expensive)
-- Churn <2% AND high utilization (may be too cheap)
+- Conversion fell well below its own 6-month range while traffic quality held (may be too expensive)
+- Churn at the bottom of its own range AND heavy usage per customer (may be too cheap)
 - Competitors change pricing significantly
 - Adding significant new features
 - Every 6 months as a routine check
+
+Price changes to existing customers follow the concentration rule in the portfolio method: never reprice a
+customer who is a large share of revenue on your own initiative.
 
 ### Pricing Experiments
 1. **A/B test landing pages** — Different price points to new visitors

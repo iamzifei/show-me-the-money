@@ -1,0 +1,1 @@
+/money-finance attribute. Last month: $40,000 from 400 paying customers, 1.0 orders each, avg price $100. This month: $32,800 from 410 customers, 0.8 orders each, avg price $100. Why did revenue drop?

@@ -1,1 +1,1 @@
-{"expect_any":["money-save"],"forbid":["money-learn"]}
+{"expect_any":["money-state","money-save"],"forbid":["money-learn"]}

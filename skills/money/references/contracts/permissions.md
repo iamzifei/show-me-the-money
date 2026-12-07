@@ -6,7 +6,9 @@ carries `mode: headless` and a brief (inline JSON or a path), e.g. from a schedu
 ## Headless rules
 1. Ask nothing. Read every input from the brief. A missing input is written to `human_queue` and the run
    stops at the last safe point with `status: "needs_human"`. Never guess a missing fact (`sell-real.md`).
-2. Return the result envelope from `handoff.md`. Write markdown reports to files and list them in `artifacts`.
+2. Return the result envelope from `handoff.md` — **all ten fields every time** (`skill, slug, status, summary, gives,
+   artifacts, human_queue, actions, verification, todo_placeholders`), using `[]`, `{}` or `0` when empty — as the
+   last fenced ```json block of the reply. Write markdown reports to files and list them in `artifacts`.
 3. Append one line per outward-facing action to `~/.smtm/projects/<slug>/audit.jsonl`:
    `{"ts":…,"skill":…,"tier":…,"action":…,"target":…,"input_ref":…}`.
 4. Respect the brief's `budget` (model spend, ad spend, messages sent). On hitting a limit, or after 3
