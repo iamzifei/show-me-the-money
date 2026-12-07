@@ -165,8 +165,13 @@ function claude(prompt, { withSkills, maxTurns, model, fixture }) {
   // routing script, but can never write files, deploy, send or browse — the
   // real HOME is still visible to the CLI, so nothing outward-facing is allowed.
   const allowed = ["Skill", "Read", "Glob", "Grep", "Bash(node:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(sed:*)", "Bash(head:*)"];
+  // Never let a case read or write the developer's real state, even if a model
+  // ignores SMTM_HOME: deny the real ~/.smtm and Claude config explicitly.
+  const real = path.join(os.homedir(), ".smtm");
+  const denied = ["Read", "Glob", "Grep", "Write", "Edit"].flatMap((tool) => [`${tool}(${real}/**)`, `${tool}(~/.smtm/**)`]);
   const args = ["-p", prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
-    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "default", "--allowedTools", ...allowed];
+    "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "default",
+    "--allowedTools", ...allowed, "--disallowedTools", ...denied];
   return new Promise((resolve) => {
     // SMTM_HOME points the skills' state (~/.smtm) at an empty per-run folder,
     // so the developer's real profiles and sessions never influence a case.
@@ -183,6 +188,9 @@ function claude(prompt, { withSkills, maxTurns, model, fixture }) {
     child.on("close", () => {
       clearTimeout(timer);
       fs.rmSync(dir, { recursive: true, force: true });
+      // Claude Code keeps a per-project cache keyed by the cwd path; drop this run's.
+      const cache = path.join(os.homedir(), ".claude", "projects", fs.realpathSync(os.tmpdir()).concat("/", slug).replace(/[^a-zA-Z0-9]/g, "-"));
+      fs.rmSync(cache, { recursive: true, force: true });
       resolve(out.split("\n"));
     });
   });
@@ -258,7 +266,7 @@ async function main() {
 
   const results = await pool(tasks, jobs, async (t) => {
     const isJson = t.answer.startsWith("{");
-    const maxTurns = t.skill === "money" ? 5 : 8;
+    const maxTurns = 10;
     const fixture = path.join(HERE, t.skill, "fixtures", t.id);
     const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
     fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}.jsonl`), lines.join("\n"));

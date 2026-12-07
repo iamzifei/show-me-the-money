@@ -26,7 +26,7 @@ deliver is dependency mode.
 6. **Trend beats level.** 40% and falling is improving; 30% that was 15% a year ago is worsening. Compare with
    the last checkup; the first run is the baseline — say so.
 
-## Phases (stop after each)
+## Phases (stop only where the next phase needs the user — see SKILL.md rule 3)
 
 **0 · Data (ask once).** Revenue by customer for the last 12 months — top ten individually, the rest as one
 total. Plus: monthly fixed costs; where each top customer came from (referral, platform, event); which

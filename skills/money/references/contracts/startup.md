@@ -4,13 +4,16 @@ Every money-* skill runs these steps before its primary output. Each skill's own
 learning categories and atom slices it loads — that line is the only per-skill part.
 
 ## 0. Where state lives
-All state is under `~/.smtm/`. If the environment variable `SMTM_HOME` is set, read every `~/.smtm/` in
+**Resolve paths by running `node <money skill dir>/scripts/state_path.mjs`** (add `--slug <x>` if given). It
+prints `home`, `slug`, `sessions`, `project`, `analytics`, `reports` — use those exact paths. Only if it can't
+run: all state is under `~/.smtm/`. If the environment variable `SMTM_HOME` is set, read every `~/.smtm/` in
 every money-* skill as `$SMTM_HOME/` instead (hosting backends give each tenant its own; evals isolate runs).
 Only read the current project's folders — never browse other projects' profiles or sessions. (One exception:
 `/money-state restore` may list other projects' *names and dates* when the user asks to pick one.)
 
 ## 1. Resolve the project slug
-`basename($(pwd))`, sanitized to `[a-z0-9-]`; `default` when running from `$HOME`; `--slug <x>` overrides.
+Take `slug` from `state_path.mjs` (rule: cwd basename lower-cased, anything outside `[a-z0-9-]` → `-`;
+`default` when running from `$HOME`; `--slug <x>` overrides).
 Headless runs take `slug` from the brief.
 
 ## 2. Telemetry (local only)

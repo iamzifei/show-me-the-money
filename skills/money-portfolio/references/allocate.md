@@ -66,7 +66,7 @@ user in plain words ("find the one thing that limits you"), never as jargon.
 10. **A line that is one customer is a customer, not a line.** Flag high concentration and downgrade that
     line's stability; the full treatment is concentration mode.
 
-## Phases (stop after each)
+## Phases (stop only where the next phase needs the user — see SKILL.md rule 3)
 
 **0 · Constraint, then inventory.** Constraint first (axiom 1). Then per line: name, last full month's revenue
 (order of magnitude is fine; zero is allowed — investment stage), and its use of the constraint. Then ask

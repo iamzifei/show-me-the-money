@@ -48,7 +48,7 @@ much was read.
    (product/method/person) **with the quote or example as evidence**. For "person": judge by what they did,
    not what they say they are ("I'm honest" is not a difference; "comped every table the night the power
    went out" is). Then one contrast line: **"Everyone says ___; nobody has named ___ yet."**
-3. **Problem moments (≥10)**, each as "When the customer ___, they hit ___." from customer quotes. Rate each
+3. **Problem moments (aim for 10, from the material only)**, each as "When the customer ___, they hit ___." Every moment must trace to a customer quote or a fact the user gave — if the material only supports 5, list 5 and say which material would yield more. **Never pad the list with guessed scenarios**, labelled or not. Rate each
    high/medium/low on: **frequent** (weekly beats yearly) · **concrete** (a real action or scene, not a concept)
    · **emotional** (anxious, torn, afraid of being cheated) · **close to money** (thinking of you here turns into
    an enquiry or sale). Hunt two special kinds: **the enemy's ad** (what competitors shout daily — every time the

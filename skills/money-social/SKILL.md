@@ -7,7 +7,7 @@ description: "Social media management and community building automation. Creates
 
 > **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`channel`, `icp`, `positioning`) → surface project-local skills if any → load atom slices `content_meta` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a content/audience decision).
 >
-> **Sell real**: every claim a third party will read follows `../money/references/contracts/sell-real.md` — no invented cases or numbers; missing facts become `[TODO: …]` placeholders listed at the end.
+> **Sell real**: every claim a third party will read follows `../money/references/contracts/sell-real.md` — no invented cases or numbers; missing facts become `[TODO: …]` placeholders listed at the end. Before calling copy ready, run `node ../money-content/scripts/check_draft.mjs <file>` — verdict `draft` is not sendable.
 >
 > **Verification & confirmation**: report what was checked with the V0–V3 wording in `../money/references/contracts/verification.md`; propose first, write second; in headless runs obey the permission tier in `../money/references/contracts/permissions.md`.
 

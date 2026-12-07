@@ -37,7 +37,7 @@ paid. One test: **can they change your business without negotiating with you?**
    With no alternative, every negotiation is theatre.
 5. **Silence is this risk's normal state.** "It's always been fine" proves nothing; only scheduled checks do.
 
-## Phases (stop after each)
+## Phases (stop only where the next phase needs the user — see SKILL.md rule 3)
 
 **0 · List.** Walk the chain: build → deliver → get paid. For each party ask "can they change rules, raise
 prices or stop serving you without asking?" Yes → on the list, sorted into the five kinds. Prompt for the
