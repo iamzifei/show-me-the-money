@@ -7,7 +7,7 @@
 [![商业 / OEM 授权](https://img.shields.io/badge/%E5%95%86%E4%B8%9A%20%2F%20OEM-%E5%8F%AF%E6%8E%88%E6%9D%83-blue.svg)](COMMERCIAL-LICENSE.md)
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H2T024VDBG)
 
-[English](README.md) | [中文](README.zh-CN.md) · **v3.0.0** · [这版更新了什么](#-v300-更新了什么) · [更新日志](CHANGELOG.zh-CN.md)
+[English](README.md) | [中文](README.zh-CN.md) · **v3.1.0** · [这版更新了什么](#-v310-更新了什么) · [更新日志](CHANGELOG.zh-CN.md)
 
 **给你的 AI 装上一套做生意的技能：找方向、定价、建站、找客户、看钱、做决定——每一步都有脚本检查，不靠 AI 嘴上保证。**
 
@@ -158,7 +158,7 @@ npx @orrisai/show-me-the-money uninstall          # 先备份；你的 ~/.smtm �
 | 固化 | `/money-skillify` | 把跑通的做法变成项目专属技能 |
 | 更新 | `/money-upgrade` | 在对话里安全更新 |
 
-v3.0 改名（旧名到 v3.1 前仍可用）：`/money-save`、`/money-restore`、`/money-report` → `/money-state …`；`/money-review-*` → `/money-panel --lens …`。
+v3.0 改名、v3.1 移除旧名：`/money-save`、`/money-restore`、`/money-report` → `/money-state …`；`/money-review-*` → `/money-panel --lens …`。升级时会先备份再删掉旧目录。
 
 ---
 
@@ -177,18 +177,16 @@ v3.0 改名（旧名到 v3.1 前仍可用）：`/money-save`、`/money-restore`�
 
 ---
 
-## ✨ v3.0.0 更新了什么
+## ✨ v3.1.0 更新了什么
 
-**「自己检查自己」版本。**
+**更轻、可量化。**
 
-- **新技能**：`/money-portfolio`（分配 · 集中度 · 依赖）、`/money-decide`、带到期复查的 `/money-state`。
-- **新模式**：财务 `attribute`（附只读 Stripe 脚本）、策略 `position`、产品 `site`（带发布前闸门）、SEO `select` / `audit` / `ai`。
-- **无人值守模式**：权限档、预算、审计日志、经过校验的结果。
-- **把规则交给脚本**：发布前闸门、文案检查、用你自己数据算的标题结构、承诺台账。
-- **按目标路由**、评审并入 `/money-panel`、可回滚的安装升级、「做之前 → 做之后」取代价值估算。
-- **修复**：更新提醒从来没触发过；「记住这个」可能绕过所有技能都读的经验库。
+- **启动只要一次调用**：共享规则用到才读，无人值守运行的工具调用大约少一半。
+- **21 个技能全部有评测**（新增 52 次运行：装技能 41/52，同一模型不装技能 35/52）。
+- `/money-panel` 缺输入时写成假设照样评，不再拒绝；`/money-learn` 对「已验证」更严格；`/money-skillify` 直接出草稿；`/money-ops` 自动运行时守住目标；内容加了分享测试和争点分层。
+- **移除** v3.0 的旧名（`/money-save` 等 → `/money-state`，`/money-review-*` → `/money-panel --lens`）。
 
-完整内容见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。
+v3.0.0 要点：新增 `/money-portfolio`、`/money-decide`、`/money-state`；财务归因、一句话定位、带发布前闸门的建站模式、SEO 三模式；无人值守模式。完整内容见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。
 
 ---
 

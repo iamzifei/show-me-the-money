@@ -1,6 +1,6 @@
 {
   "name": "@orrisai/show-me-the-money",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "来财 · Show Me The Money — business skills for Claude Code, Codex, Gemini CLI and other agents: idea → plan → site → customers → revenue, with machine-checked gates. Runs interactively or headless.",
   "keywords": [
     "ai-agent",

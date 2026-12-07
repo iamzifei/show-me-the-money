@@ -6,6 +6,27 @@ All notable changes to **Show Me The Money** are documented here. The current re
 
 ---
 
+## v3.1.0 — 2026-12-07
+
+**The "lighter and measured" release.**
+
+### Changed
+- **One-call startup.** Every skill starts with `scripts/startup.mjs`, which resolves state, writes telemetry and returns the relevant learnings, atoms and project skills — plus, in headless runs, the rules and the result template. Shared contracts are read only when their trigger applies. Headless runs dropped from 14–17 tool calls to 4–9 in evals.
+- **`/money-panel` runs with what you give it**: missing inputs become stated assumptions instead of a refusal, and it no longer waits for confirmation before reviewing.
+- **`/money-learn`**: a comparison counts as "validated" only with more than 30 per compared group; confirmations are two lines.
+- **`/money-skillify`** drafts the skill straight away when you've described the workflow.
+- **`/money-ops`** holds the goal in autonomous runs: no swapping in an easier goal, the next approach when one fails, and a goal card per scheduled job.
+- **`/money-content`**: choose the layer of the argument (fact / definition / evaluation / procedure) by the goal; a share test with a "does forwarding this embarrass the sender?" check; title patterns carry a last-observed date.
+- **Draft checker** also warns on hollow evaluation words ("seamless", "打通", "闭环", "落地" …).
+
+### Added
+- **Evals for all 21 skills** (52 new runs: 41/52 with the skills vs 35/52 for the same model without them).
+
+### Removed
+- The v3.0 aliases `/money-save`, `/money-restore`, `/money-report` and `/money-review-*`. Use `/money-state …` and `/money-panel --lens …`. Upgrading backs up and removes the old folders.
+
+---
+
 ## v3.0.0 — 2026-12-07
 
 **The "it checks its own work" release.** v3 rebuilds the suite around three things: shared rules that every skill follows, scripts that check what a model would otherwise only promise, and evals that measure each skill against a no-skill baseline. It also adds the business-operations layer founders with a running product need, and a search-ready site pipeline that was tested by launching a real page.
