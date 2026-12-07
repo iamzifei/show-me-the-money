@@ -47,7 +47,8 @@ much was read.
 2. **Real differences (3).** From the material, one per source where possible, each in plain words, tagged
    (product/method/person) **with the quote or example as evidence**. For "person": judge by what they did,
    not what they say they are ("I'm honest" is not a difference; "comped every table the night the power
-   went out" is). Then one contrast line: **"Everyone says ___; nobody has named ___ yet."**
+   went out" is). Then one contrast line, scoped to the material: **"In what you've shown me, competitors say ___; none of it names ___."**
+   Never claim what the whole market does or doesn't say — you only know the competitor material you were given.
 3. **Problem moments (aim for 10, from the material only)**, each as "When the customer ___, they hit ___." Every moment must trace to a customer quote or a fact the user gave — if the material only supports 5, list 5 and say which material would yield more. **Never pad the list with guessed scenarios**, labelled or not. Rate each
    high/medium/low on: **frequent** (weekly beats yearly) · **concrete** (a real action or scene, not a concept)
    · **emotional** (anxious, torn, afraid of being cheated) · **close to money** (thinking of you here turns into

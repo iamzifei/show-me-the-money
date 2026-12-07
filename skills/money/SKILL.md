@@ -74,6 +74,8 @@ Never name a skill that is not installed.
    "To get to {goal}: {step 1} → {step 2} → {step 3}. Starting with {step 1}."
 
 ### A4. Fast path
+"Continue / resume / where did we leave off" is a clear intent: route to the state skill's `restore` at once —
+don't read or present the snapshot yourself.
 Clear intent → route at once with one line ("Got it — {skill} handles this." / "明白，这个交给 {skill}。").
 No onboarding, no menu. Ask a question **only** when two candidates are genuinely tied (see the table
 below) — never to gather context for a skill that clearly fits: invoke it and let it ask what it needs.

@@ -27,6 +27,10 @@ a whole business that's stuck (diagnosis).
 
 ## Mode A · Decide
 
+**One reply, not an interview.** Work through the steps below with what the user already gave, label every
+assumption, and deliver provisional options, criteria and a proposed review date in the same reply. Then ask
+**the one** missing fact that would most change the criteria. Don't stop at a question before showing anything.
+
 1. **Restate the question and mark its assumptions.** "You're asking {X}. It assumes {a}, {b} — facts or
    guesses?" An assumption falls → go to mode B.
 2. **Reversibility.** "If this turns out wrong, how fast can you undo it, at what cost?" Reversible within

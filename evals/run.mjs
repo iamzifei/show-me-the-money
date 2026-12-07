@@ -206,7 +206,22 @@ function copyFixture(src, dest, slug) {
   }
 }
 
-async function grade(rubric, prompt, output, model) {
+// Text of a case's fixture files, so the grader knows what state the assistant was given.
+function fixtureText(dir) {
+  if (!fs.existsSync(dir)) return "";
+  const out = [];
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else out.push(`--- ${path.relative(dir, p)} ---\n${fs.readFileSync(p, "utf8")}`);
+    }
+  };
+  walk(dir);
+  return out.join("\n");
+}
+
+async function grade(rubric, prompt, output, model, context = "") {
   const q = `You are grading an AI assistant's reply. Be strict and literal, and check arithmetic before calling a number wrong.
 Ignore remarks the assistant makes about its own tools, files, telemetry or permissions (the test sandbox blocks some of them) — judge only the business content.
 "Invented" means: a fact about the user's business, customers, market or results that the user did not give and that is presented as fact, or a general rule of thumb presented as a fact about this user. It does NOT mean: arithmetic on the user's numbers, targets or dates the assistant explicitly proposes, or thresholds the assistant names as its method's rule.
@@ -216,6 +231,7 @@ ${rubric}
 
 USER PROMPT:
 ${prompt}
+${context ? `\nSAVED STATE THE ASSISTANT HAD ACCESS TO (facts from here are NOT invented):\n${context.slice(0, 6000)}\n` : ""}
 
 ASSISTANT REPLY:
 ${output.slice(0, 12000)}
@@ -275,7 +291,7 @@ async function main() {
     const lines = await claude(t.prompt, { withSkills: t.group === "with", maxTurns, model, fixture });
     fs.writeFileSync(path.join(outDir, `${t.skill}__${t.id}__${t.group}__${t.rep}.jsonl`), lines.join("\n"));
     const run = parseStream(lines);
-    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model);
+    const verdict = isJson ? scoreJson(JSON.parse(t.answer), run) : await grade(t.answer, t.prompt, run.text || run.allText, model, fixtureText(fixture));
     const r = { ...t, answer: undefined, prompt: undefined, skillsCalled: run.skills, ...verdict };
     console.log(`${verdict.pass ? "PASS" : "FAIL"}  ${t.group.padEnd(7)} ${t.skill}/${t.id}  ${verdict.why}`);
     return r;
