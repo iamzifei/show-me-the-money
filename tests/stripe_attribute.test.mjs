@@ -14,7 +14,7 @@ test("summarize nets refunds, skips failed charges and groups by currency", () =
   ]);
   assert.equal(s.usd.revenue, 120); // $100 + $0 + $20
   assert.equal(s.usd.customers, 2);
-  assert.equal(s.usd.orders, 3);
+  assert.equal(s.usd.orders, 2); // the fully refunded charge is not an order (review fix, P1)
   assert.equal(s.jpy.revenue, 1000); // zero-decimal currency
 });
 
@@ -53,4 +53,27 @@ test("parseRange turns YYYY-MM-DD..YYYY-MM-DD into inclusive unix bounds", () =>
   const r = parseRange("2026-11-01..2026-11-30");
   assert.equal(r.lte - r.gte, 30 * 86400 - 1);
   assert.throws(() => parseRange("nope"));
+});
+
+// ---- regressions from the P1 independent review ----
+test("uncaptured authorizations don't count; partial captures use amount_captured", () => {
+  const s = summarize([
+    ch("c1", 10000, { captured: false, amount_captured: 0 }),
+    ch("c2", 10000, { captured: true, amount_captured: 6000 }),
+  ]);
+  assert.equal(s.usd.revenue, 60);
+  assert.equal(s.usd.orders, 1);
+});
+
+test("fully refunded charges add no order and no customer", () => {
+  const s = summarize([ch("c1", 5000, { amount_refunded: 5000 }), ch("c2", 2000)]);
+  assert.equal(s.usd.orders, 1);
+  assert.equal(s.usd.customers, 1);
+});
+
+test("billing emails never appear in output keys (hashed)", () => {
+  const s = summarize([{ ...ch(null, 1000), billing_details: { email: "real@person.com" } }]);
+  const key = Object.keys(s.usd.byCustomer)[0];
+  assert.ok(!key.includes("real@person.com"));
+  assert.match(key, /^email#[0-9a-f]{10}$/);
 });

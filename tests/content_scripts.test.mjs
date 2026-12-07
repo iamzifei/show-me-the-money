@@ -56,3 +56,41 @@ test("parseCsv handles quoted fields with commas", () => {
     { title: "Hello, world", saves: "3" }, { title: "plain", saves: "1" },
   ]);
 });
+
+// ---- regressions from the P1 independent review ----
+import { parseMetric } from "../skills/money-content/scripts/title_struct.mjs";
+
+test("replicate never reports a pattern when either source is below MIN_TOTAL", () => {
+  const small = { enough: false, structures: { S: { lift: 2, highHits: 20 } } };
+  const big = { enough: true, structures: { S: { lift: 2, highHits: 20 } } };
+  assert.equal(replicate(small, big).S, "same-direction-low-sample");
+  assert.equal(replicate(big, big).S, "replicated-up");
+});
+
+test("parseMetric understands 万 / w / k and thousands separators; zero is kept", () => {
+  assert.equal(parseMetric("1.2万"), 12000);
+  assert.equal(parseMetric("3w"), 30000);
+  assert.equal(parseMetric("2.5k"), 2500);
+  assert.equal(parseMetric("1,234"), 1234);
+  assert.equal(parseMetric("0"), 0);
+  assert.equal(parseMetric(""), null);
+  assert.equal(parseMetric("n/a"), null);
+});
+
+test("analyse keeps zero-metric rows in the baseline group", () => {
+  const rows = [{ title: "Why a", metric: 5 }, { title: "b", metric: 0 }, { title: "c", metric: 0 }, { title: "d", metric: 0 }];
+  assert.equal(analyse(rows).n, 4);
+});
+
+test("Chinese To-fill headings are recognised", () => {
+  assert.equal(checkDraft("正文【待补：数字】\n\n## 待补清单\n- 数字\n").toFillList, true);
+  assert.equal(checkDraft("x [TODO: y]\n\n待补\n- y\n").toFillList, true);
+});
+
+test("only an explicit source label or URL excuses a superlative; 保证金 is not a claim", () => {
+  assert.ok(checkDraft("我们保证效果，根据数据").claims.length >= 1);
+  assert.ok(checkDraft("Guaranteed uptime per month").claims.length >= 1);
+  assert.equal(checkDraft("The best tool for cafes (source: https://example.com/rank)").claims.length, 0);
+  assert.equal(checkDraft("来源：行业报告 2026 — 最便宜的方案").claims.length, 0);
+  assert.equal(checkDraft("租房需要交保证金").claims.length, 0);
+});

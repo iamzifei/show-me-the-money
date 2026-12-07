@@ -14,12 +14,14 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const PLACEHOLDER = /\[TODO[^\]]*\]|【(?:TODO|待补)[^】]*】/g;
-const TO_FILL = /^#{0,4}\s*(?:to fill|待补清单|待补)\b/im;
+// English heading needs a word boundary; CJK headings have none, so match them up to end of line.
+const TO_FILL = /^#{0,4}\s*(?:to fill\b|待补清单|待补)\s*[:：]?\s*$/im;
 
 // Claims that need a named, current source on the same line to pass.
-const SUPERLATIVES = [/#1\b/i, /\bnumber one\b/i, /\bthe best\b/i, /\bfastest\b/i, /\bguarantee(?:d|s)?\b/i, /\bcheapest\b/i, /第一名|最好的|最便宜|保证/];
+const SUPERLATIVES = [/#1\b/i, /\bnumber one\b/i, /\bthe best\b/i, /\bfastest\b/i, /\bguarantee(?:d|s)?\b/i, /\bcheapest\b/i, /第一名|最好的|最便宜|保证(?!金)/];
 const VALUE_CLAIMS = [/time saved/i, /without this (?:tool|skill|product)/i, /saves? you \d+ (?:hours|weeks|days)/i];
-const SOURCE = /\b(?:source|according to|per)\b|来源|据/i;
+// Only an explicit label or a link counts as a source ("per month" or "根据数据" do not).
+const SOURCE = /https?:\/\/|\bsource\s*:|来源\s*[:：]/i;
 
 const HOLLOW = ["leverage", "synergy", "game-changer", "seamless", "cutting-edge", "unlock", "empower", "revolutionize", "next-level", "world-class", "holistic", "robust",
   "赋能", "闭环", "抓手", "打通", "链路", "颗粒度", "底层逻辑", "降本增效", "沉淀", "心智"];

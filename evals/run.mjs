@@ -168,7 +168,12 @@ function claude(prompt, { withSkills, maxTurns, model, fixture }) {
   // Never let a case read or write the developer's real state, even if a model
   // ignores SMTM_HOME: deny the real ~/.smtm and Claude config explicitly.
   const real = path.join(os.homedir(), ".smtm");
-  const denied = ["Read", "Glob", "Grep", "Write", "Edit"].flatMap((tool) => [`${tool}(${real}/**)`, `${tool}(~/.smtm/**)`]);
+  const claudeHome = path.join(os.homedir(), ".claude");
+  const denied = ["Read", "Glob", "Grep", "Write", "Edit"].flatMap((tool) => [
+    `${tool}(${real}/**)`, `${tool}(~/.smtm/**)`, `${tool}(${claudeHome}/**)`, `${tool}(~/.claude/**)`,
+  ]);
+  // Known gap: allowed Bash prefixes (node/cat/ls) could still reach ~/.smtm; SMTM_HOME points
+  // skills elsewhere and the full-run hash check in docs/runs verifies the real state is untouched.
   const args = ["-p", prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
     "--max-turns", String(maxTurns), "--model", model, "--permission-mode", "default",
     "--allowedTools", ...allowed, "--disallowedTools", ...denied];

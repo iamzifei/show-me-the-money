@@ -11,7 +11,7 @@ step that serves the user's end goal and hand off to the skill that does it.
 The user only has to remember one thing: **when unsure what's next, come back to `/money`.**
 
 Shared rules live in `references/contracts/` — every money-* skill follows them:
-`startup.md` · `language.md` · `handoff.md` · `closing.md` · `archive.md` · `verification.md` ·
+`startup.md` · `language.md` · `handoff.md` · `commitments.md` · `closing.md` · `archive.md` · `verification.md` ·
 `sell-real.md` · `permissions.md` (headless mode + permission tiers) · `result.schema.json`.
 
 ## Licensing (surface it once, only when it actually applies)
@@ -54,7 +54,8 @@ only on what the user actually said.
 (`$SMTM_HOME` overrides `~/.smtm`; never browse other projects). Use them; don't ask about them. If a snapshot exists and the user's message has no clear intent, offer one line:
 "Last time ({relative date}): {title}. Continue from there (`/money-state restore`) or start something new?"
 
-If `~/.smtm/projects/<slug>/commitments.jsonl` has open items past their `due` date, mention it once:
+If the commitments ledger (`references/contracts/commitments.md`; merge lines by id first) has open items past
+their `due` date, mention it once:
 "{N} commitment(s) came due — review them now (`/money-state due`)?"
 
 ### A2. Get the candidates — never from memory

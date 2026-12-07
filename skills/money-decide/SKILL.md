@@ -98,8 +98,8 @@ End with **one** action or **one** question, never a list.
 
 ## Commitments (shared ledger)
 
-After the user confirms, append one line to `~/.smtm/projects/<slug>/commitments.jsonl`:
-`{"id":"C-<yyyymmdd>-<n>","created":"<ISO>","due":"<date>","assumptions":["…"],"condition":"<observable criterion>","action":"<what happens if met / not met>","source":"money-decide","status":"open"}`.
+After the user confirms, append a create line per `../money/references/contracts/commitments.md` (path from
+`state_path.mjs`; id `C-<YYYYMMDD>-<4 hex>`; `assumptions` required; real calendar `due`).
 On the due date the only question is **was the condition met** — not a fresh debate.
 Never write a commitment the user didn't confirm.
 
@@ -118,8 +118,8 @@ Never write a commitment the user didn't confirm.
 ## Headless
 Per `../money/references/contracts/permissions.md`. Never ask; if the brief lacks the facts the criteria
 depend on, return `status: "needs_human"` with each missing fact as a `human_queue` item and the draft
-criteria in `gives`. Never write a commitment in headless mode — put it in `gives.proposed_commitment` for the
-caller to confirm.
+criteria in `gives`. Never write a commitment in headless mode — put it in `gives.proposed_commitments` (per the commitments
+contract) for the caller to confirm.
 
 ## Handoff
 - **Takes**: one specific decision, an unclear problem, or a known task that isn't moving

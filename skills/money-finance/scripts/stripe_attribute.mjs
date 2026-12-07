@@ -2,7 +2,8 @@
 // Read-only Stripe revenue attribution: splits the change between two periods into
 //   customers × orders per customer × average price
 // using log-mean (LMDI) weights, so the three contributions add up exactly to the
-// total change. Also lists the customers that moved the most (by Stripe id only).
+// total change. Also lists the customers that moved the most (Stripe id, or a hash —
+// never an email).
 //
 // Safety: reads only (GET). Prints the account id and display name first and refuses
 // to read any numbers unless --expect-account matches — keys in a project's .env are
@@ -13,6 +14,7 @@
 //     --a 2026-10-01..2026-10-31 --b 2026-11-01..2026-11-30 --expect-account acct_XXXX
 // Options: --key-env NAME (read the key from another env var), --top 10
 import fs from "node:fs";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 // Currencies whose amounts Stripe sends in whole units (no cents).
@@ -20,21 +22,31 @@ const ZERO_DECIMAL = new Set(["bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "
 
 const toUnits = (amount, currency) => (ZERO_DECIMAL.has(currency) ? amount : amount / 100);
 
-// Identify the payer: Stripe customer id, else billing email (case-folded), else the charge itself.
+// Identify the payer: Stripe customer id, else a short hash of the billing email (the
+// address itself never reaches the output), else the charge id.
 function payerKey(c) {
   if (c.customer) return typeof c.customer === "string" ? c.customer : c.customer.id;
   const email = c.billing_details && c.billing_details.email;
-  return email ? `email:${email.toLowerCase()}` : `charge:${c.id}`;
+  if (email) return `email#${crypto.createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 10)}`;
+  return `charge:${c.id}`;
 }
 
-/** Totals per currency for successful charges, net of refunds. */
+/**
+ * Totals per currency for captured, successful charges, net of refunds.
+ * Uncaptured authorizations are skipped; partial captures count amount_captured;
+ * fully refunded charges add no order and no customer. (Disputes are not netted:
+ * note them in the report when present.)
+ */
 export function summarize(charges) {
   const out = {};
   for (const c of charges) {
-    if (c.status !== "succeeded" || !c.paid) continue;
+    if (c.status !== "succeeded" || !c.paid || c.captured === false) continue;
+    const captured = c.amount_captured ?? c.amount;
+    const netMinor = captured - (c.amount_refunded || 0);
+    if (netMinor <= 0) continue;
     const cur = c.currency;
     const s = (out[cur] ||= { revenue: 0, customers: 0, orders: 0, byCustomer: {} });
-    const net = toUnits(c.amount - (c.amount_refunded || 0), cur);
+    const net = toUnits(netMinor, cur);
     const key = payerKey(c);
     s.revenue += net;
     s.orders += 1;

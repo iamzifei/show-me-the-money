@@ -31,7 +31,7 @@ A platform (marketplace, app store, ad network) is checked in **both** concentra
 2. **Every claim of "safe" or "fine" needs a number behind it.** "Should be OK" is recorded as *unassessed*.
 3. **Stop only when the next phase needs the user.** If a phase needs a number or a confirmation the user hasn't given, stop there with the finding and one question. If the user already supplied what the next phase needs, keep going to the end — don't make them re-confirm data they just gave. Assumptions you had to make (e.g. "time is the constraint") are stated in one line and the analysis continues on them.
 4. **Do not act.** No pricing changes, no emails to customers or suppliers, no account changes. Drafts only, and only if asked.
-5. **Pre-commitments are the deliverable.** Each mode ends with dated, falsifiable triggers ("by {date}, if {metric} < {x}, do {action}"), written now while calm. These go into the commitments ledger (`~/.smtm/projects/<slug>/commitments.jsonl`, one JSON per line: `{"id","created","due","condition","action","source":"money-portfolio","status":"open"}`) once the user confirms them.
+5. **Pre-commitments are the deliverable.** Each mode ends with dated, falsifiable triggers ("by {date}, if {metric} < {x}, do {action}"), written now while calm. Once the user confirms them, they are appended to the commitments ledger per `../money/references/contracts/commitments.md` (same format as decision commitments, including `assumptions`).
 6. **One thing this month.** Every report ends with the single change to make first, and why.
 
 ## Output skeleton (fill per mode)
@@ -47,7 +47,7 @@ A platform (marketplace, app store, ad network) is checked in **both** concentra
 ```
 
 ## Headless
-Per `../money/references/contracts/permissions.md`. Inputs live in `brief.inputs` (`lines[]`, `customers[]`, `dependencies[]`, `fixed_costs`, `cash`). Missing required numbers → `human_queue`, `status: "needs_human"`. Never ask, never guess. `gives` = `{ "mode", "constraint", "calls": [...], "commitments": [...], "one_thing" }`.
+Per `../money/references/contracts/permissions.md`. Inputs live in `brief.inputs` (`lines[]`, `customers[]`, `dependencies[]`, `fixed_costs`, `cash`). Missing required numbers → `human_queue`, `status: "needs_human"`. Never ask, never guess. `gives` = `{ "mode", "constraint", "calls": [...], "proposed_commitments": [...], "one_thing" }` — never write the ledger headless.
 
 ## Handoff
 - **Takes**: two or more running lines, customers or dependencies, with at least rough numbers (revenue share, resource use, or switching facts)

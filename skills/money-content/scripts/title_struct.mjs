@@ -37,9 +37,21 @@ export function tagTitle(title) {
   return Object.entries(STRUCT).filter(([, res]) => res.some((re) => re.test(title))).map(([name]) => name);
 }
 
-/** rows: [{title, metric}] → per-structure hit rates in TOP 25% vs the rest. */
+/**
+ * Parse a platform metric: "1.2万" → 12000, "3w" → 30000, "2.5k" → 2500, "1,234" → 1234.
+ * Returns null for empty / unparseable values (the caller reports how many were dropped).
+ */
+export function parseMetric(v) {
+  const s = String(v ?? "").trim().replace(/,/g, "");
+  const m = /^(-?\d+(?:\.\d+)?)\s*(万|w|k|千)?$/i.exec(s);
+  if (!m) return null;
+  const mult = { "万": 1e4, w: 1e4, W: 1e4, k: 1e3, K: 1e3, "千": 1e3 }[m[2]] || 1;
+  return Number(m[1]) * mult;
+}
+
+/** rows: [{title, metric}] → per-structure hit rates in TOP 25% vs the rest. Zero-metric rows stay in. */
 export function analyse(rows) {
-  const data = rows.filter((r) => r.title && r.metric > 0).sort((a, b) => b.metric - a.metric);
+  const data = rows.filter((r) => r.title && typeof r.metric === "number" && r.metric >= 0).sort((a, b) => b.metric - a.metric);
   const cut = Math.max(1, Math.floor(data.length * 0.25));
   const hi = data.slice(0, cut);
   const base = data.slice(cut);
@@ -62,7 +74,8 @@ export function replicate(a, b) {
     const y = b.structures[name];
     const up = x.lift >= UP && y.lift >= UP;
     const down = x.lift <= DOWN && y.lift <= DOWN;
-    const enough = x.highHits >= MIN_HITS && y.highHits >= MIN_HITS;
+    // Both sources must be large enough overall AND have enough hits in their TOP group.
+    const enough = a.enough !== false && b.enough !== false && x.highHits >= MIN_HITS && y.highHits >= MIN_HITS;
     out[name] = up && enough ? "replicated-up" : down && enough ? "replicated-down" : up || down ? "same-direction-low-sample" : "not-replicated";
   }
   return out;
@@ -110,8 +123,14 @@ if (isMain(import.meta.url)) {
     console.error("usage: node title_struct.mjs a.csv [b.csv] --title title --metric saves");
     process.exit(2);
   }
-  const results = files.map((f) => analyse(parseCsv(fs.readFileSync(f, "utf8")).map((r) => ({ title: (r[tcol] || "").trim(), metric: Number(r[mcol]) || 0 }))));
-  const out = { sources: results.map((r, i) => ({ file: `source ${"AB"[i]}`, ...r, warning: r.enough ? undefined : `only ${r.n} rows (< ${MIN_TOTAL}): no conclusions` })) };
+  const dropped = [];
+  const results = files.map((f) => {
+    const raw = parseCsv(fs.readFileSync(f, "utf8"));
+    const rows = raw.map((r) => ({ title: (r[tcol] || "").trim(), metric: parseMetric(r[mcol]) }));
+    dropped.push(rows.filter((r) => r.metric === null).length);
+    return analyse(rows);
+  });
+  const out = { sources: results.map((r, i) => ({ file: `source ${"AB"[i]}`, ...r, droppedUnparseableMetric: dropped[i], warning: r.enough ? undefined : `only ${r.n} rows (< ${MIN_TOTAL}): no conclusions` })) };
   if (results.length === 2) out.replication = replicate(results[0], results[1]);
   else out.note = "One source only: lifts describe this source, not a rule. Add a second, differently-styled source to test replication.";
   process.stdout.write(JSON.stringify(out, (k, v) => (v === Infinity ? "inf" : v), 2) + "\n");

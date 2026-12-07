@@ -14,7 +14,7 @@ Three layers of memory, each with one home — don't mix them:
 | Layer | What | Where | Managed by |
 |---|---|---|---|
 | Snapshot | this session's confirmed decisions | `~/.smtm/sessions/<slug>/*.md` | `save` / `restore` / `report` |
-| Commitment | a dated, falsifiable "on {date}, check {condition}" | `~/.smtm/projects/<slug>/commitments.jsonl` | written by decision/portfolio work after the user confirms; reviewed by `due` |
+| Commitment | a dated, falsifiable "on {date}, check {condition}" | `<project>/commitments.jsonl` (contract: `commitments.md`) | written by decision/portfolio work after the user confirms; reviewed by `due` |
 | Learning | a reusable pattern, true beyond this session | `~/.smtm/projects/<slug>/learnings.jsonl` | the learnings skill |
 
 ## Subcommands
@@ -32,15 +32,15 @@ No subcommand: infer from the request ("save", "continue", "report", "what's due
 
 ## `due` — reviewing commitments
 
-1. Read `~/.smtm/projects/<slug>/commitments.jsonl`; select rows with `status: "open"` and `due` ≤ today.
+1. Run `node <this skill's dir>/scripts/commitments.mjs due` — it reads the ledger (path via `state_path.mjs`),
+   merges lines by `id` (newest fields win, per `../money/references/contracts/commitments.md`) and returns
+   the due items with their flags. Only if it can't run, do the same merge by hand.
    None → say "Nothing due" and the next due date, and stop.
 2. For each due row, show: the commitment, the assumptions written at the time, the condition.
    Ask **one** question: "Was the condition met? (yes / no / can't tell yet — what number would tell?)"
    Do **not** reopen the decision itself — that was the point of writing it down while calm.
-3. Record the answer by appending an update line (never rewrite history):
-   `{"id":"<same id>","updated":"<ISO>","status":"met|missed|extended","evidence":"<what the user said>","new_due":"<date if extended>"}`.
-   Extending needs a reason and a new date; a second extension of the same item is flagged:
-   "Extended twice — the condition may be the wrong one."
+3. Record the answer by appending an update line exactly as the commitments contract defines it (extending sets
+   a new `due` and increments `extensions`; the second extension is flagged). Never rewrite history.
 4. Missed → state the action the commitment named, and ask whether to do it now (yes/no). Assumptions that
    proved wrong are candidates for a learning; offer it, don't write it.
 
