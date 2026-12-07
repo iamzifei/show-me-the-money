@@ -5,7 +5,7 @@ description: "Keep business decisions across sessions. save: checkpoint the conc
 
 # Money State — Decisions That Survive the Session
 
-> **Standard startup**: steps 0–2 of `../money/references/contracts/startup.md` only (state location, slug, telemetry); language per `../money/references/contracts/language.md`. State managers don't load learnings or atoms.
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-state` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-state --outcome completed`.
 >
 > **Archive format**: every snapshot follows `../money/references/contracts/archive.md`. The one rule: **only a next step the user explicitly chose is recorded as decided** (`confirmed_next`); everything else is a suggestion.
 

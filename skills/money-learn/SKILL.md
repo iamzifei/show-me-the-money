@@ -5,6 +5,8 @@ description: "Manage project learnings — small, atomic, validated patterns tha
 
 # /money-learn — Project Learnings Manager
 
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-learn` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-learn --outcome completed`.
+
 Your job is to maintain a project's `learnings.jsonl` — a JSONL file of validated patterns that other skills auto-load when they run. Each learning is one row, atomic, citable, and worth remembering across all future sessions.
 
 **Learnings are NOT snapshots.** A snapshot captures full session state. A learning is a single, durable insight that should influence future thinking even when no specific snapshot is being restored.

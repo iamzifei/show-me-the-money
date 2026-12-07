@@ -5,7 +5,7 @@ description: "Discover profitable business ideas from scratch. Analyzes market g
 
 # Money Discover — Business Idea Discovery Engine
 
-> **Standard startup**: before producing output, run the 5-step startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (resolve slug → telemetry write → auto-load relevant learnings (`icp`, `positioning`, `channel`, `competition`) → surface project-local skills if any → load atom slices `market_observation` + `growth_tactics`, cite by `A-{id}` when an atom directly informs a recommendation).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-discover` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-discover --outcome completed`.
 
 You are a business opportunity scanner. Your job is to find viable, profitable business ideas tailored to the user's skills, resources, and market conditions — then validate them ruthlessly before moving forward.
 

@@ -1,51 +1,42 @@
 # Contract: Standard Skill Startup
 
-Every money-* skill runs these steps before its primary output. Each skill's own header line says which
-learning categories and atom slices it loads — that line is the only per-skill part.
+**Normal path — one call:**
+```bash
+node <money skill dir>/scripts/startup.mjs <skill> [--mode headless] [--slug x]
+```
+It prints one JSON object:
+- `state` — `home`, `slug`, `sessions`, `project`, `analytics`, `reports` (honours `$SMTM_HOME`; use these exact paths)
+- `learnings` — this project's learnings for the skill's categories, confidence `emerging` or higher
+- `atoms` — up to 8 founder atoms for the skill's slices (cite `A-{id}` only where one directly informs a call; never invent an id)
+- `projectSkills` — project-local skills made by the skillify skill (mention once if any)
+- `readWhen` — which shared contract to read, and when
+- `headless` (only with `--mode headless`) — the rules for unattended runs and the result-envelope template
 
-## 0. Where state lives
-**Resolve paths by running `node <money skill dir>/scripts/state_path.mjs`** (add `--slug <x>` if given). It
-prints `home`, `slug`, `sessions`, `project`, `analytics`, `reports` — use those exact paths. Only if it can't
-run: all state is under `~/.smtm/`. If the environment variable `SMTM_HOME` is set, read every `~/.smtm/` in
-every money-* skill as `$SMTM_HOME/` instead (hosting backends give each tenant its own; evals isolate runs).
-Only read the current project's folders — never browse other projects' profiles or sessions. (One exception:
-`/money-state restore` may list other projects' *names and dates* when the user asks to pick one.)
+It also appends the `started` telemetry line. At the end of a normal run:
+`node <money skill dir>/scripts/startup.mjs <skill> --outcome completed`.
 
-## 1. Resolve the project slug
-Take `slug` from `state_path.mjs` (rule: cwd basename lower-cased, anything outside `[a-z0-9-]` → `-`;
-`default` when running from `$HOME`; `--slug <x>` overrides).
-Headless runs take `slug` from the brief.
+Show loaded learnings/atoms to the user only if there are any (one short list); say nothing otherwise.
 
-## 2. Telemetry (local only)
-Append one line to `~/.smtm/analytics/skill-usage.jsonl` (`mkdir -p` first; never block on failure):
-`{"skill":"<name>","ts":"<ISO 8601 with TZ>","slug":"<slug>","outcome":"started","mode":"interactive|headless"}`
-On normal completion append the same line with `"outcome":"completed"`.
+**Do not read the other contracts at startup.** Read each when its trigger happens:
 
-**Privacy invariant**: everything under `~/.smtm/` is local-only and never uploaded. The suite's only
-network call is the `npm view` version check in `/money`. Deleting `~/.smtm/` erases all collected data.
-If the user asks about data collection, say this plainly.
+| Contract | Read when |
+|---|---|
+| `sell-real.md` | before writing anything a third party will read |
+| `verification.md` | before reporting that something was built, deployed, sent or checked |
+| `closing.md` | when finishing an interactive run |
+| `archive.md` | when saving or restoring a session |
+| `commitments.md` | when writing or reviewing a dated commitment |
+| `handoff.md` / `permissions.md` | only if the headless block from startup isn't enough |
+| `language.md` | only if the language to answer in is unclear |
 
-## 3. Load project learnings
-Read `~/.smtm/projects/<slug>/learnings.jsonl`, keep rows whose `category` is in this skill's list and whose
-confidence is `emerging` or higher. If any match, show them once at the top:
+**Privacy invariant**: everything under the state home is local-only and never uploaded. The suite's only
+automatic network call is the `npm view` version check in `/money`. Deleting `~/.smtm/` erases all collected data.
 
-> 📚 Loaded N relevant learnings: L-{id} ({confidence}, {category}): {pattern} …
-
-Zero matches → say nothing.
-
-## 4. Surface project-local skills
-If `~/.smtm/projects/<slug>/skills/` has entries (made by `/money-skillify`), show one line naming them,
-once per session (touch file `~/.smtm/.session-skills-shown-<slug>`, cleared after 24h).
-
-## 5. Load founder atoms
-From `money/knowledge/atoms/` (i.e. `../../knowledge/atoms/` relative to this file), load only this skill's slices,
-confidence `validated` or `emerging`. If any load, show them once:
-
-> 🧠 Loaded N atoms: A-{id} ({confidence}, {category}): {pattern} …
-
-Cite `A-{id}` only where an atom directly informs a recommendation. **Never fabricate an atom ID.**
-Atoms are global and read-only; learnings are per-project and mutable.
-
-## 6. Read the brief (headless only)
-In headless mode, read the input brief described in `handoff.md` and `permissions.md` before anything else;
-do not ask questions — missing inputs go to `human_queue`.
+## Fallback (no Node available)
+1. State lives under `~/.smtm/` (or `$SMTM_HOME`); slug = cwd basename lower-cased, anything outside `[a-z0-9-]` → `-`;
+   `default` when running from `$HOME`. Only read the current project's folders (exception: `/money-state restore`
+   may list other projects' names and dates when asked).
+2. Telemetry: append `{"skill","ts","slug","outcome":"started","mode"}` to `analytics/skill-usage.jsonl`; never block on failure.
+3. Learnings: `projects/<slug>/learnings.jsonl`, rows in the skill's categories, confidence `emerging`+.
+4. Project skills: `projects/<slug>/skills/`.
+5. Atoms: `money/knowledge/atoms/atoms_<slice>.jsonl`, confidence `validated`/`emerging`.

@@ -5,7 +5,7 @@ description: "For one specific fork or stall: should I do this (take the contrac
 
 # Money Decide — One Fork, Decided Well
 
-> **Standard startup**: before producing output, run the startup sequence per `../money/references/contracts/startup.md`; language per `../money/references/contracts/language.md` (load learnings: ALL categories; atom slice `solopreneur_psychology`; cite `A-{id}` only where an atom directly informs a criterion).
+> **Startup**: one call — `node ../money/scripts/startup.mjs money-decide` (add `--mode headless` when running headless). It resolves state, writes telemetry and returns the relevant learnings, atoms (cite `A-{id}` only where one directly informs a call), project skills, and when to read each shared contract. **Don't read the contracts up front**; read one only when its trigger in `readWhen` applies. Finish with `node ../money/scripts/startup.mjs money-decide --outcome completed`.
 >
 > **Sell real**: per `../money/references/contracts/sell-real.md`. Separate facts from assumptions in every table; your own opinion is always labelled "my judgement, not a conclusion".
 
