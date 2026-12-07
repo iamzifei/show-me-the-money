@@ -17,14 +17,14 @@ Read `~/.smtm/projects/{slug}/profile.json` for `business_type`. "SEO" means ver
 
 | `business_type` | Primary discovery surface | Run section(s) |
 |---|---|---|
-| `saas` / `service` | Google Search + AI search engines | "Dual Optimization" + "Phase 1-6" (as-is) |
+| `saas` / `service` | Google Search + AI search engines | Modes (select / audit / ai) + Technical baseline, On-page, Schema, Links |
 | `app` | App Store / Play Store search + Google "best [category] app" | App Store Optimization section (below) |
 | `content-kol` | Native platform search (XHS, X, YouTube, Substack, Douyin) | Platform-Native Search section (below) |
 | `commerce` | Marketplace search (Amazon, Etsy, TikTok Shop, Taobao) + Google Shopping | Marketplace Search Optimization section (below) |
 | `retail-local` | Google Maps + Yelp / 大众点评 / Tripadvisor + voice-search ("[category] near me") | Local SEO section (below) |
 | `hybrid` | Pick the dominant; layer in the secondary | Run two sections in priority order |
 
-The original Phase 1-6 below remains the canonical workflow for web-Google SEO. Use the targeted sections at the end of this file for non-web discovery surfaces.
+Web search (Google, Bing, AI answers) uses the modes and rules below. The platform sections at the end replace them for app stores, local, social platforms and marketplaces; rules 1, 3, 4 and 5 still apply there.
 
 ## Modes
 
@@ -42,12 +42,13 @@ Building a new tool site is the product skill's `site` mode; it calls `select` f
 1. **Evidence, dated.** Every ranking or SERP claim that drives a recommendation is checked live in this run
    and written with market and date: `#11 (page 2), US, 2026-12-07` or `not in the first 20, US, 2026-12-07`.
    A failed lookup is `unknown`, never "not ranking". One snapshot is not a baseline; two disagreeing checks are
-   both written. Verification levels: unchecked = V0, read back from a live SERP = V2, confirmed in Search
-   Console = V3 (`../money/references/contracts/verification.md`).
+   both written. Say how each claim was checked — "not checked", "read from a live SERP on {date}", or "confirmed in
+   Search Console" — rather than a bare number.
 2. **Volumes are estimates.** Third-party search volume and traffic are estimates, not visits — label them
    with source and country. Variants that share a volume bucket are not added up.
 3. **Paid data is `spend`.** OpenSEO, Ahrefs, Semrush, DataForSEO and similar cost money: interactive → quote
-   the expected cost and ask once; headless → only within `budget` (`../money/references/contracts/permissions.md`).
+   the expected cost and ask once; headless → only with the `spend` tier **and** within `budget`, otherwise a
+   `human_queue` item (`../money/references/contracts/permissions.md`).
    Reuse research from the last 30 days (append one line per paid lookup to the project's research log:
    `{date, tool, query, market, cost, file}` in the `project` folder from `state_path.mjs`).
 4. **Few recommendations, with their rejects.** Collect 5–10 candidates, recommend 1–3, and list every other

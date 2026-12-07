@@ -86,19 +86,28 @@ export function normUrl(u) {
 // Patterns from .vercelignore / .netlifyignore-style files: "dir", "dir/", "a/*-x.webp", "*.map".
 // Ignored files are never deployed, so they must not be checked (or linked to).
 export function readIgnore(dir) {
-  const out = [];
-  for (const name of [".vercelignore"]) {
-    const p = path.join(dir, name);
-    if (!fs.existsSync(p)) continue;
-    for (const raw of fs.readFileSync(p, "utf8").split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line || line.startsWith("#") || line.startsWith("!")) continue;
-      const pat = line.replace(/^\//, "").replace(/\/$/, "");
-      const re = pat.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*").replace(/\?/g, "[^/]");
-      out.push(new RegExp(pat.includes("/") ? `^${re}(?:/|$)` : `(?:^|/)${re}(?:/|$)`));
-    }
+  const patterns = [];
+  const p = path.join(dir, ".vercelignore");
+  if (!fs.existsSync(p)) return { patterns, warning: null };
+  const lines = fs.readFileSync(p, "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+  // Negation ("!keep.html") changes the meaning of everything above it; rather than
+  // guess, check every file and say so.
+  if (lines.some((l) => l.startsWith("!"))) return { patterns: [], warning: ".vercelignore uses negation (!) — not interpreted; every file was checked" };
+  for (const line of lines) {
+    const dirOnly = line.endsWith("/");
+    const pat = line.replace(/^\//, "").replace(/\/$/, "");
+    const re = pat
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*\*\//g, "\u0001") // "**/" = zero or more directories
+      .replace(/\*\*/g, "\u0000")
+      .replace(/\*/g, "[^/]*")
+      .replace(/\?/g, "[^/]")
+      .replace(/\u0001/g, "(?:.*/)?")
+      .replace(/\u0000/g, ".*");
+    const tail = dirOnly ? "/" : "(?:/|$)"; // "drafts/" matches the folder's contents, not a file named drafts
+    patterns.push(new RegExp(pat.includes("/") ? `^${re}${tail}` : `(?:^|/)${re}${tail}`));
   }
-  return out;
+  return { patterns, warning: null };
 }
 
 function listFiles(dir, base = dir) {
@@ -151,9 +160,11 @@ function robotsBlocksAll(robots) {
       if (inRules) agents = [];
       agents.push(val);
       inRules = false;
+    } else if (key === "sitemap") {
+      continue;
     } else {
       inRules = true;
-      if (key === "disallow" && val === "/" && agents.includes("*")) blocked = true;
+      if (key === "disallow" && (val === "/" || val === "/*") && agents.includes("*")) blocked = true;
     }
   }
   return blocked;
@@ -176,10 +187,12 @@ function robotsGroups(robots) {
     if (key === "user-agent") {
       if (!cur || inRules) { cur = { agents: [], disallowAll: false, allowAll: false }; groups.push(cur); inRules = false; }
       cur.agents.push(val.toLowerCase());
+    } else if (key === "sitemap") {
+      continue; // group-less directive: does not end or belong to a user-agent group
     } else if (cur) {
       inRules = true;
-      if (key === "disallow" && val === "/") cur.disallowAll = true;
-      if (key === "allow" && val === "/") cur.allowAll = true;
+      if (key === "disallow" && (val === "/" || val === "/*")) cur.disallowAll = true;
+      if (key === "allow" && (val === "/" || val === "/*")) cur.allowAll = true;
     }
   }
   return groups;
@@ -206,10 +219,11 @@ export function checkSite(dir, { base, compare = [] }) {
   const add = (severity, code, file, msg, fix) => issues.push({ severity, code, file, msg, fix });
   const baseUrl = new URL(base);
   const ignore = readIgnore(dir);
-  const files = listFiles(dir).filter((f) => !ignore.some((re) => re.test(f)));
+  const files = listFiles(dir).filter((f) => !ignore.patterns.some((re) => re.test(f)));
   const htmlFiles = files.filter((f) => f.endsWith(".html"));
   const parsedAll = Object.fromEntries(htmlFiles.map((f) => [f, parsePage(fs.readFileSync(path.join(dir, f), "utf8"))]));
   const urlOf = (f) => new URL(urlPathOf(f), baseUrl).href;
+  if (ignore.warning) add("warn", "ignore-negation", ".vercelignore", ignore.warning, "check the deployed output instead (e.g. vercel build output) if this matters");
 
   // Indexable pages: real HTML, not error/verification/redirect stubs, not noindex.
   const pages = htmlFiles.filter((f) => {
@@ -325,7 +339,7 @@ export function checkSite(dir, { base, compare = [] }) {
   else {
     if (robotsBlocksAll(robotsTxt)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / for User-agent: * blocks the whole site", "remove it (a leftover from staging?)");
     if (!declared.length) add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", `add "Sitemap: ${baseUrl.origin}/sitemap.xml"`);
-    issues.push(...aiCrawlerIssues(robotsTxt));
+    if (!robotsBlocksAll(robotsTxt)) issues.push(...aiCrawlerIssues(robotsTxt)); // a full block is already an error
   }
   if (!files.includes("llms.txt")) add("warn", "llms-missing", "llms.txt", "no llms.txt", "add llms.txt: one line on what the site does + links to key pages (read by some AI answer engines)");
 
@@ -349,15 +363,27 @@ export function checkSite(dir, { base, compare = [] }) {
 
 export const LIVE_PAGE_CAP = 50;
 
+// "www.example.com" and "example.com." are the same site as "example.com".
+const bareHost = (h) => h.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
+const sameSite = (a, b) => bareHost(a) === bareHost(b);
+// Never fetch internal addresses a page happens to link to (loopback, link-local, private ranges).
+function isPrivateHost(h) {
+  const x = h.toLowerCase().replace(/^\[|\]$/g, "");
+  return x === "localhost" || x.endsWith(".local") || x.endsWith(".internal") || x === "::1" ||
+    /^127\./.test(x) || /^10\./.test(x) || /^192\.168\./.test(x) || /^169\.254\./.test(x) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(x) || /^0\./.test(x) || /^f[cd][0-9a-f]{2}:/.test(x) || /^fe80:/.test(x);
+}
+
 export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 } = {}) {
   const issues = [];
   const add = (severity, code, file, msg, fix) => issues.push({ severity, code, file, msg, fix });
   const header = (r, name) => (r.headers && typeof r.headers.get === "function" ? r.headers.get(name) : null) || "";
-  const get = async (u) => {
+  const get = async (u, method = "GET") => {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const r = await fetchImpl(u, { redirect: "follow", signal: ctrl.signal });
+      const r = await fetchImpl(u, { method, redirect: "follow", signal: ctrl.signal });
+      if (method === "HEAD") return { status: r.status, url: r.url || u, type: header(r, "content-type"), xrobots: "", body: "" };
       return { status: r.status, url: r.url || u, type: header(r, "content-type"), xrobots: header(r, "x-robots-tag"), body: await r.text() };
     } catch (e) {
       return { status: 0, error: ctrl.signal.aborted ? `timed out after ${timeoutMs}ms` : e.message, body: "" };
@@ -378,7 +404,7 @@ export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 }
   if (robots.status !== 200 || looksHtml(robots)) add("error", "robots.txt-unreachable", "robots.txt", `robots.txt returned ${robots.status || robots.error}${looksHtml(robots) ? " (HTML — SPA fallback?)" : ""}`, "deploy a plain-text robots.txt");
   else {
     if (robotsBlocksAll(robots.body)) add("error", "robots-blocks-all", "robots.txt", "Disallow: / for User-agent: *", "remove it before launch");
-    issues.push(...aiCrawlerIssues(robots.body));
+    else issues.push(...aiCrawlerIssues(robots.body));
     const decl = /^\s*sitemap\s*:\s*(\S+)/im.exec(robots.body);
     if (decl) sitemapUrl = decl[1];
     else add("error", "robots-no-sitemap", "robots.txt", "no Sitemap: line", "add one");
@@ -415,13 +441,16 @@ export async function checkLive(origin, fetchImpl = fetch, { timeoutMs = 15000 }
         } catch {
           continue;
         }
-        if (/^https?:$/.test(u.protocol) && u.host !== base.host && !outbound.has(u.href)) outbound.set(u.href, l);
+        u.hash = "";
+        if (/^https?:$/.test(u.protocol) && !sameSite(u.hostname, base.hostname) && !isPrivateHost(u.hostname) && !outbound.has(u.href)) outbound.set(u.href, l);
       }
     }
   }
   // Outbound links: a dead source link undermines the page that cites it. Warn only — some sites refuse bots.
+  if (outbound.size > LIVE_PAGE_CAP) add("warn", "external-links-capped", "(site)", `checked ${LIVE_PAGE_CAP} of ${outbound.size} external links`, "check the rest by hand if they back claims");
   for (const [u, from] of [...outbound].slice(0, LIVE_PAGE_CAP)) {
-    const r = await get(u);
+    let r = await get(u, "HEAD"); // HEAD first: don't download linked PDFs/videos
+    if (r.status === 405 || r.status === 501 || r.status === 0) r = await get(u);
     if (r.status >= 400 || r.status === 0) add("warn", "external-link-broken", from, `${u} returned ${r.status || r.error}`, "fix or remove the link (and any claim that relied on it)");
   }
   const errors = issues.filter((i) => i.severity === "error").length;

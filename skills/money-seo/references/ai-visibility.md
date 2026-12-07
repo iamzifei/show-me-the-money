@@ -24,6 +24,8 @@ whether the product is named, which competitors are named, and the cited sources
 - Rates always with their denominator ("named in 3 of 12 answers"); under 10 prompts is direction only.
 
 ## 4 · Actions (pick 1–3)
+Actions 1 and 5 are visible to third parties: they are outreach work and need the user's go-ahead (headless:
+the `publish` tier) — recommend them, don't do them.
 1. Get onto the third-party lists the assistants cite (outreach work).
 2. Fix or add the own page that should answer the prompt (direct answer in the first paragraph, real facts,
    schema that is true).

@@ -38,7 +38,8 @@ Group keywords by SERP intent, not by a fixed homepage/blog template; each group
 a new page, or "not now". With several sites, check no two of them target the same query (if Search Console
 shows the same query earning impressions on two of your domains, they compete — fix before building).
 
-## Worked example (real, 2026-12-07, US)
+## Worked example (2026-12-07, US — an illustration of the method; numbers are that day's third-party estimates, not targets)
+Record: `docs/runs/2026-12-07-site-mode-real-launch-cadran.md` in the show-me-the-money repo (not shipped).
 cadran.watch (iPhone desk-clock app). Seeds: desk clock app · standby clock iphone · analog clock app · watch
 face clock · bedside clock app (~270 credits). Finalists and outcome:
 - **iphone nightstand mode** — 5,400/mo, KD 4. SERP: Apple support #1, then videos, Reddit, how-to sites; no

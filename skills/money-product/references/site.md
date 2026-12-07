@@ -26,10 +26,10 @@ times per step in the run log — the number is evidence, not a promise to the u
 - Content: the tool first, then *how to use it* in 3–5 steps, then a short FAQ answering the questions the
   intent note implies. **No invented stats, reviews or user counts** (`../../money/references/contracts/sell-real.md`).
 - **Facts about other products or platforms come from their own docs, linked.** Fetch every external link
-  before deploy and keep only those that return 200 — a source link written from memory is a guess (the
-  cadran.watch launch caught one). Product facts about the user's own product come only from their material.
-- Building inside an existing site: run the gate on the folder that is actually deployed; it honours
-  `.vercelignore`.
+  yourself before deploy and keep only those that return 200 — a source link written from memory is a guess
+  (the cadran.watch launch caught one). `--live` re-checks them after deploy and warns. Product facts about the user's own product come only from their material.
+- Building inside an existing site: run the gate on the folder that is actually deployed; it honours a
+  `.vercelignore` inside that folder (not one in a parent directory; negation lines disable ignoring, with a warning).
 - Multi-language only when the user asks; every language version lists all versions plus `x-default`.
 
 ## 2 · Gate (machine-checked)
